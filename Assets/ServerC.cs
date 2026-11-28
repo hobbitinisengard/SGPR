@@ -56,7 +56,8 @@ public class ServerC : MonoBehaviour
 	public CountdownTimer heartbeatTimer = new(lobbyHeartbeatInterval);
 	CountdownTimer pollForUpdatesTimer = new(lobbyPollInterval);
 	bool updatingPlayer;
-	bool playerChanged;
+	readonly Dictionary<string, string> pendingPlayerData = new();
+	int playerUpdateSession;
 
 	public const string k_Ready = "r";
 	public const string k_Sponsor = "s";
@@ -242,6 +243,9 @@ public class ServerC : MonoBehaviour
 		
 		heartbeatTimer.Pause();
 		pollForUpdatesTimer.Pause();
+		playerUpdateSession++;
+		pendingPlayerData.Clear();
+		updatingPlayer = false;
 		callbacks.PlayerDataChanged -= MultiPlayerSelector.I.Callbacks_PlayerDataChanged;
 		callbacks.LobbyChanged -= MultiPlayerSelector.I.Callbacks_LobbyChanged;
 		callbacks.PlayerJoined -= MultiPlayerSelector.I.Callbacks_PlayerJoined;
@@ -263,10 +267,23 @@ public class ServerC : MonoBehaviour
 	}
 	public async Task GetLobbyManually()
 	{
-		lobby = await LobbyService.Instance.GetLobbyAsync(lobby.Id);
+		if (lobby == null) return;
+		string lobbyId = lobby.Id;
+		int session = playerUpdateSession;
+		var refreshed = await LobbyService.Instance.GetLobbyAsync(lobbyId);
+		// A slow fetch must not overwrite a newer event or another lobby session.
+		if (session == playerUpdateSession && lobby != null && lobby.Id == lobbyId &&
+			refreshed.Version >= lobby.Version)
+		{
+			lobby = refreshed;
+			_ = PlayerMe; // Reapply local changes still awaiting acknowledgement.
+		}
 	}
 	Dictionary<string, PlayerDataObject> InitializePlayerData()
 	{
+		playerUpdateSession++;
+		pendingPlayerData.Clear();
+		updatingPlayer = false;
 		Dictionary<string, PlayerDataObject> playerMeData = new()
 		{
 			{
@@ -423,37 +440,65 @@ public class ServerC : MonoBehaviour
 			Debug.LogError("Failed to update server data: " + e.Message);
 		}
 	}
+	void QueuePlayerValue(string key, string value, bool force = false)
+	{
+		var player = PlayerMe;
+		if (!force && player.Data.TryGetValue(key, out var current) && current.Value == value) return;
+		player.Data[key] = new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, value);
+		pendingPlayerData[key] = value;
+	}
 	public async void UpdatePlayerData()
 	{
-		if (updatingPlayer)
-			return;
-
+		if (updatingPlayer || lobby == null || pendingPlayerData.Count == 0) return;
 		updatingPlayer = true;
+		int session = playerUpdateSession;
+		string lobbyId = lobby.Id;
+		string playerId = AuthenticationService.Instance.PlayerId;
+		int retryDelay = 1000;
 		try
 		{
-			if (playerChanged)
+			while (this && session == playerUpdateSession && lobby != null && lobby.Id == lobbyId && pendingPlayerData.Count > 0)
 			{
 				await Task.Delay(100);
-				UpdatePlayerOptions options = new()
+				if (!this || session != playerUpdateSession || lobby == null || lobby.Id != lobbyId) break;
+				var snapshot = new Dictionary<string, string>(pendingPlayerData);
+				var data = snapshot.ToDictionary(entry => entry.Key,
+					entry => new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, entry.Value));
+				try
 				{
-					Data = PlayerMe.Data
-				};
-				await LobbyService.Instance.UpdatePlayerAsync(lobby.Id, PlayerMe.Id, options);
+					await LobbyService.Instance.UpdatePlayerAsync(lobbyId, playerId, new UpdatePlayerOptions { Data = data });
+					if (session != playerUpdateSession) break;
+					// Remove only acknowledged values. Changes queued during this
+					// request must be sent next, including a return from race to lobby.
+					foreach (var entry in snapshot)
+						if (pendingPlayerData.TryGetValue(entry.Key, out var latest) && latest == entry.Value)
+							pendingPlayerData.Remove(entry.Key);
+					retryDelay = 1000;
+				}
+				catch (LobbyServiceException e)
+				{
+					if (session != playerUpdateSession) break;
+					Debug.LogWarning("Player data update will be retried: " + e.Message);
+					await Task.Delay(retryDelay);
+					retryDelay = Math.Min(10000, retryDelay * 2);
+				}
 			}
 		}
-		catch (LobbyServiceException e)
+		finally
 		{
-			Debug.LogError("Failed to update player: " + e.Message);
+			if (session == playerUpdateSession) updatingPlayer = false;
 		}
-		updatingPlayer = false;
-		playerChanged = false;
 	}
 
 	public Player PlayerMe
 	{
 		get
 		{
-			return lobby.Players.First(p => p.Id == AuthenticationService.Instance.PlayerId);
+			var player = lobby.Players.First(p => p.Id == AuthenticationService.Instance.PlayerId);
+			// Delayed lobby events cannot overwrite our unacknowledged local state.
+			foreach (var entry in pendingPlayerData)
+				player.Data[entry.Key] = new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, entry.Value);
+			return player;
 		}
 	}
 	public bool AmHost
@@ -597,47 +642,27 @@ public class ServerC : MonoBehaviour
 	}
 	public void SponsorSet()
 	{
-		string s = ((int)F.I.s_PlayerCarSponsor).ToString();
-		if (s != PlayerMe.Data[ServerC.k_Sponsor].Value)
-		{
-			PlayerMe.Data[ServerC.k_Sponsor].Value = s;
-			playerChanged = true;
-		}
+		QueuePlayerValue(k_Sponsor, ((int)F.I.s_PlayerCarSponsor).ToString());
 	}
 	public void ScoreSet(int newScore)
 	{
-		if (newScore == 0)
-			Debug.LogWarning("ScoreSet 0");
-		string s = newScore.ToString();
-		if (s != PlayerMe.Data[ServerC.k_score].Value)
-		{
-			PlayerMe.Data[ServerC.k_score].Value = s;
-			playerChanged = true;
-		}
+		if (newScore == 0) Debug.LogWarning("ScoreSet 0");
+		QueuePlayerValue(k_score, newScore.ToString());
 	}
 	public void ReadySet(bool ready)
 	{
-		if (!MultiPlayerSelector.I.gameObject.activeInHierarchy)
-			ReadySet(PlayerState.InRace);
-		else
-			ReadySet(ready ? PlayerState.InLobbyReady : PlayerState.InLobbyUnready);
+		bool racing = RaceManager.I && RaceManager.I.gameObject.activeInHierarchy && !F.I.s_inEditor;
+		ReadySet(racing ? PlayerState.InRace : ready ? PlayerState.InLobbyReady : PlayerState.InLobbyUnready);
 	}
 	public void ReadySet(PlayerState ready)
 	{
-		string r = ((int)ready).ToString();
-		if (r != PlayerMe.Data[ServerC.k_Ready].Value)
-		{
-			PlayerMe.Data[ServerC.k_Ready].Value = r;
-			playerChanged = true;
-		}
+		// Publish transitions explicitly even if the local copy already has this
+		// value. The service may still hold an earlier in-race state.
+		QueuePlayerValue(k_Ready, ((int)ready).ToString(), force: true);
 	}
 	public void NameSet(string name)
 	{
-		if (name != PlayerMe.Data[ServerC.k_Name].Value)
-		{
-			PlayerMe.Data[ServerC.k_Name].Value = name;
-			playerChanged = true;
-		}
+		QueuePlayerValue(k_Name, name);
 	}
 	public string LocalTuningClass
 	{
@@ -652,17 +677,8 @@ public class ServerC : MonoBehaviour
 	}
 	public void CarNameSet()
 	{
-		string tuningClass = LocalTuningClass;
-		if (!PlayerMe.Data.TryGetValue(k_tuningClass, out var existingClass) || existingClass.Value != tuningClass)
-		{
-			PlayerMe.Data[k_tuningClass] = new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, tuningClass);
-			playerChanged = true;
-		}
-		if (PlayerMe.Data[ServerC.k_carName].Value != F.I.cars[F.I.s_playerCarIdx].internalName)
-		{
-			PlayerMe.Data[ServerC.k_carName].Value = F.I.cars[F.I.s_playerCarIdx].internalName;
-			playerChanged = true;
-		}
+		QueuePlayerValue(k_tuningClass, LocalTuningClass);
+		QueuePlayerValue(k_carName, F.I.cars[F.I.s_playerCarIdx].internalName);
 	}
 	/// <summary>
 	/// Connect to lobby Id or Quick Join
@@ -762,7 +778,7 @@ public class ServerC : MonoBehaviour
 	{
 		try
 		{
-			var lobby = await LobbyService.Instance.GetLobbyAsync(this.lobby.Id);
+			await GetLobbyManually();
 		}
 		catch (LobbyServiceException e)
 		{

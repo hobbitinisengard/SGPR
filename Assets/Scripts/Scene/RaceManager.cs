@@ -396,6 +396,11 @@ namespace RVP
 		void BeginRace(DateTime raceStartDate)
 		{
 			RaceStartPrepared = false;
+			if (F.I.gameMode == GameMode.Multiplayer)
+			{
+				ServerC.I.ReadySet(PlayerState.InRace);
+				ServerC.I.UpdatePlayerData();
+			}
 			knockoutCompletedLaps.Clear();
 			knockoutResolvedLaps.Clear();
 			knockoutEliminatedCars.Clear();

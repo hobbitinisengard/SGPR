@@ -455,6 +455,61 @@ namespace RVP
 			raceBox.UpdateValues(enabled, curLap, dist, progress, aero, drift, bestLapSecs, raceTimeSecs);
 			ResultsView.Add(this);
 		}
+		float nextProgressSyncTime;
+		float remoteHudProgress;
+		long remoteProgressRaceTicks;
+		double remoteProgressSampleTime = double.NegativeInfinity;
+
+		// Keep the HUD independent of remote path projection and missed lap triggers.
+		// This does not change race scoring or the local car's progress.
+		public bool TryGetHudRaceProgress(out float progress)
+		{
+			progress = 0;
+			if (!Owner && F.I.gameMode == GameMode.Multiplayer)
+			{
+				// A replica can spawn before its first transform/progress update.
+				// Do not initialize its icon from that provisional path projection.
+				if (remoteProgressRaceTicks != F.I.raceStartDate.Ticks ||
+					double.IsNegativeInfinity(remoteProgressSampleTime)) return false;
+				progress = remoteHudProgress;
+			}
+			else
+			{
+				if (!raceBox || !followAI || !followAI.trackPathCreator) return false;
+				progress = raceBox.RaceProgressLaps;
+			}
+			return !float.IsNaN(progress) && !float.IsInfinity(progress);
+		}
+
+		void SynchronizeHudProgress()
+		{
+			if (!raceBox || !followAI || F.I.actionHappening != ActionHappening.InRace ||
+				!RaceManager.I || !RaceManager.I.RaceStartPrepared || RaceManager.I.RestartInProgress ||
+				Time.unscaledTime < nextProgressSyncTime)
+				return;
+			nextProgressSyncTime = Time.unscaledTime + 0.5f;
+			float progress = raceBox.RaceProgressLaps;
+			if (float.IsNaN(progress) || float.IsInfinity(progress)) return;
+			SynchronizeHudProgressRpc(progress, NetworkManager.ServerTime.Time, F.I.raceStartDate.Ticks);
+		}
+
+		// Absolute snapshots recover after packet loss without queuing obsolete updates.
+		[Rpc(SendTo.NotOwner, Delivery = RpcDelivery.Unreliable)]
+		void SynchronizeHudProgressRpc(float progress, double sampleTime, long raceStartTicks,
+			RpcParams rpcParams = default)
+		{
+			if (rpcParams.Receive.SenderClientId != OwnerClientId ||
+				F.I.gameMode != GameMode.Multiplayer || F.I.actionHappening != ActionHappening.InRace ||
+				raceStartTicks != F.I.raceStartDate.Ticks ||
+				!RaceManager.I || RaceManager.I.RestartInProgress ||
+				float.IsNaN(progress) || float.IsInfinity(progress) ||
+				double.IsNaN(sampleTime) || double.IsInfinity(sampleTime)) return;
+			if (remoteProgressRaceTicks == raceStartTicks && sampleTime <= remoteProgressSampleTime) return;
+			remoteProgressRaceTicks = raceStartTicks;
+			remoteProgressSampleTime = sampleTime;
+			remoteHudProgress = progress;
+		}
+
 		float aeroSyncElapsed;
 		void SynchronizeAeroScore()
 		{
@@ -928,6 +983,7 @@ namespace RVP
 				if (networkTurboActive.Value != active) networkTurboActive.Value = active;
 				SynchronizeWheelPresentation();
 				SynchronizeAeroScore();
+				SynchronizeHudProgress();
 			}
 		}
 		void LateUpdate()

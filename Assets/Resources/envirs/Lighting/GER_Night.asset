@@ -27,3 +27,7 @@ MonoBehaviour:
     terrain: 0
     lightmap: 0
     scaleOffset: {x: 0.04988853, y: 0.050866734, z: 0.19771191, w: 0.06587515}
+  - path: 14
+    terrain: 1
+    lightmap: 0
+    scaleOffset: {x: 0.021484375, y: 0.026367188, z: 0.25830078, w: 0.114746094}

@@ -11,6 +11,12 @@ In Unity, outside Play Mode, use:
 
 **Tools > Environment lighting > Bake all night environments**
 
+To regenerate Germany alone, use **Tools > Environment lighting > Bake Germany night environment**.
+Germany uses a dedicated `GER_Terrain` material with `Nature/Terrain/Standard`;
+the mesh floor keeps its original material. Terrain texturing comes from the existing
+terrain layer. The exporter rejects a bake that omits an active terrain instead of
+saving incomplete runtime bindings.
+
 This saves modified scenes through Unity's usual save prompt, prepares all eight
 country prefabs, generates missing secondary UVs on their imported models, marks
 static meshes/terrain as GI contributors and bakes each environment in turn.

@@ -82,7 +82,7 @@ public class SGP_HUD : MonoBehaviour
 
 	public Image blinker;
 	float blinkerPhase;
-	float progressBarUpdateTime;
+	float nextProgressBarUpdateTime;
 
 	public Transform progressBar;
 
@@ -148,7 +148,6 @@ public class SGP_HUD : MonoBehaviour
 		stuntTemplate = StuntInfo.transform.GetChild(0).gameObject;
 		fullScaleGear = currentGear.transform.localScale.x;
 		smolScaleGear = fullScaleGear * 0.75f;
-		progressBarUpdateTime = Time.time;
 		rt = container.GetComponent<RectTransform>();
 		hudPos0 = rt.anchoredPosition.y;
 		hudHeight = -55;//-transform.parent.GetComponent<RectTransform>().sizeDelta.y / 4f;
@@ -164,6 +163,8 @@ public class SGP_HUD : MonoBehaviour
 		infoText.Reset();
 
 		vp = newVehicle;
+		nextProgressBarUpdateTime = 0;
+		foreach (var car in F.I.s_cars) AddToProgressBar(car);
 		UpdatePing(true);
 
 		trans = newVehicle.GetComponentInChildren<Transmission>() as GearboxTransmission;
@@ -212,13 +213,21 @@ public class SGP_HUD : MonoBehaviour
 	}
 	public void AddToProgressBar(VehicleParent newCar)
 	{
-		if (carProgressIcons.ContainsKey(newCar))
-			return;
-		var Icon = Instantiate(carProgressIconPrefab, progressBar).transform;
-		Icon.localScale = ((newCar == vp) ? 4 : 3) * Vector3.one;
-		Icon.name = newCar.name;
-		Icon.GetComponent<Image>().sprite = SponserSprites[(int)newCar.sponsor - 1];
-		carProgressIcons.Add(newCar, progressBar.GetChild(progressBar.childCount - 1));
+		if (!newCar) return;
+		int sponsorIndex = (int)newCar.sponsor - 1;
+		// Network spawn and sponsor/HUD initialization may arrive in either order.
+		// The periodic update retries until these data are available.
+		if (sponsorIndex < 0 || sponsorIndex >= SponserSprites.Length) return;
+		if (!carProgressIcons.TryGetValue(newCar, out var icon) || !icon)
+		{
+			icon = Instantiate(carProgressIconPrefab, progressBar).transform;
+			carProgressIcons[newCar] = icon;
+			if (icon is RectTransform rect) rect.anchoredPosition = Vector2.zero;
+		}
+		icon.localScale = ((newCar == vp) ? 4 : 3) * Vector3.one;
+		icon.name = newCar.name;
+		icon.GetComponent<Image>().sprite = SponserSprites[sponsorIndex];
+		icon.gameObject.SetActive(newCar.TryGetHudRaceProgress(out _));
 	}
 	public void RemoveFromProgressBar(VehicleParent delCar)
 	{
@@ -609,43 +618,21 @@ public class SGP_HUD : MonoBehaviour
 			}
 		}
 
-		if (progressDisplay.activeSelf)
+		if (progressDisplay.activeSelf && vp && Time.unscaledTime >= nextProgressBarUpdateTime)
 		{
-			// Progress bar
-			if (F.I.s_cars.Count > 1 && Time.time - progressBarUpdateTime > .5f)
+			nextProgressBarUpdateTime = Time.unscaledTime + 0.5f;
+			bool playerProgressReady = vp.TryGetHudRaceProgress(out float playerDistance);
+			foreach (var car in F.I.s_cars)
 			{
-				progressBarUpdateTime = Time.time;
-				float playerDistance = vp.raceBox.RaceProgressLaps;
-				foreach (var car in F.I.s_cars)
-				{
-					float distance = car.raceBox.RaceProgressLaps;
-					float diff = Mathf.Clamp(distance - playerDistance, -1, 1);
-					//if (F.I.s_catchup)
-					//{
-					//	if (vp.catchupStatus != CatchupStatus.NoCatchup && distance - playerDistance < 50)
-					//	{ // normal cpus when speeding to player
-					//		car.SetCatchup(CatchupStatus.NoCatchup);
-					//	}
-					//	else if (distance - playerDistance > 500 && vp.catchupStatus != CatchupStatus.Slowing)
-					//	{
-					//		car.SetCatchup(CatchupStatus.Slowing);
-					//	}
-					//	else if (playerDistance - distance > 500 && vp.catchupStatus != CatchupStatus.Speeding)
-					//	{
-					//		car.SetCatchup(CatchupStatus.Speeding);
-					//	}
-					//}
-					try
-					{
-						Vector3 pos = carProgressIcons[car].GetComponent<RectTransform>().anchoredPosition;
-						pos.x = 230 * diff; // from -230 to -230
-						carProgressIcons[car].GetComponent<RectTransform>().anchoredPosition = pos;
-					}
-					catch
-					{
-						Debug.LogWarning($"No carProgressIcon for {car.name}");
-					}
-				}
+				AddToProgressBar(car);
+				if (!car || !carProgressIcons.TryGetValue(car, out var icon) ||
+					!(icon is RectTransform iconRect)) continue;
+				bool ready = car.TryGetHudRaceProgress(out float distance) && playerProgressReady;
+				icon.gameObject.SetActive(ready);
+				if (!ready) continue;
+				Vector2 pos = iconRect.anchoredPosition;
+				pos.x = 230f * Mathf.Clamp(distance - playerDistance, -1f, 1f);
+				iconRect.anchoredPosition = pos;
 			}
 		}
 	}

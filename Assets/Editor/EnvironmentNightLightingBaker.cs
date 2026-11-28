@@ -20,9 +20,11 @@ public static class EnvironmentNightLightingBaker
     static string country;
 
     [MenuItem("Tools/Environment lighting/Prepare night prefabs")]
-    public static void PrepareAll()
+    public static void PrepareAll() => PrepareCountries(Countries);
+
+    static void PrepareCountries(IEnumerable<string> countries)
     {
-        foreach (string name in Countries)
+        foreach (string name in countries)
         {
             string path = Prefabs + name + ".prefab";
             PrepareImportedUVs(AssetDatabase.LoadAssetAtPath<GameObject>(path));
@@ -53,8 +55,15 @@ public static class EnvironmentNightLightingBaker
             renderer.scaleInLightmap = .25f;
         }
         foreach (var terrain in root.GetComponentsInChildren<Terrain>(true))
+        {
             GameObjectUtility.SetStaticEditorFlags(terrain.gameObject,
                 GameObjectUtility.GetStaticEditorFlags(terrain.gameObject) | StaticEditorFlags.ContributeGI);
+            // Terrain exposes its GI mode through serialized properties, unlike MeshRenderer.
+            var terrainSettings = new SerializedObject(terrain);
+            var receiveGI = terrainSettings.FindProperty("m_ReceiveGI");
+            if (receiveGI != null) receiveGI.intValue = (int)ReceiveGI.Lightmaps;
+            terrainSettings.ApplyModifiedPropertiesWithoutUndo();
+        }
     }
     static void PrepareImportedUVs(GameObject prefab)
     {
@@ -70,7 +79,12 @@ public static class EnvironmentNightLightingBaker
             }
     }
     [MenuItem("Tools/Environment lighting/Bake all night environments")]
-    public static void BakeAll()
+    public static void BakeAll() => BakeCountries(Countries);
+
+    [MenuItem("Tools/Environment lighting/Bake Germany night environment")]
+    public static void BakeGermany() => BakeCountries(new[] { "GER" });
+
+    static void BakeCountries(string[] countries)
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || Lightmapping.isRunning || pending != null)
         {
@@ -78,12 +92,12 @@ public static class EnvironmentNightLightingBaker
             return;
         }
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        PrepareAll();
+        PrepareCountries(countries);
         Directory.CreateDirectory(DataFolder);
         Directory.CreateDirectory(SceneFolder);
         AssetDatabase.Refresh();
         oldScenes = EditorSceneManager.GetSceneManagerSetup();
-        pending = new Queue<string>(Countries);
+        pending = new Queue<string>(countries);
         Lightmapping.bakeCompleted += Completed;
         Lightmapping.bakeCancelled += Cancelled;
         Next();
@@ -145,6 +159,20 @@ public static class EnvironmentNightLightingBaker
         {
             var maps = LightmapSettings.lightmaps;
             if (maps.Length == 0) throw new InvalidOperationException("Bake produced no lightmaps for " + country);
+            var surfaces = new List<EnvironmentNightLightingData.Surface>();
+            foreach (var renderer in current.GetComponentsInChildren<MeshRenderer>(true))
+                if (renderer.lightmapIndex >= 0 && renderer.lightmapIndex < maps.Length)
+                    surfaces.Add(new EnvironmentNightLightingData.Surface { path = ObjectPath(renderer.transform),
+                        lightmap = renderer.lightmapIndex, scaleOffset = renderer.lightmapScaleOffset });
+            foreach (var terrain in current.GetComponentsInChildren<Terrain>(true))
+            {
+                if (!terrain.enabled || !terrain.gameObject.activeInHierarchy || !terrain.terrainData) continue;
+                if (terrain.lightmapIndex < 0 || terrain.lightmapIndex >= maps.Length)
+                    throw new InvalidOperationException("Night bake omitted terrain '" + terrain.name +
+                        "' in " + country + ". Check that its material uses a terrain shader. Previous runtime data was preserved.");
+                surfaces.Add(new EnvironmentNightLightingData.Surface { path = ObjectPath(terrain.transform), terrain = true,
+                    lightmap = terrain.lightmapIndex, scaleOffset = terrain.lightmapScaleOffset });
+            }
             string path = DataFolder + "/" + country + "_Night.asset";
             var data = AssetDatabase.LoadAssetAtPath<EnvironmentNightLightingData>(path);
             if (!data)
@@ -153,15 +181,6 @@ public static class EnvironmentNightLightingBaker
                 AssetDatabase.CreateAsset(data, path);
             }
             data.lightmaps = Array.ConvertAll(maps, map => map.lightmapColor);
-            var surfaces = new List<EnvironmentNightLightingData.Surface>();
-            foreach (var renderer in current.GetComponentsInChildren<MeshRenderer>(true))
-                if (renderer.lightmapIndex >= 0 && renderer.lightmapIndex < maps.Length)
-                    surfaces.Add(new EnvironmentNightLightingData.Surface { path = ObjectPath(renderer.transform),
-                        lightmap = renderer.lightmapIndex, scaleOffset = renderer.lightmapScaleOffset });
-            foreach (var terrain in current.GetComponentsInChildren<Terrain>(true))
-                if (terrain.lightmapIndex >= 0 && terrain.lightmapIndex < maps.Length)
-                    surfaces.Add(new EnvironmentNightLightingData.Surface { path = ObjectPath(terrain.transform), terrain = true,
-                        lightmap = terrain.lightmapIndex, scaleOffset = terrain.lightmapScaleOffset });
             data.surfaces = surfaces.ToArray();
             EditorUtility.SetDirty(data);
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());

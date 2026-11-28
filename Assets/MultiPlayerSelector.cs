@@ -148,6 +148,8 @@ public class MultiPlayerSelector : TrackSelector
 			return;
 		}
 
+		ServerC.I.ReadySet(PlayerState.InLobbyUnready);
+		ServerC.I.UpdatePlayerData();
 		afterEnabledCo = StartCoroutine(EnableSeq());
 	}
 	IEnumerator EnableSeq()
@@ -187,10 +189,6 @@ public class MultiPlayerSelector : TrackSelector
 		}
 
 		leaderboard.Refresh();
-
-		ServerC.I.ReadySet(false);
-		ServerC.I.UpdatePlayerData();
-
 
 		while(!Online.I.IsSpawned && Time.time - connectionTimeoutTime < 5)
 		{
@@ -503,6 +501,18 @@ public class MultiPlayerSelector : TrackSelector
 			{
 				readyTimeoutTime = Time.time;
 
+				if (amReady && ServerC.I.AnyClientsStillInRace)
+				{
+					// Lobby events can lag or be lost. Confirm with the service before
+					// blocking the next race based on a cached in-race flag.
+					string lobbyId = ServerC.I.lobby.Id;
+					await ServerC.I.GetLobbyManually();
+					if (!isActiveAndEnabled || ServerC.I.lobby == null || ServerC.I.lobby.Id != lobbyId)
+					{
+						readyClicked = false;
+						return;
+					}
+				}
 				if (!Online.I.IsSpawned || ServerC.I.AnyClientsStillInRace || (amReady && Time.time - clientConnectedTime < 3))
 				{
 					if (Time.time - clientConnectedTime < 3)
