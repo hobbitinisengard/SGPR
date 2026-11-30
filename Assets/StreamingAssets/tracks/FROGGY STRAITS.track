@@ -1,0 +1,22 @@
+{
+  "author": "viatrufka",
+  "localizedDescriptions": [
+    "Quick track with a bunch of obstacles and jumps",
+    "Szybka trasa najeżona drobnymi przeszkodami i hopkami."
+  ],
+  "localizedNames": [
+    "FROGGY STRAITS",
+    "ŻABIASTY KŁOPOT"
+  ],
+  "valid": true,
+  "envir": "JAP",
+  "preferredCarClass": "Aero",
+  "difficulty": 7,
+  "unlocked": true,
+  "icons": [
+    2,
+    3,
+    5
+  ],
+  "isSkatePark": false
+}

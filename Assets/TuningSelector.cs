@@ -261,6 +261,8 @@ public class TuningSelector : MainMenuView
 				// Extra gearbox models share the last available catalog illustration.
 				if (!image.sprite && slot.type == OriginalVehiclePartType.Gears)
 					image.sprite = Resources.Load<Sprite>("catalog/upgrades/frontend_pages_catalog_upgrades_gears_05");
+				if (!image.sprite && slot.type == OriginalVehiclePartType.Engine)
+					image.sprite = Resources.Load<Sprite>("catalog/upgrades/frontend_pages_catalog_upgrades_engines_05");
 				image.preserveAspect = true;
 				icon.SetActive(true);
 				int partIndex = i;

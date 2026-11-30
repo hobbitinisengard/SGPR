@@ -2344,6 +2344,14 @@ MonoBehaviour:
     m_Localized: "Long-ratio 6-speed gearbox for speeds up to 500 km/h with sufficient engine power."
     m_Metadata:
       m_Items: []
+  - m_Id: 193400000000000013
+    m_Localized: "CALTEX ULTIMATE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000014
+    m_Localized: "High Performance Nitro-Engine. Maximum torque: 925."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
