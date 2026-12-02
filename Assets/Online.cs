@@ -25,18 +25,15 @@ public class Online : NetworkBehaviour
 	{
 		I = this;
 	}
-	public override async void OnNetworkSpawn()
+	public override void OnNetworkSpawn()
 	{
 		base.OnNetworkSpawn();
-		if (!IsServer && F.I.actionHappening == ActionHappening.InRace)
-			PrepareRaceStartSynchronization();
-		if(F.I.actionHappening == ActionHappening.InRace)
+		if (!IsServer)
 		{
-			while(MultiPlayerSelector.I.Busy)
-			{
-				await Task.Delay(100);
-			}
-			MultiPlayerSelector.I.thisView.ToRaceScene();
+			if (F.I.actionHappening == ActionHappening.InRace)
+				PrepareRaceStartSynchronization();
+			// The lobby may still be initializing or downloading its missing track.
+			MultiPlayerSelector.I?.JoinRunningRaceWhenReady(requestEntry: true);
 		}
 	}
 	public override void OnNetworkDespawn()

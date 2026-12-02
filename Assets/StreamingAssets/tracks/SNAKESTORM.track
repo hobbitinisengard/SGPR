@@ -1,8 +1,9 @@
 {
+  "gameVersion": "0.7",
   "author": "Team17",
   "localizedDescriptions": [
     "A long, winding track with multi-levels and a loop.",
-    "Długa wielopoziomowa trasa z pętlą!"
+    "Wielopoziomowa, długa i kręta trasa - czy wspomniałem o pętli?"
   ],
   "localizedNames": [
     "SNAKESTORM",
@@ -17,5 +18,6 @@
     1,
     2,
     3
-  ]
+  ],
+  "isSkatePark": false
 }

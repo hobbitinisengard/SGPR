@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "Viatrufka",
   "localizedDescriptions": [
     "This track requires more of the car, as it combines well known turns with a long dirt sequence",
@@ -10,8 +11,8 @@
   ],
   "valid": true,
   "envir": "JAP",
-  "preferredCarClass": "Speed",
-  "difficulty": 6,
+  "preferredCarClass": "Team",
+  "difficulty": 12,
   "unlocked": true,
   "icons": [
     0,

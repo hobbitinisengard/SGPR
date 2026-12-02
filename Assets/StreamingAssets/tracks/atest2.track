@@ -1,0 +1,22 @@
+{
+  "gameVersion": "0.7",
+  "author": "viatrufka",
+  "localizedDescriptions": [
+    "",
+    ""
+  ],
+  "localizedNames": [
+    "atest2",
+    "atest2"
+  ],
+  "valid": true,
+  "envir": "ENG",
+  "preferredCarClass": "Team",
+  "difficulty": 5,
+  "unlocked": true,
+  "icons": [
+    3,
+    6
+  ],
+  "isSkatePark": false
+}

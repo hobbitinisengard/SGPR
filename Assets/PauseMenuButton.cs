@@ -29,7 +29,7 @@ public class PauseMenuButton : MonoBehaviour, ISelectHandler, IDeselectHandler
 			if (audioMixer)
 				indicatorLevel = F.I.ReadMixerLevelLog(exposedParameter, audioMixer);
 			else
-				indicatorLevel = Mathf.InverseLerp(0,10,F.I.playerData.deadzone);
+				indicatorLevel = Mathf.Clamp01(F.I.playerData.sensitivity);
 			SetBatteryGUI(indicatorLevel);
 		}
 	}
@@ -38,6 +38,7 @@ public class PauseMenuButton : MonoBehaviour, ISelectHandler, IDeselectHandler
 		if (batteryMask)
 		{
 			indicatorLevel += (F.I.shiftRef.action.ReadValue<float>() > 0 ? -.1f : .1f);
+			if (!audioMixer) indicatorLevel = Mathf.Round(indicatorLevel * 10f) / 10f;
 			indicatorLevel = F.Wraparound(indicatorLevel, 0, 1);
 
 			clickSoundEffect.Play();
@@ -47,13 +48,18 @@ public class PauseMenuButton : MonoBehaviour, ISelectHandler, IDeselectHandler
 				F.I.SetMixerLevelLog(exposedParameter, indicatorLevel, audioMixer);
 			else
 			{
-				F.I.playerData.deadzone = indicatorLevel;
+				F.I.playerData.sensitivity = indicatorLevel;
 			}
 		}
 	}
 	private void OnEnable()
 	{
 		selected = gameObject == EventSystem.current.currentSelectedGameObject;
+		if (batteryMask && !audioMixer)
+		{
+			indicatorLevel = Mathf.Clamp01(F.I.playerData.sensitivity);
+			SetBatteryGUI(indicatorLevel);
+		}
 	}
 	private void OnDisable()
 	{

@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "Team17",
   "localizedDescriptions": [
     "This unrelease offers more stunting opportunities compared to its final variant",
@@ -17,5 +18,6 @@
     2,
     3,
     5
-  ]
+  ],
+  "isSkatePark": false
 }

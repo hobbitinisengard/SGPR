@@ -1,0 +1,22 @@
+{
+  "gameVersion": "0.7",
+  "author": "Unklok",
+  "localizedDescriptions": [
+    "little square",
+    "Kwadracik"
+  ],
+  "localizedNames": [
+    "Square",
+    "Kadrat"
+  ],
+  "valid": true,
+  "envir": "JAP",
+  "preferredCarClass": "Team",
+  "difficulty": 7,
+  "unlocked": true,
+  "icons": [
+    5,
+    6
+  ],
+  "isSkatePark": false
+}

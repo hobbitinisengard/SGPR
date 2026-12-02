@@ -611,6 +611,49 @@ namespace RVP
 			dist = progress = GetDist(trackPathCreator);
 			univProgress = dist;
 		}
+		float ResetDistanceBeforeFinish()
+		{
+			var path = trackPathCreator.path;
+			float limit = Mathf.Max(0, path.length - 5f);
+			var tiles = RaceManager.I.editorPanel.placedTilesContainer;
+			if (!tiles) return limit;
+
+			// Use the physical finish trigger, not the path seam: the seam is at
+			// a connector of the start tile and can already be beyond the finish.
+			foreach (var finish in tiles.GetComponentsInChildren<LapTrigger>())
+			{
+				var trigger = finish.GetComponent<Collider>();
+				if (!trigger || !trigger.enabled || !trigger.isTrigger) continue;
+				float finishDistance = path.GetClosestPointOnPath(trigger.bounds.center,
+					path.length * 0.75f, path.length);
+				Vector3 direction = path.GetDirectionAtDistance(finishDistance, EndOfPathInstruction.Stop).normalized;
+				float triggerExtent;
+				if (trigger is BoxCollider box)
+				{
+					// Project the actual oriented box; world AABB width is excessive on rotated tracks.
+					Vector3 half = box.size * 0.5f;
+					triggerExtent = Mathf.Abs(Vector3.Dot(direction, box.transform.TransformVector(Vector3.right * half.x))) +
+						Mathf.Abs(Vector3.Dot(direction, box.transform.TransformVector(Vector3.up * half.y))) +
+						Mathf.Abs(Vector3.Dot(direction, box.transform.TransformVector(Vector3.forward * half.z)));
+				}
+				else
+				{
+					Vector3 extents = trigger.bounds.extents;
+					triggerExtent = Vector3.Dot(new Vector3(Mathf.Abs(direction.x), Mathf.Abs(direction.y),
+						Mathf.Abs(direction.z)), extents);
+				}
+				// Allow for the whole car, up to 5 m of ground snapping, the
+				// one-metre forward spawn offset, and a one-metre safety gap.
+				float vehicleRadius = 3f;
+				foreach (var collider in vp.GetComponentsInChildren<Collider>())
+					if (collider.enabled && !collider.isTrigger && collider.attachedRigidbody == rb)
+						vehicleRadius = Mathf.Max(vehicleRadius,
+							Vector3.Distance(tr.position, collider.bounds.center) + collider.bounds.extents.magnitude);
+				limit = Mathf.Min(limit, Mathf.Max(0, finishDistance - triggerExtent - vehicleRadius - 7f));
+			}
+			return limit;
+		}
+
 		public IEnumerator ResetOnTrack(string resetCause = "external request", bool resetInPlace = false)
 		{
 			if (!vp.Owner || F.I.s_inEditor || resetRoutineActive)
@@ -658,13 +701,14 @@ namespace RVP
 
 			bool skate = F.I.gameMode == GameMode.Skate;
 			resetInPlace &= skate;
+			float maxResetDistance = skate ? trackPathCreator.path.length : ResetDistanceBeforeFinish();
 			progress = skate ? GetDist(trackPathCreator)
-				: Mathf.Clamp(progress + 5, 0, Mathf.Max(0, trackPathCreator.path.length - 5));
+				: Mathf.Clamp(progress + 5, 0, maxResetDistance);
 			Vector3 resetPos = resetInPlace ? tr.position : (Vector3)trackPathCreator.path.GetPointAtDistance(progress,
-				skate ? EndOfPathInstruction.Stop : EndOfPathInstruction.Loop);
+				EndOfPathInstruction.Stop);
 			RaycastHit h = default;
 			Vector3 resetDir = resetInPlace ? tr.forward : trackPathCreator.path.GetDirectionAtDistance(progress,
-				skate ? EndOfPathInstruction.Stop : EndOfPathInstruction.Loop);
+				EndOfPathInstruction.Stop);
 			if (skate)
 			{
 				int groundMask = (1 << F.I.roadLayer) | (1 << F.I.terrainLayer);
@@ -686,9 +730,9 @@ namespace RVP
 				{
 					float offset = candidate <= forwardSearchSteps ? candidate * searchStep
 						: -(candidate - forwardSearchSteps) * searchStep;
-					float distance = Mathf.Clamp(initialDistance + offset, 0, trackPathCreator.path.length - 5);
-					Vector3 point = trackPathCreator.path.GetPointAtDistance(distance);
-					Vector3 direction = trackPathCreator.path.GetDirectionAtDistance(distance);
+					float distance = Mathf.Clamp(initialDistance + offset, 0, maxResetDistance);
+					Vector3 point = trackPathCreator.path.GetPointAtDistance(distance, EndOfPathInstruction.Stop);
+					Vector3 direction = trackPathCreator.path.GetDirectionAtDistance(distance, EndOfPathInstruction.Stop);
 					if (!Physics.Raycast(point + 5 * Vector3.up, Vector3.down, out var hit, 15,
 						1 << F.I.roadLayer, QueryTriggerInteraction.Ignore) ||
 						(hit.point - point).sqrMagnitude > 5f * 5f ||

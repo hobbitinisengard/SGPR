@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 public class PauseMenu : Sfxable
 {
@@ -21,6 +22,7 @@ public class PauseMenu : Sfxable
 	float timeElapsed = 0;
 	[NonSerialized]
 	public bool controllerInUse = false;
+	InputDevice openingDevice;
 	private new void Awake()
 	{
 		base.Awake();
@@ -36,9 +38,19 @@ public class PauseMenu : Sfxable
 		}
 		timeElapsed += Time.unscaledDeltaTime;
 	}
+	public void Open(InputDevice device)
+	{
+		// Input callbacks run before PlayerInput necessarily switches control schemes.
+		openingDevice = device;
+		gameObject.SetActive(true);
+	}
 	private void OnEnable()
 	{
-		steerGamma.SetActive(false);
+		var car = hud ? hud.vp : RVP.RaceManager.I ? RVP.RaceManager.I.playerCar : null;
+		controllerInUse = openingDevice != null ? RVP.BasicInput.IsController(openingDevice)
+			: car && car.basicInput && car.basicInput.UsingGamepad;
+		openingDevice = null;
+		steerGamma.SetActive(controllerInUse);
 		if(F.I.gameMode != GameMode.Multiplayer)
 			Time.timeScale = 0;
 		F.I.gamePaused = true;

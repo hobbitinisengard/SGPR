@@ -1,0 +1,23 @@
+{
+  "gameVersion": "0.7",
+  "author": "Unklok",
+  "localizedDescriptions": [
+    "Zigzag route with jumps",
+    "Zygzakowata trasa z skoczniami"
+  ],
+  "localizedNames": [
+    "JUMP ZIGZAG",
+    "SKOCZNY ZYGZAG"
+  ],
+  "valid": true,
+  "envir": "SPN",
+  "preferredCarClass": "Aero",
+  "difficulty": 6,
+  "unlocked": true,
+  "icons": [
+    1,
+    2,
+    3
+  ],
+  "isSkatePark": false
+}

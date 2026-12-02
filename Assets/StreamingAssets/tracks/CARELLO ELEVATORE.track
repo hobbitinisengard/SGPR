@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "luckygoose",
   "localizedDescriptions": [
     "The italian union of forklift operators has organised a protest in cooperation with the Stunt GP racing federation...",
@@ -16,5 +17,6 @@
   "icons": [
     2,
     3
-  ]
+  ],
+  "isSkatePark": false
 }

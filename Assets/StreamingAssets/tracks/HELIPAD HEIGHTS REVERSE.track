@@ -1,0 +1,22 @@
+{
+  "gameVersion": "0.7",
+  "author": "Team17",
+  "localizedDescriptions": [
+    "This interior and exterior track features a spectacular leap across a skyline!",
+    "Na tej trasie przeskoczysz horyzont!"
+  ],
+  "localizedNames": [
+    "HELIPAD HEIGHTS REVERSE",
+    "LOTNICZE ODLOTY REWERS"
+  ],
+  "valid": true,
+  "envir": "USA",
+  "preferredCarClass": "Aero",
+  "difficulty": 6,
+  "unlocked": true,
+  "icons": [
+    2,
+    3
+  ],
+  "isSkatePark": false
+}

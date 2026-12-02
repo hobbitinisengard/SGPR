@@ -1,0 +1,23 @@
+{
+  "gameVersion": "0.7",
+  "author": "Unklok ",
+  "localizedDescriptions": [
+    "\r\nTest track through the tunnel and then there's that loop :)",
+    "Trasa testowa przez tunel a potem jeszcze ta  pętla :)"
+  ],
+  "localizedNames": [
+    "Fast Eight",
+    "Szybka Ósemka"
+  ],
+  "valid": true,
+  "envir": "JAP",
+  "preferredCarClass": "Team",
+  "difficulty": 6,
+  "unlocked": true,
+  "icons": [
+    0,
+    1,
+    3
+  ],
+  "isSkatePark": false
+}

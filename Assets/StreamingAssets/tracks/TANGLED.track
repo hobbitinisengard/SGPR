@@ -1,0 +1,24 @@
+{
+  "gameVersion": "0.7",
+  "author": "Unklok",
+  "localizedDescriptions": [
+    "",
+    ""
+  ],
+  "localizedNames": [
+    "TANGLED",
+    "ZAPLĄTANI"
+  ],
+  "valid": true,
+  "envir": "JAP",
+  "preferredCarClass": "Aero",
+  "difficulty": 12,
+  "unlocked": true,
+  "icons": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "isSkatePark": false
+}

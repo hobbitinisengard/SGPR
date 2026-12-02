@@ -1,0 +1,23 @@
+{
+  "gameVersion": "0.7",
+  "author": "luckygoose",
+  "localizedDescriptions": [
+    "This medium-length track will keep you at your toes with a couple of unusual obstacles.",
+    ""
+  ],
+  "localizedNames": [
+    "UNBOXED",
+    "UNBOXED"
+  ],
+  "valid": true,
+  "envir": "FRA",
+  "preferredCarClass": "Team",
+  "difficulty": 12,
+  "unlocked": true,
+  "icons": [
+    0,
+    2,
+    3
+  ],
+  "isSkatePark": false
+}

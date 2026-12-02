@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "luckygoose",
   "localizedDescriptions": [
     "A medium-length track built inside a crowded warehouse with few twisting turns and technical jumps.",
@@ -17,5 +18,6 @@
     0,
     2,
     3
-  ]
+  ],
+  "isSkatePark": false
 }

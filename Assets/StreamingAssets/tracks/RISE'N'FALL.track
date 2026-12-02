@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "Team17",
   "localizedDescriptions": [
     "Have you got the stomach for the massive climb and fall? Not to mention the loop!",
@@ -11,11 +12,12 @@
   "valid": true,
   "envir": "SPN",
   "preferredCarClass": "Speed",
-  "difficulty": 8,
+  "difficulty": 9,
   "unlocked": true,
   "icons": [
     1,
     2,
     3
-  ]
+  ],
+  "isSkatePark": false
 }

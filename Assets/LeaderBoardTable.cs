@@ -7,6 +7,7 @@ using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 public class LeaderBoardTable : MonoBehaviour
 {
 	public GameObject LeaderboardRowPrefab;
@@ -113,6 +114,24 @@ public class LeaderBoardTable : MonoBehaviour
 	{
 		var newRow = Instantiate(LeaderboardRowPrefab, transform).transform;
 		newRow.name = player.NameGet();
+		if (F.I.gameMode == GameMode.Multiplayer && MultiPlayerSelector.I && MultiPlayerSelector.I.leaderboard == this)
+		{
+			// Use the existing row as a click target, including the spaces between columns.
+			var background = newRow.GetComponent<Graphic>();
+			if (!background)
+			{
+				var image = newRow.gameObject.AddComponent<Image>();
+				image.color = Color.clear;
+				background = image;
+			}
+			background.raycastTarget = true;
+			var clicks = newRow.GetComponent<EventTrigger>() ?? newRow.gameObject.AddComponent<EventTrigger>();
+			var entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+			string playerId = player.Id;
+			entry.callback.AddListener(_ => MultiPlayerSelector.I.ShowPlayerActions(playerId));
+			clicks.triggers.Add(entry);
+		}
+
 		newRow.GetChild(0).GetChild(0).GetComponent<Image>().sprite = (player.Id == ServerC.I.lobby.HostId) ? crown : knob;
 		newRow.GetChild(0).GetChild(0).GetComponent<Image>().color = player.ReadyGet() ? Color.green : Color.yellow;
 		newRow.GetChild(0).GetChild(1).GetComponent<TextMeshProUGUI>().text = player.NameGet();

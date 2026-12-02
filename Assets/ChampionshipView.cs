@@ -235,8 +235,9 @@ public static class Championships
 	}
 	public static Livery SponsorFor(string season) => season switch
 	{
-		"GER" or "ITA" => Livery.Titan,
-		"SPN" or "FRA" => Livery.TGR,
+		"GER" => Livery.Titan,
+		"SPN" => Livery.TGR,
+		"FRA" or "ITA" => Livery.Caltex,
 		"JAP" => Livery.Itex,
 		"ENG" => Livery.Mysuko,
 		"USA" => Livery.Rline,

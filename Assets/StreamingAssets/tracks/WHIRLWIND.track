@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "luckygoose",
   "localizedDescriptions": [
     "This extremely long and twisting track featuring angled bridges, grass sections, jumps and many more surprises will keep you on your toes.",
@@ -10,13 +11,14 @@
   ],
   "valid": true,
   "envir": "JAP",
-  "preferredCarClass": "Speed",
-  "difficulty": 12,
+  "preferredCarClass": "Aero",
+  "difficulty": 9,
   "unlocked": true,
   "icons": [
     0,
     2,
     3,
     9
-  ]
+  ],
+  "isSkatePark": false
 }

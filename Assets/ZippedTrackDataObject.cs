@@ -56,11 +56,11 @@ public class ZippedTrackDataObject : NetworkBehaviour
 		MultiPlayerSelector.I.zippedTrackDataObject = this;
 	}
 
-	public void RequestTrackUpdate()
+	public void RequestTrackUpdate(string trackName)
 	{
 		receivedTrack.Clear();
 		Debug.Log("RequestTrackUpdate");
-		UpdateTrackRpc(F.I.s_trackName, RpcTarget.Server);
+		UpdateTrackRpc(trackName, RpcTarget.Server);
 	}
 	[Rpc(SendTo.Server, AllowTargetOverride = true)]
 	void UpdateTrackRpc(string trackNameRequestedByClient, RpcParams rpcParams)

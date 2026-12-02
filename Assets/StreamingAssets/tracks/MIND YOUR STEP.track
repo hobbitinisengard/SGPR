@@ -1,17 +1,18 @@
 {
+  "gameVersion": "0.7",
   "author": "Arkhnen & Viatrufka",
   "localizedDescriptions": [
-    "This long track will make you climb many stairs.",
-    "Na tej trasie wespniesz się na najdłuższe schody."
+    "Technical track",
+    "Techniczna trasa"
   ],
   "localizedNames": [
     "MIND YOUR STEP",
-    "UWAGA STOPIEŃ"
+    "PUŁAPKA"
   ],
   "valid": true,
   "envir": "GER",
   "preferredCarClass": "Speed",
-  "difficulty": 8,
+  "difficulty": 6,
   "unlocked": true,
   "icons": [
     1,

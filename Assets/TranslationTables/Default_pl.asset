@@ -55,9 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 8191913754624
-    m_Localized: "STUNT GP REMASTERED\nStunt GP i Team 17 s\u0105 zarejestrowanymi
-      znakami towarowymi Team17 Software Limited.\nStunt GP Remastered to nieoficjalny
-      remaster Stunt GP."
+    m_Localized: "STUNT GP REMASTERED\nStunt GP i Team 17 s\u0105 zarejestrowanymi znakami towarowymi Team17 Software Limited.\nStunt GP Remastered to nieoficjalny remaster Stunt GP."
     m_Metadata:
       m_Items: []
   - m_Id: 8785990778880
@@ -149,8 +147,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 22373761548288
-    m_Localized: "We\u017A udzia\u0142 w ca\u0142ym sezonie Stunt GP i odblokuj cz\u0119\u015Bci
-      tuningowe"
+    m_Localized: "We\u017A udzia\u0142 w ca\u0142ym sezonie Stunt GP i odblokuj cz\u0119\u015Bci tuningowe"
     m_Metadata:
       m_Items: []
   - m_Id: 22584969920512
@@ -202,8 +199,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28282818658304
-    m_Localized: "Szybkie wiadomo\u015Bci napiszesz wciskaj\u0105c klawisze od 0
-      do 9"
+    m_Localized: "Szybkie wiadomo\u015Bci napiszesz wciskaj\u0105c klawisze od 0 do 9"
     m_Metadata:
       m_Items: []
   - m_Id: 28767185272832
@@ -211,8 +207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 30297254789120
-    m_Localized: "Zarejestruj hamulce przechylaj\u0105c grzybek w d\xF3\u0142. Gaz
-      zostanie automatycznie przypisany symetrycznie"
+    m_Localized: "Zarejestruj hamulce przechylaj\u0105c grzybek w d\xF3\u0142. Gaz zostanie automatycznie przypisany symetrycznie"
     m_Metadata:
       m_Items: []
   - m_Id: 31217090822144
@@ -220,8 +215,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31406203600896
-    m_Localized: "Przesu\u0144 o\u015B w prawo. O\u015B w lewo zostanie przypisana
-      symetrycznie"
+    m_Localized: "Przesu\u0144 o\u015B w prawo. O\u015B w lewo zostanie przypisana symetrycznie"
     m_Metadata:
       m_Items: []
   - m_Id: 31799994220544
@@ -341,18 +335,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 45587250282496
-    m_Localized: "Modyfikator u\u017Cywany razem z 'INTERFEJS ENTER' do np. zmniejszania
-      ilo\u015Bci okr\u0105\u017Ce\u0144 o 3"
+    m_Localized: "Modyfikator u\u017Cywany razem z 'INTERFEJS ENTER' do np. zmniejszania ilo\u015Bci okr\u0105\u017Ce\u0144 o 3"
     m_Metadata:
       m_Items: []
   - m_Id: 46129997414400
-    m_Localized: "Modyfikator u\u017Cywany razem z 'INTERFEJS ENTER' do np. zmniejszania
-      ilo\u015Bci okr\u0105\u017Ce\u0144 o 1"
+    m_Localized: "Modyfikator u\u017Cywany razem z 'INTERFEJS ENTER' do np. zmniejszania ilo\u015Bci okr\u0105\u017Ce\u0144 o 1"
     m_Metadata:
       m_Items: []
   - m_Id: 46500530618368
-    m_Localized: "Modyfikator u\u017Cywany razem z 'INTERFEJS ENTER' do np. zwi\u0119kszania
-      ilo\u015Bci okr\u0105\u017Ce\u0144 o 1"
+    m_Localized: "Modyfikator u\u017Cywany razem z 'INTERFEJS ENTER' do np. zwi\u0119kszania ilo\u015Bci okr\u0105\u017Ce\u0144 o 1"
     m_Metadata:
       m_Items: []
   - m_Id: 46743628283904
@@ -632,11 +623,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70863850045440
-    m_Localized: "STUNT GP REMASTERED\\n\\nProgramowanie  - @viatrufka\\nmuzyka i
-      tory - DJ Mistone (@luckygoose)\\ntory - @Arkhnen\\n\\nSPECJALNE PODZI\u0118KOWANIA\\n\\n
-      martin (forum.xen-tax.com) - za format .PMD v.1.82 i narz\u0119dzia \\n\\n@Halamix2,
-      @TushkaN - za format .PMD v.1.62\\n\\n@Dreiji - za oryginaln\u0105 fizyk\u0119
-      aut"
+    m_Localized: "STUNT GP REMASTERED\\n\\nProgramowanie  - @viatrufka\\nmuzyka i tory - DJ Mistone (@luckygoose)\\ntory - @Arkhnen\\n\\nSPECJALNE PODZI\u0118KOWANIA\\n\\n martin (forum.xen-tax.com) - za format .PMD v.1.82 i narz\u0119dzia \\n\\n@Halamix2, @TushkaN - za format .PMD v.1.62\\n\\n@Dreiji - za oryginaln\u0105 fizyk\u0119 aut"
     m_Metadata:
       m_Items: []
   - m_Id: 71441426677760
@@ -812,8 +799,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 298667858460672
-    m_Localized: "Pan ka\u017Ce, ma\u0142pa robi! Przygotuj si\u0119 na naprawd\u0119
-      dzik\u0105 jazd\u0119!"
+    m_Localized: "Pan ka\u017Ce, ma\u0142pa robi! Przygotuj si\u0119 na naprawd\u0119 dzik\u0105 jazd\u0119!"
     m_Metadata:
       m_Items: []
   - m_Id: 298774418948096
@@ -821,8 +807,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 298840118525952
-    m_Localized: "Mo\u017Ce na to nie wygl\u0105da, ale ma szybko\u015B\u0107 rozwidlonej
-      b\u0142yskawicy!"
+    m_Localized: "Mo\u017Ce na to nie wygl\u0105da, ale ma szybko\u015B\u0107 rozwidlonej b\u0142yskawicy!"
     m_Metadata:
       m_Items: []
   - m_Id: 298965389803520
@@ -978,8 +963,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 307511187734528
-    m_Localized: "Do\u0142\u0105czaj\u0105cy gracz w\u0142a\u015Bnie synchronizuje
-      dane..."
+    m_Localized: "Do\u0142\u0105czaj\u0105cy gracz w\u0142a\u015Bnie synchronizuje dane..."
     m_Metadata:
       m_Items: []
   - m_Id: 307683875618816
@@ -991,7 +975,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 308235195908096
-    m_Localized: GOSPODARZ
+    m_Localized: HOST
     m_Metadata:
       m_Items: []
   - m_Id: 308259388653568
@@ -1143,11 +1127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 413387257020416
-    m_Localized: "- K\xF3\u0142ko myszy - zmie\u0144 promie\u0144\\n K\xF3\u0142ko
-      myszy+ shift - zmie\u0144 szybko\u015B\u0107\\nPrzytrzymaj Shift w trybie Podnie\u015B/Opu\u015B\u0107
-      by opu\u015Bci\u0107 teren\\n- Ctrl + R - reset terenu\\n- Ctrl - Pr\xF3bkuje
-      poziom terenu pod kursorem. U\u017Cyj \"ustaw\" \u017Ceby skopiowa\u0107 ten
-      poziom\\n - Ctrl + Tab - cofa ostatni\u0105 zmian\u0119 terenu"
+    m_Localized: "- K\xF3\u0142ko myszy - zmie\u0144 promie\u0144\\n K\xF3\u0142ko myszy+ shift - zmie\u0144 szybko\u015B\u0107\\nPrzytrzymaj Shift w trybie Podnie\u015B/Opu\u015B\u0107 by opu\u015Bci\u0107 teren\\n- Ctrl + R - reset terenu\\n- Ctrl - Pr\xF3bkuje poziom terenu pod kursorem. U\u017Cyj \"ustaw\" \u017Ceby skopiowa\u0107 ten poziom\\n - Ctrl + Tab - cofa ostatni\u0105 zmian\u0119 terenu"
     m_Metadata:
       m_Items: []
   - m_Id: 413979912175616
@@ -1339,50 +1319,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 612559939698688
-    m_Localized: "NIEMCY\\n\\nOkrzyki t\u0142um\xF3w i blask pot\u0119\u017Cnych
-      reflektor\xF3w.. Ta arena to \u015Bwietne miejsce do pokaz\xF3wek."
+    m_Localized: "NIEMCY\\n\\nOkrzyki t\u0142um\xF3w i blask pot\u0119\u017Cnych reflektor\xF3w.. Ta arena to \u015Bwietne miejsce do pokaz\xF3wek."
     m_Metadata:
       m_Items: []
   - m_Id: 612961032601600
-    m_Localized: "JAPONIA\\n\\nW tym spokojnym japo\u0144skim ogrodzie po\u0142o\u017Conym
-      na przedmie\u015Bciach Kioto mo\u017Cna medytowa\u0107 lub zorganizowa\u0107
-      wy\u015Bcig!"
+    m_Localized: "JAPONIA\\n\\nW tym spokojnym japo\u0144skim ogrodzie po\u0142o\u017Conym na przedmie\u015Bciach Kioto mo\u017Cna medytowa\u0107 lub zorganizowa\u0107 wy\u015Bcig!"
     m_Metadata:
       m_Items: []
   - m_Id: 613466748223488
-    m_Localized: "HISZPANIA\\n\\nNa takich pla\u017Cach jak ta a\u017C chce si\u0119
-      wypoczywa\u0107: gor\u0105cy piasek, palmy, s\u0142o\u0144ce.. Czeg\xF3\u017C
-      mo\u017Cna chcie\u0107 wi\u0119cej? Mo\u017Ce wy\u015Bcig zdalnie sterowanych
-      woz\xF3w :)"
+    m_Localized: "HISZPANIA\\n\\nNa takich pla\u017Cach jak ta a\u017C chce si\u0119 wypoczywa\u0107: gor\u0105cy piasek, palmy, s\u0142o\u0144ce.. Czeg\xF3\u017C mo\u017Cna chcie\u0107 wi\u0119cej? Mo\u017Ce wy\u015Bcig zdalnie sterowanych woz\xF3w :)"
     m_Metadata:
       m_Items: []
   - m_Id: 614066437226496
-    m_Localized: "FRANCJA\\n\\nTa francuska hala pe\u0142na jest skrzynek, w\xF3zk\xF3w
-      wid\u0142owych i maszynerii. Mo\u017Cna si\u0119 tu zgubi\u0107 w jakim\u015B
-      ciemnym zau\u0142ku."
+    m_Localized: "FRANCJA\\n\\nTa francuska hala pe\u0142na jest skrzynek, w\xF3zk\xF3w wid\u0142owych i maszynerii. Mo\u017Cna si\u0119 tu zgubi\u0107 w jakim\u015B ciemnym zau\u0142ku."
     m_Metadata:
       m_Items: []
   - m_Id: 614504834269184
-    m_Localized: "ANGLIA\\n\\nAngielska trasa gokartowa to dobre miejsce do szlifowania
-      techniki jazdy. To miejsce s\u0142ynie z \u015Bwietnych wy\u015Bcig\xF3w."
+    m_Localized: "ANGLIA\\n\\nAngielska trasa gokartowa to dobre miejsce do szlifowania techniki jazdy. To miejsce s\u0142ynie z \u015Bwietnych wy\u015Bcig\xF3w."
     m_Metadata:
       m_Items: []
   - m_Id: 614920951169024
-    m_Localized: "STANY ZJEDNOCZONE\\n\\nPoszukujesz mocnych wra\u017Ce\u0144? Wy\u015Bcig
-      na szczycie wielopoziomowego parking zlokalizowanego w centrum Nowego Jorku
-      b\u0119dzie bombastycznym prze\u017Cyciem!"
+    m_Localized: "STANY ZJEDNOCZONE\\n\\nPoszukujesz mocnych wra\u017Ce\u0144? Wy\u015Bcig na szczycie wielopoziomowego parking zlokalizowanego w centrum Nowego Jorku b\u0119dzie bombastycznym prze\u017Cyciem!"
     m_Metadata:
       m_Items: []
   - m_Id: 615367665516544
-    m_Localized: "W\u0141OCHY\\n\\nCzujesz ten \u015Br\xF3dziemnomorski zew? To w\u0142oskie
-      wybrze\u017Ce jest wyj\u0105tkowo malownicze, szczeg\xF3lnie w nocy. Uwa\u017Caj
-      jednak na dwa zagro\u017Cenia: strome schody i wod\u0119!"
+    m_Localized: "W\u0141OCHY\\n\\nCzujesz ten \u015Br\xF3dziemnomorski zew? To w\u0142oskie wybrze\u017Ce jest wyj\u0105tkowo malownicze, szczeg\xF3lnie w nocy. Uwa\u017Caj jednak na dwa zagro\u017Cenia: strome schody i wod\u0119!"
     m_Metadata:
       m_Items: []
   - m_Id: 616094777475072
-    m_Localized: "MEKSYK\\n\\nNieliczni wiedz\u0105 o staro\u017Cytnej lokacji w
-      \u015Brodku meksyka\u0144skiego lasu, gdzie Aztecy \u015Bcigali si\u0119 zdalnie
-      sterowanymi autkami. Nikt jednak nie wie dok\u0142adnie jak si\u0119 tam dosta\u0107."
+    m_Localized: "MEKSYK\\n\\nNieliczni wiedz\u0105 o staro\u017Cytnej lokacji w \u015Brodku meksyka\u0144skiego lasu, gdzie Aztecy \u015Bcigali si\u0119 zdalnie sterowanymi autkami. Nikt jednak nie wie dok\u0142adnie jak si\u0119 tam dosta\u0107."
     m_Metadata:
       m_Items: []
   - m_Id: 619262177443840
@@ -1514,18 +1479,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52421218851950592
-    m_Localized: "Gratulacje! Odblokowa\u0142e\u015B dost\u0119p do wozu {0}  w trybie
-      Szybkiego Wy\u015Bcigu!"
+    m_Localized: "Gratulacje! Odblokowa\u0142e\u015B dost\u0119p do wozu {0}  w trybie Szybkiego Wy\u015Bcigu!"
     m_Metadata:
       m_Items: []
   - m_Id: 52421961499611136
-    m_Localized: "Gratulacje! Odblokowa\u0142e\u015B dost\u0119p do trasy {0}  w
-      trybie Szybkiego Wy\u015Bcigu!"
+    m_Localized: "Gratulacje! Odblokowa\u0142e\u015B dost\u0119p do trasy {0}  w trybie Szybkiego Wy\u015Bcigu!"
     m_Metadata:
       m_Items: []
   - m_Id: 52422051018641408
-    m_Localized: "Gratulacje! Odblokowa\u0142e\u015B malowanie {0}  w trybie Szybkiego
-      Wy\u015Bcigu!"
+    m_Localized: "Gratulacje! Odblokowa\u0142e\u015B malowanie {0}  w trybie Szybkiego Wy\u015Bcigu!"
     m_Metadata:
       m_Items: []
   - m_Id: 57652508077395968
@@ -2089,8 +2051,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 188072957011615748
-    m_Localized: "Wygraj wszystkie siedem mistrzostw krajowych, aby odblokowa\u0107
-      ten cykl."
+    m_Localized: "Wygraj wszystkie siedem mistrzostw krajowych, aby odblokowa\u0107 ten cykl."
     m_Metadata:
       m_Items: []
   - m_Id: 188072957011615749
@@ -2122,57 +2083,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 188072957011615756
-    m_Localized: "Titan wspiera Twoj\u0105 walk\u0119 o mistrzostwo Niemiec. Opanuj
-      szybkie proste i wymagaj\u0105ce p\u0119tle wszystkich niemieckich tor\xF3w.
-      Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
+    m_Localized: "Titan wspiera Twoj\u0105 walk\u0119 o mistrzostwo Niemiec. Opanuj szybkie proste i wymagaj\u0105ce p\u0119tle wszystkich niemieckich tor\xF3w. Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
     m_Metadata:
       m_Items: []
   - m_Id: 188072957011615757
-    m_Localized: "Wystartuj dla TGR w hiszpa\u0144skim s\u0142o\u0144cu. Zwyci\u0119\u017C
-      na torach Hiszpanii i zdob\u0105d\u017A krajowy tytu\u0142 dla sponsora. Ka\u017Cdy
-      wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
+    m_Localized: "Wystartuj dla TGR w hiszpa\u0144skim s\u0142o\u0144cu. Zwyci\u0119\u017C na torach Hiszpanii i zdob\u0105d\u017A krajowy tytu\u0142 dla sponsora. Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
     m_Metadata:
       m_Items: []
   - m_Id: 188072957011615758
-    m_Localized: "Itex szuka mistrza japo\u0144skich tor\xF3w. Zachowaj precyzj\u0119
-      na technicznych zakr\u0119tach i walcz o mistrzostwo Japonii. Ka\u017Cdy wy\u015Bcig
-      ma 10 okr\u0105\u017Ce\u0144."
+    m_Localized: "Itex szuka mistrza japo\u0144skich tor\xF3w. Zachowaj precyzj\u0119 na technicznych zakr\u0119tach i walcz o mistrzostwo Japonii. Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
     m_Metadata:
       m_Items: []
   - m_Id: 188072957011615759
-    m_Localized: "Reprezentuj Mysuko w mistrzostwach Wielkiej Brytanii. Pokonaj wszystkie
-      brytyjskie tory i udowodnij swoj\u0105 regularno\u015B\u0107 przez ca\u0142y
-      sezon. Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
+    m_Localized: "Reprezentuj Mysuko w mistrzostwach Wielkiej Brytanii. Pokonaj wszystkie brytyjskie tory i udowodnij swoj\u0105 regularno\u015B\u0107 przez ca\u0142y sezon. Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
     m_Metadata:
       m_Items: []
   - m_Id: 188072957011615760
-    m_Localized: "TGR wysy\u0142a Ci\u0119 do Francji po krajowy tytu\u0142. Utrzymaj
-      tempo na francuskich torach i zdob\u0105d\u017A mistrzostwo. Ka\u017Cdy wy\u015Bcig
-      ma 10 okr\u0105\u017Ce\u0144."
+    m_Localized: "Caltex wysy\u0142a Ci\u0119 do Francji po krajowy tytu\u0142. Utrzymaj tempo na francuskich torach i zdob\u0105d\u017A mistrzostwo. Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
     m_Metadata:
       m_Items: []
   - m_Id: 188072957011615761
-    m_Localized: "Rline sponsoruje Twoj\u0105 ameryka\u0144sk\u0105 kampani\u0119.
-      Przejed\u017A wszystkie tory USA i zamie\u0144 szybko\u015B\u0107 na punkty
-      mistrzostw. Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
+    m_Localized: "Rline sponsoruje Twoj\u0105 ameryka\u0144sk\u0105 kampani\u0119. Przejed\u017A wszystkie tory USA i zamie\u0144 szybko\u015B\u0107 na punkty mistrzostw. Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
     m_Metadata:
       m_Items: []
   - m_Id: 188072957011615762
-    m_Localized: "Titan zaprasza Ci\u0119 do rywalizacji we W\u0142oszech. Opanuj
-      wszystkie w\u0142oskie tory i zdob\u0105d\u017A kolejny krajowy tytu\u0142.
-      Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
+    m_Localized: "Caltex zaprasza Ci\u0119 do rywalizacji we W\u0142oszech. Opanuj wszystkie w\u0142oskie tory i zdob\u0105d\u017A kolejny krajowy tytu\u0142. Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
     m_Metadata:
       m_Items: []
   - m_Id: 188072957011615763
-    m_Localized: "Sponsor wspiera Twoj\u0105 walk\u0119 o mistrzostwo \u015Bwiata:
-      trzy losowe tory z ka\u017Cdego kraju oraz fina\u0142 w Meksyku. Ka\u017Cdy
-      wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
+    m_Localized: "Sponsor wspiera Twoj\u0105 walk\u0119 o mistrzostwo \u015Bwiata: trzy losowe tory z ka\u017Cdego kraju oraz fina\u0142 w Meksyku. Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
     m_Metadata:
       m_Items: []
   - m_Id: 188072957011615764
-    m_Localized: "Tunele roz\u0142adowuj\u0105 bateri\u0119, a zatrzymane auto z
-      pust\u0105 bateri\u0105 zostaje zdyskwalifikowane. Ka\u017Cdy wy\u015Bcig ma
-      10 okr\u0105\u017Ce\u0144."
+    m_Localized: "Tunele roz\u0142adowuj\u0105 bateri\u0119, a zatrzymane auto z pust\u0105 bateri\u0105 zostaje zdyskwalifikowane. Ka\u017Cdy wy\u015Bcig ma 10 okr\u0105\u017Ce\u0144."
     m_Metadata:
       m_Items: []
   - m_Id: 188096609769807872
@@ -2228,13 +2171,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 188358232631730176
-    m_Localized: "Wybierz cz\u0119\u015B\u0107 kt\xF3r\u0105 chcesz zakupi\u0107
-      i zatwierd\u017A zakup"
+    m_Localized: "Wybierz cz\u0119\u015B\u0107 kt\xF3r\u0105 chcesz zakupi\u0107 i zatwierd\u017A zakup"
     m_Metadata:
       m_Items: []
   - m_Id: 188358577143472128
-    m_Localized: "Najed\u017A na odblokowan\u0105 cz\u0119\u015B\u0107 \u017Ceby
-      j\u0105 zamontowa\u0107"
+    m_Localized: "Najed\u017A na odblokowan\u0105 cz\u0119\u015B\u0107 \u017Ceby j\u0105 zamontowa\u0107"
     m_Metadata:
       m_Items: []
   - m_Id: 188378724084277248
@@ -2310,11 +2251,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000001
-    m_Localized: Podłącz klawiaturę i mysz, aby korzystać z edytora tras.
+    m_Localized: "Pod\u0142\u0105cz klawiatur\u0119 i mysz, aby korzysta\u0107 z edytora tras."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000002
-    m_Localized: 'NITRO: PRZEŁĄCZNIK'
+    m_Localized: "NITRO: PRZE\u0141\u0104CZNIK"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000003
@@ -2322,47 +2263,79 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000004
-    m_Localized: 'PRZYWRÓĆ POZYCJE'
+    m_Localized: "PRZYWR\xD3\u0106 POZYCJE"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000005
-    m_Localized: 'ZAPISZ I WRÓĆ'
+    m_Localized: "ZAPISZ I WR\xD3\u0106"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000006
-    m_Localized: 'Wybierz przycisk. Przeciągnij go, aby przesunąć; użyj - / + do zmiany rozmiaru i Kształt do zmiany prostokąta na koło.'
+    m_Localized: "Wybierz przycisk. Przeci\u0105gnij go, aby przesun\u0105\u0107; u\u017Cyj - / + do zmiany rozmiaru i Kszta\u0142t do zmiany prostok\u0105ta na ko\u0142o."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000007
-    m_Localized: 'Kształt: Koło'
+    m_Localized: "Kszta\u0142t: Ko\u0142o"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000008
-    m_Localized: 'Kształt: Prostokąt'
+    m_Localized: "Kszta\u0142t: Prostok\u0105t"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000009
-    m_Localized: 'Skręt: Gałka'
+    m_Localized: "Skr\u0119t: Ga\u0142ka"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000010
-    m_Localized: 'Skręt: Przyciski'
+    m_Localized: "Skr\u0119t: Przyciski"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000011
-    m_Localized: "ITEX LANG"
+    m_Localized: ITEX LANG
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000012
-    m_Localized: "Sze\u015bciobiegowa skrzynia o wyd\u0142u\u017conych prze\u0142o\u017ceniach, pozwalaj\u0105ca osi\u0105gn\u0105\u0107 do 500 km/h przy odpowiedniej mocy silnika."
+    m_Localized: "Sze\u015Bciobiegowa skrzynia o wyd\u0142u\u017Conych prze\u0142o\u017Ceniach, pozwalaj\u0105ca osi\u0105gn\u0105\u0107 do 500 km/h przy odpowiedniej mocy silnika."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000013
-    m_Localized: "CALTEX ULTIMATE"
+    m_Localized: CALTEX ULTIMATE
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000014
-    m_Localized: "Wysokowydajny silnik nitro. Maksymalny moment obrotowy: 925."
+    m_Localized: 'Wysokowydajny silnik nitro. Maksymalny moment obrotowy: 925.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 208282600413388800
+    m_Localized: DAJ HOSTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000020
+    m_Localized: "Spline: wybierz dwa wolne ??czniki, a nast?pnie element toru."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000021
+    m_Localized: "Spline: kliknij na scenie, aby umie?ci? element."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000022
+    m_Localized: "Spline: wybierz element toru z dwoma ??cznikami."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000023
+    m_Localized: "Spline: ??czniki znajduj? si? zbyt blisko siebie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000024
+    m_Localized: "Spline: siatka elementu wymaga opcji Read/Write Enabled w ustawieniach importu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000025
+    m_Localized: "Spline: nie uda?o si? wygi?? tego elementu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000026
+    m_Localized: "Spline: wybierz element ponownie przed zmian? jego krzywej."
     m_Metadata:
       m_Items: []
   references:

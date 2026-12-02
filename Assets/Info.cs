@@ -45,6 +45,8 @@ public class PlayerSettingsData
 	public bool vSync = true;
 	public string playerName = "";
 	public float deadzone = 0;
+	// Controller steering ramp speed: 0 = half keyboard rate, 1 = twice keyboard rate.
+	[Range(0, 1)] public float sensitivity = 0;
 	public string serverName = "";
 	public string serverPassword = "";
 	public string serverMaxPlayers = "10";
@@ -115,7 +117,7 @@ public class Info : MonoBehaviour
 	public Material emissiveRearDarker;
 	public Mesh sphereMesh;
 	public AudioMixer mainAudioMixer;
-	public const string VERSION = "0.7.23";
+	public const string VERSION = "0.7.24";
 	public bool minimized { get; private set; }
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
 	[DllImport("user32.dll")]
@@ -1213,6 +1215,8 @@ public class TrackRecords
 [Serializable]
 public class TrackHeader
 {
+	// Missing versions in legacy .track files are treated as 0.1.
+	public string gameVersion = "0.1";
 	public string author;
 	/// <summary>Read from helper method instead of this field</summary>
 	public string[] localizedDescriptions;
@@ -1264,6 +1268,7 @@ public class TrackHeader
 
 	public TrackHeader(TrackHeader h) : this()
 	{
+		gameVersion = h.gameVersion;
 		records = new TrackRecords(h.records);
 		this.unlocked = h.unlocked;
 		this.preferredCarClass = h.preferredCarClass;
@@ -1275,6 +1280,16 @@ public class TrackHeader
 		this.valid = h.valid;
 		this.icons = h.icons;
 		this.isSkatePark = h.isSkatePark;
+	}
+	[System.Runtime.Serialization.OnDeserialized]
+	void ValidateGameVersion(System.Runtime.Serialization.StreamingContext context)
+	{
+		if (string.IsNullOrWhiteSpace(gameVersion)) gameVersion = "0.1";
+		// Compare version components, so 0.10 is newer than 0.7. Allow build labels.
+		string numericVersion = gameVersion.Trim().Split('-', '+')[0];
+		if (!Version.TryParse(numericVersion, out var savedVersion) ||
+			savedVersion.CompareTo(new Version(0, 7)) < 0)
+			valid = false;
 	}
 	public static string[] EmptyLocStrArray(string str)
 	{

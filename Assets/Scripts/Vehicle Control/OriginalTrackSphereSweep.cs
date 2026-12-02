@@ -414,7 +414,7 @@ namespace RVP
 
 		public static bool TrySweep(Collider[] colliders, int layerMask, Vector3 start, Vector3 movement, float radius,
 			out Collider collider, out Vector3 point, out Vector3 normal, out Vector3 center,
-			out float travelDistance, out int triangleIndex)
+			out float travelDistance, out int triangleIndex, ISet<EntityId> ignoredColliderIds = null)
 		{
 			collider = null;
 			point = normal = center = Vector3.zero;
@@ -443,6 +443,7 @@ namespace RVP
 				foreach (Collider candidate in colliders)
 				{
 					if (!candidate || candidate.isTrigger || !candidate.enabled ||
+						(ignoredColliderIds != null && ignoredColliderIds.Contains(candidate.GetEntityId())) ||
 						!candidate.gameObject.activeInHierarchy || candidate.attachedRigidbody ||
 						(layerMask & (1 << candidate.gameObject.layer)) == 0 ||
 						!sweptBounds.Intersects(candidate.bounds) || candidate is not MeshCollider meshCollider ||

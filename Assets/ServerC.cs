@@ -81,7 +81,8 @@ public class ServerC : MonoBehaviour
 		heartbeatTimer.OnTimerStop += async () =>
 		{
 			await HandleHeartbeatAsync();
-			heartbeatTimer.Start();
+			if (!HostMigrationInProgress && lobby != null && lobby.HostId == AuthenticationService.Instance.PlayerId)
+				heartbeatTimer.Start();
 		};
 		pollForUpdatesTimer.OnTimerStop += async () =>
 		{
@@ -241,6 +242,7 @@ public class ServerC : MonoBehaviour
 		if (lobby == null)
 			return;
 		
+		HostMigrationInProgress = false;
 		heartbeatTimer.Pause();
 		pollForUpdatesTimer.Pause();
 		playerUpdateSession++;
@@ -337,15 +339,18 @@ public class ServerC : MonoBehaviour
 	{
 		get
 		{
-			if (!F.I.teams)
+			if (!F.I.teams || lobby == null)
 				return 0;
-			bool[] teams = new bool[F.I.Liveries];
-			foreach (var p in lobby.Players)
+			// Sponsor IDs start at 1 (Mysuko is 7), not at array index 0.
+			// Random is not an assigned team and must not count as Team.
+			var teams = new HashSet<Livery>();
+			foreach (var player in lobby.Players)
 			{
-				int sponsor = Mathf.Clamp((int)p.SponsorGet(), 1, F.I.Liveries);
-				teams[sponsor] = true;
+				Livery sponsor = player.SponsorGet();
+				if ((int)sponsor >= 1 && (int)sponsor <= F.I.Liveries)
+					teams.Add(sponsor);
 			}
-			return teams.Count(t => t);
+			return teams.Count;
 		}
 	}
 	string EncodeConfig()
@@ -425,6 +430,7 @@ public class ServerC : MonoBehaviour
 	}
 	public async void UpdateServerData()
 	{
+		if (lobby == null || lobby.HostId != AuthenticationService.Instance.PlayerId) return;
 		try
 		{
 			lobby.Data[k_raceConfig] = new DataObject(DataObject.VisibilityOptions.Member, EncodeConfig());
@@ -505,7 +511,9 @@ public class ServerC : MonoBehaviour
 	{
 		get
 		{
-			return F.I.gameMode != GameMode.Multiplayer || networkManager.IsHost;
+			// Lobby ownership is authoritative while the Relay transport is being replaced.
+			return F.I.gameMode != GameMode.Multiplayer ||
+				(lobby != null ? lobby.HostId == AuthenticationService.Instance.PlayerId : networkManager.IsHost);
 		}
 	}
 	public ActionHappening ActionHappening
@@ -708,31 +716,66 @@ public class ServerC : MonoBehaviour
 		}
 		return true;
 	}
+	public bool HostMigrationInProgress { get; set; }
+	public async Task<bool> TransferHostAsync(string playerId)
+	{
+		if (lobby == null || HostMigrationInProgress || !AmHost ||
+			lobby.HostId != AuthenticationService.Instance.PlayerId || playerId == lobby.HostId ||
+			!lobby.Players.Any(p => p.Id == playerId) || ActionHappening != ActionHappening.InLobby || AnyClientsStillInRace)
+			return false;
+		HostMigrationInProgress = true;
+		heartbeatTimer.Pause();
+		string transferLobbyId = lobby.Id;
+		try
+		{
+			var transferred = await LobbyService.Instance.UpdateLobbyAsync(transferLobbyId, new UpdateLobbyOptions { HostId = playerId });
+			if (lobby == null || lobby.Id != transferLobbyId) return false;
+			if (transferred.Version >= lobby.Version) lobby = transferred;
+			// The caller must also process the service response; it cannot rely on its
+			// own HostId event arriving before the next heartbeat or READY click.
+			await MultiPlayerSelector.I.HandleLobbyHostChangedAsync();
+			return true;
+		}
+		catch (Exception exception)
+		{
+			HostMigrationInProgress = false;
+			if (lobby != null && lobby.Id == transferLobbyId && AmHost) heartbeatTimer.Start();
+			Debug.LogError("Host transfer failed: " + exception.Message);
+			return false;
+		}
+	}
+
 	public async Task<string> StartRelay()
 	{
 		string relayJoinCode = null;
 		try
 		{
-			networkManager.Shutdown();
+			await ShutdownRelayNetworkAsync();
 			var alloc = await HostAllocateRelay();
 			relayJoinCode = await HostGetRelayJoinCode(alloc);
 			var endpoint = alloc.ServerEndpoints.First(e => e.ConnectionType == connectionType);
 			networkManager.GetComponent<UnityTransport>().SetRelayServerData(new RelayServerData(endpoint.Host, (ushort)endpoint.Port, alloc.AllocationIdBytes, alloc.ConnectionData, alloc.ConnectionData, alloc.Key, endpoint.Secure, connectionType == "ws" || connectionType == "wss"));
-			networkManager.StartHost();
+			if (!networkManager.StartHost()) throw new InvalidOperationException("Could not start the Relay host.");
 		}
 		catch (Exception e)
 		{
 			Debug.Log(e.Message);
+			return null;
 		}
 		return relayJoinCode;
 	}
-	public async Task JoinRelayByCode(string relayJoinCode)
+	async Task ShutdownRelayNetworkAsync()
 	{
 		networkManager.Shutdown();
+		while (networkManager.ShutdownInProgress) await Task.Yield();
+	}
+	public async Task JoinRelayByCode(string relayJoinCode)
+	{
+		await ShutdownRelayNetworkAsync();
 		var joinAlloc = await JoinRelay(relayJoinCode);
 		var endpoint = joinAlloc.ServerEndpoints.First(e => e.ConnectionType == connectionType);
 		networkManager.GetComponent<UnityTransport>().SetRelayServerData(new RelayServerData(endpoint.Host, (ushort)endpoint.Port, joinAlloc.AllocationIdBytes, joinAlloc.ConnectionData, joinAlloc.HostConnectionData, joinAlloc.Key, endpoint.Secure, connectionType == "ws" || connectionType == "wss"));
-		networkManager.StartClient();
+		if (!networkManager.StartClient()) throw new InvalidOperationException("Could not start the Relay client.");
 	}
 	async Task<Allocation> HostAllocateRelay()
 	{
@@ -788,13 +831,17 @@ public class ServerC : MonoBehaviour
 
 	async Task HandleHeartbeatAsync()
 	{
+		if (HostMigrationInProgress || lobby == null || lobby.HostId != AuthenticationService.Instance.PlayerId) return;
+		string heartbeatLobbyId = lobby.Id;
 		try
 		{
-			await LobbyService.Instance.SendHeartbeatPingAsync(lobby.Id);
+			await LobbyService.Instance.SendHeartbeatPingAsync(heartbeatLobbyId);
 		}
 		catch (LobbyServiceException e)
 		{
-			Debug.Log("Failed to heartbeat lobby " + e.Message);
+			// An already in-flight heartbeat may finish after ownership was transferred.
+			if (!HostMigrationInProgress && lobby != null && lobby.Id == heartbeatLobbyId && AmHost)
+				Debug.Log("Failed to heartbeat lobby " + e.Message);
 		}
 	}
 

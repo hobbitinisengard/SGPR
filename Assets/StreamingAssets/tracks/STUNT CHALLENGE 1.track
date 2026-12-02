@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "Team17",
   "localizedDescriptions": [
     "Classic  stunt arena set in Germany",
@@ -8,7 +9,7 @@
     "STUNT CHALLENGE 1",
     "ARENA KASKADERSKA 1"
   ],
-  "valid": false,
+  "valid": true,
   "envir": "GER",
   "preferredCarClass": "Aero",
   "difficulty": 0,

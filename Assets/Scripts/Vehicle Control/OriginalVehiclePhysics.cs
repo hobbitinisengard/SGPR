@@ -313,6 +313,7 @@ namespace RVP
 		}
 		readonly System.Collections.Generic.List<PlayerStuntTurn> playerStuntTurns = new(8);
 		bool playerStuntSequenceActive, playerStuntFinishing, playerStuntTurnActive;
+		bool playerStuntAirReentryAllowed;
 		Quaternion playerStuntInitialRotation, playerStuntRotation;
 		Quaternion playerStuntTakeoffRotation, playerStuntLevelTarget;
 		float playerStuntLevelProgress;
@@ -324,6 +325,12 @@ namespace RVP
 		bool sourceSpecialMode;
 		bool sourceRailControlsActive;
 		public bool IsRailbarGrinding => vehicle.HasRailbarTriggerContact;
+		RailbarLogic exitingRailbar;
+		bool railbarResumePending;
+		Vector3 railbarResumeVelocity, railbarResumeAngularVelocity;
+		float railbarExitIgnoreUntil;
+		readonly System.Collections.Generic.List<Collider> railbarExitColliders = new();
+		readonly System.Collections.Generic.HashSet<EntityId> railbarExitColliderIds = new();
 		bool sourceRailControlDisabled;
 		EnergyTunnelPath sourceUnityRailPathThisTick;
 		EnergyTunnelPath sourceRailCompletedPath;
@@ -1221,7 +1228,7 @@ namespace RVP
 					if (hit.collider is MeshCollider meshCollider &&
 						OriginalTrackSphereSweep.WasProcessed(meshCollider))
 						continue;
-					if (hit.distance >= closestDistance || !IsSourceTrackCollider(hit.collider))
+					if (hit.distance >= closestDistance || !IsSourceTrackCollider(hit.collider) || IsRailbarExitCollider(hit.collider))
 						continue;
 					closestDistance = hit.distance;
 					collider = hit.collider;
@@ -1251,7 +1258,8 @@ namespace RVP
 		{
 			using (SourceTrackMeshSweepMarker.Auto())
 				return OriginalTrackSphereSweep.TrySweep(colliders, layerMask, start, movement, radius,
-					out collider, out point, out normal, out center, out travelDistance, out triangleIndex);
+					out collider, out point, out normal, out center, out travelDistance, out triangleIndex,
+					railbarExitColliderIds);
 		}
 		bool TryFindSourceProbeOverlap(Vector3 center, Vector3 rayDirection, float radius, int layerMask,
 			out Collider collider, out Vector3 point, out Vector3 normal, out Vector3 correctedCenter,
@@ -1279,7 +1287,7 @@ namespace RVP
 				if (skipSourceSweptMeshes && candidate is MeshCollider sweptMeshCollider &&
 					OriginalTrackSphereSweep.WasProcessed(sweptMeshCollider))
 					continue;
-				if (!IsSourceTrackCollider(candidate))
+				if (!IsSourceTrackCollider(candidate) || IsRailbarExitCollider(candidate))
 					continue;
 				Vector3 candidatePoint;
 				Vector3 candidateNormal;
@@ -2043,6 +2051,13 @@ namespace RVP
 		}
 		public void ResetToNeutral()
 		{
+			// A reset can interrupt a rail exit before the next source step.
+			if (railbarResumePending)
+			{
+				railbarResumePending = false;
+				vehicle.rb.isKinematic = false;
+			}
+			ClearRailbarExitContacts();
 			gear = 1;
 			sourceProbeIterationOverflow = false;
 			sourceIncrementalRotation = Quaternion.identity;
@@ -2169,6 +2184,7 @@ namespace RVP
 			for (int i = 0; i < collision.contactCount; i++)
 			{
 				ContactPoint contact = collision.GetContact(i);
+				if (IsRailbarExitCollider(contact.otherCollider)) continue;
 				VehicleParent otherCar = contact.otherCollider
 					? contact.otherCollider.GetComponentInParent<VehicleParent>() : null;
 				// Changing collider layers does not gate the manual source solver;
@@ -2389,6 +2405,7 @@ namespace RVP
 		}
 		void ResetSourceStuntRoll()
 		{
+			playerStuntAirReentryAllowed = false;
 			ResetPlayerStuntSequence();
 			rollAcceleration = rollSpeed = stuntRollProgress = 0;
 			stuntRollDirection = 0;
@@ -2430,6 +2447,15 @@ namespace RVP
 		}
 		public void Step()
 		{
+			if (railbarResumePending)
+			{
+				// RailbarLogic has already moved to its final pose for this tick.
+				// Wait for the next tick before advancing it in the source solver.
+				if (Time.fixedTime <= vehicle.RailbarReleaseTime) return;
+				railbarResumePending = false;
+				vehicle.rb.isKinematic = false;
+				RestoreRailbarMotion(railbarResumeVelocity, railbarResumeAngularVelocity);
+			}
 			hasGroundSurfaceContactThisTick = false;
 			groundSurfaceContactNormalSumThisTick = Vector3.zero;
 			System.Array.Clear(sourceWheelGroundSurfaceContactThisTick, 0,
@@ -2439,6 +2465,7 @@ namespace RVP
 				return;
 			}
 			UpdateSourceWheelProbeGeometry();
+			UpdateRailbarExitContacts();
 			int tick = Mathf.RoundToInt(Time.fixedTime / Mathf.Max(0.0001f, Time.fixedDeltaTime));
 			ResetSourceAirFactorsForTick(tick);
 			float tickScale = Time.fixedDeltaTime * SourceTicksPerSecond;
@@ -3035,14 +3062,31 @@ namespace RVP
 				return;
 			steeringBoost = Mathf.Clamp(steeringBoost + (vehicle.SGPshiftbutton != 0 ? 0.1f : -0.42857143f) * tickScale, 0, 3);
 			float input = Mathf.Clamp(SourceSteerInput, -1, 1);
-			if (DigitalControls && !MobileAnalogSteering)
+			bool controllerSteering = !vehicle.followAI.selfDriving && !MobileAnalogSteering &&
+				vehicle.basicInput && vehicle.basicInput.UsingGamepad;
+			if ((DigitalControls && !MobileAnalogSteering) || controllerSteering)
 			{
 				if (input != 0)
 				{
 					float amount = Curve(parameters.digitalSteering, steeringRamp) * parameters.steeringAcceleration * (steeringBoost + 1);
-					sourceSteering = Mathf.Clamp(sourceSteering + Mathf.Sign(input) * amount * tickScale,
-						-parameters.steeringMax, parameters.steeringMax);
-					steeringRamp = Mathf.Min(127, steeringRamp + tickScale);
+					if (controllerSteering)
+					{
+						// Use the original keyboard ramp. Stick deflection limits the target angle;
+						// even a full deflection cannot change the wheel angle instantaneously.
+						float targetSteering = input * parameters.steeringMax;
+						sourceSteering = Mathf.MoveTowards(sourceSteering, targetSteering,
+							amount * vehicle.basicInput.GamepadSteeringResponse * tickScale);
+						// Holding an already reached stick angle must not keep charging the ramp.
+						// Check after moving, before the original end-of-tick attenuation.
+						if (!Mathf.Approximately(sourceSteering, targetSteering))
+							steeringRamp = Mathf.Min(127, steeringRamp + tickScale);
+					}
+					else
+					{
+						sourceSteering = Mathf.Clamp(sourceSteering + Mathf.Sign(input) * amount * tickScale,
+							-parameters.steeringMax, parameters.steeringMax);
+						steeringRamp = Mathf.Min(127, steeringRamp + tickScale);
+					}
 				}
 				else
 					steeringRamp = Mathf.Max(0, steeringRamp - 6 * tickScale);
@@ -3398,11 +3442,14 @@ namespace RVP
 				int contactType = wheel.contactPoint.sourceFlags & 15;
 				if (contactType == 1 || !hasSourceWheelSurfaceContact[i])
 				{
-					// Reverse grip on normal road around the original catalog ranges:
-					// static 0.75..1.55, kinetic 0.80..1.40. On loose surfaces
-					// (Dust/Mud contact types 2/3), retain the original off-road advantage.
-					staticGrip = Mathf.Max(0, 2.30f - staticGrip);
-					slidingGrip = Mathf.Max(0, 2.20f - slidingGrip);
+					// Reverse only coefficients within the ordinary catalog tyre ranges.
+					// Special/custom grip outside them (e.g. Stuntman's 2/2) is authored
+					// directly and must not be reduced to near-zero by this remapping.
+					// Loose surfaces retain the original off-road advantage.
+					if (staticGrip >= .75f && staticGrip <= 1.55f)
+						staticGrip = 2.30f - staticGrip;
+					if (slidingGrip >= .80f && slidingGrip <= 1.40f)
+						slidingGrip = 2.20f - slidingGrip;
 				}
 				// Apply the same coefficients to traction and wheel support rotation.
 				// Surface grip and performance scaling remain separate factors.
@@ -4679,6 +4726,101 @@ namespace RVP
 			ResetSourceStuntRoll();
 			CancelSuspensionJump();
 		}
+		public bool IsLeavingRailbar(RailbarLogic rail) => exitingRailbar == rail && railbarExitColliderIds.Count > 0;
+		public void BeginRailbarExit(RailbarLogic rail, Collider[] colliders)
+		{
+			ClearRailbarExitContacts();
+			if (colliders == null) return;
+			foreach (var collider in colliders)
+				if (collider && !collider.isTrigger && railbarExitColliderIds.Add(collider.GetEntityId()))
+					railbarExitColliders.Add(collider);
+			exitingRailbar = rail;
+			railbarExitIgnoreUntil = Time.fixedTime + .15f;
+		}
+		void ClearRailbarExitContacts()
+		{
+			exitingRailbar = null;
+			railbarExitColliders.Clear();
+			railbarExitColliderIds.Clear();
+		}
+		bool IsRailbarExitCollider(Collider collider) => collider &&
+			railbarExitColliderIds.Count > 0 && railbarExitColliderIds.Contains(collider.GetEntityId());
+		void UpdateRailbarExitContacts()
+		{
+			if (railbarExitColliderIds.Count == 0 || Time.fixedTime < railbarExitIgnoreUntil) return;
+			// Release is based on the root crossing the trigger end. The rear wheel/body
+			// probes can still overlap the rail; wait until every sphere has cleared it.
+			foreach (var collider in railbarExitColliders)
+			{
+				if (!collider || !collider.enabled || !collider.gameObject.activeInHierarchy) continue;
+				Bounds bounds = collider.bounds;
+				for (int i = 0; i < sourceProbeCount; i++)
+				{
+					float radius = sourceProbeRadius[i] * SourceLengthToMetres + .05f;
+					if (bounds.SqrDistance(SourceProbeWorldPosition(i)) <= radius * radius) return;
+					// The contact sweep starts at the PREVIOUS probe position. Keep the
+					// exclusion until that end has also cleared, otherwise the first
+					// re-enabled sweep can start inside the rail and create an impact.
+					if (hasPreviousSourceProbe[i] &&
+						bounds.SqrDistance(previousSourceProbeWorld[i]) <= radius * radius) return;
+				}
+			}
+			ClearRailbarExitContacts();
+		}
+		public void ResumeFromRailbar(Vector3 velocity, Vector3 angularVelocity)
+		{
+			// Remain kinematic until Step takes ownership on the next physics tick.
+			// Otherwise PhysX can advance the committed rail pose again before the
+			// source solver runs, depending on MonoBehaviour execution order.
+			railbarResumeVelocity = velocity;
+			railbarResumeAngularVelocity = angularVelocity;
+			railbarResumePending = true;
+		}
+		void RestoreRailbarMotion(Vector3 velocity, Vector3 angularVelocity)
+		{
+			// Reseed the source solver at the final kinematic pose. Do not retain the
+			// pre-grind wheel speeds, contact impulses or contact grace counters.
+			SuspendForRailbar();
+			ResetSourceWakeHistory();
+			sourceContactClass = 1;
+			sourceContactVelocityRespawnRequested = sourceContactResetPending = false;
+			sourceProbeIterationOverflow = false;
+			sourceCollisionHoldTicks = 0;
+			sourceCom2628 = sourceCom262c = 0;
+			comResetTicks = 0;
+			effectiveComHeight = parameters.comHeight;
+			System.Array.Clear(filteredContactLoad, 0, filteredContactLoad.Length);
+			System.Array.Clear(hasSourceWheelContactNormal, 0, hasSourceWheelContactNormal.Length);
+			System.Array.Clear(hasSourceWheelSurfaceContact, 0, hasSourceWheelSurfaceContact.Length);
+			System.Array.Clear(sourceWheelContactCollider, 0, sourceWheelContactCollider.Length);
+			System.Array.Clear(wheelAcceleration, 0, wheelAcceleration.Length);
+			System.Array.Clear(sourceWheelSlip, 0, sourceWheelSlip.Length);
+			System.Array.Clear(sourceWheelSideSlip, 0, sourceWheelSideSlip.Length);
+			System.Array.Clear(sourceWheelGripUsage, 0, sourceWheelGripUsage.Length);
+			vehicle.rb.linearVelocity = velocity;
+			// Source physics integrates its own world-space angular increment; leaving
+			// angularVelocity on the Rigidbody would integrate the same rotation twice.
+			vehicle.rb.angularVelocity = Vector3.zero;
+			sourceAngularVelocity = angularVelocity;
+			float angularSpeed = angularVelocity.magnitude;
+			sourceIncrementalRotation = angularSpeed > .000001f
+				? Quaternion.AngleAxis(angularSpeed * Time.fixedDeltaTime * Mathf.Rad2Deg, angularVelocity / angularSpeed)
+				: Quaternion.identity;
+			sourceContactAngularStep = RotationVector(sourceIncrementalRotation);
+			Vector3 forward = vehicle.rb.rotation * Vector3.forward;
+			currentSourceSpeed = Vector3.Dot(velocity, forward) / SourceSpeedToMetresPerSecond;
+			for (int i = 0; i < 4; i++)
+			{
+				Wheel wheel = vehicle.wheels[UnityWheelIndex[i]];
+				Vector3 pointVelocity = velocity + Vector3.Cross(angularVelocity, wheel.tr.position - vehicle.rb.worldCenterOfMass);
+				wheelSpeed[i] = Vector3.Dot(pointVelocity, forward) / SourceSpeedToMetresPerSecond;
+				wheel.currentRPM = wheel.rawRPM = wheelSpeed[i] * SourceSpeedToMetresPerSecond * 60 /
+					(Mathf.Max(.001f, parameters.tyres[i].radius * SourceLengthToMetres) * 2 * Mathf.PI);
+				wheel.originalGripUsage = 0;
+				wheel.SetOriginalContact(false, false, wheel.tr.position, sourceUpBasis,
+					null, Vector3.zero, wheel.susParent.suspensionDistance * GetWheelTravelDistance(wheel), 0);
+			}
+		}
 		void ApplyAerodynamics(float tickScale, int sourceContactClass)
 		{
 			Vector3 velocity = vehicle.rb.linearVelocity;
@@ -4770,6 +4912,28 @@ namespace RVP
 			airTicks += tickScale;
 			if (airTicks < 16)
 				LevelSourceIncrementalRotation(0.9f);
+			if (!SourceUpgradeActive && !stuntActive && playerStuntAirReentryAllowed &&
+				stuntPressed && !SourcePlayerControlsSuppressed && ReallyGroundedWheelCount == 0 && !HasTrackContact)
+			{
+				// Re-enter the same airborne sequence without running the takeoff impulse again.
+				if (playerStuntSequenceActive)
+				{
+					// Account for any free-flight rotation since the last turn finished.
+					Quaternion correction = stepRotation * Quaternion.Inverse(playerStuntRotation);
+					playerStuntRotation = stepRotation;
+					playerStuntInitialRotation = (correction * playerStuntInitialRotation).normalized;
+					for (int i = 0; i < playerStuntTurns.Count; i++)
+					{
+						PlayerStuntTurn paused = playerStuntTurns[i];
+						paused.initialRotation = (correction * paused.initialRotation).normalized;
+						playerStuntTurns[i] = paused;
+					}
+					playerStuntLevelProgress = 0;
+					InitializePlayerStuntLevelTarget();
+				}
+				stuntActive = true;
+				stuntPressedAt = -1;
+			}
 			if (!stuntActive)
 				return;
 			if (!SourceUpgradeActive)
@@ -4872,6 +5036,7 @@ namespace RVP
 		}
 		void UpdatePlayerStuntSequence(float tickScale, bool launchedThisTick)
 		{
+			playerStuntAirReentryAllowed = true;
 			if (!playerStuntSequenceActive)
 			{
 				ResetPlayerStuntSequence();
@@ -4939,8 +5104,6 @@ namespace RVP
 			{
 				if (playerStuntPendingAxis >= 0)
 					StartPendingPlayerStuntTurn();
-				else if (playerStuntFinishing && playerStuntTurns.Count > 0)
-					ResumePlayerStuntTurn();
 			}
 			else if (playerStuntPendingAxis >= 0)
 			{
@@ -5022,12 +5185,15 @@ namespace RVP
 			stepRotation = playerStuntRotation;
 			stepRotationChanged = true;
 			sourceIncrementalRotation = Quaternion.identity;
-			if (playerStuntFinishing && playerStuntTurns.Count == 0 && playerStuntPendingAxis < 0)
+			if (playerStuntFinishing && !playerStuntTurnActive && playerStuntPendingAxis < 0)
 			{
-				stepRotation = playerStuntInitialRotation;
+				// Only finish the last commanded axis. Interrupted parent turns stay paused
+				// until the player explicitly selects their direction again, even after Shift release.
 				stuntActive = false;
 				pitchAcceleration = yawAcceleration = pitchSpeed = yawSpeed = 0;
-				ResetSourceStuntRoll();
+				playerStuntSpeed = playerStuntAcceleration = 0;
+				if (playerStuntTurns.Count == 0)
+					ResetPlayerStuntSequence();
 			}
 		}
 		void InitializePlayerStuntLevelTarget()

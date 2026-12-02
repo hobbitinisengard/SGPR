@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "viatrufka",
   "localizedDescriptions": [
     "Controlling your car on this bumpy track may be essential to win here.",
@@ -16,5 +17,6 @@
   "icons": [
     2,
     5
-  ]
+  ],
+  "isSkatePark": false
 }

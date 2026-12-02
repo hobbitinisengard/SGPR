@@ -14,8 +14,9 @@ public class RailbarLogic : MonoBehaviour
     sealed class Slider
     {
         public VehicleParent vehicle;
-        public Vector3 localPosition;
-        public Quaternion rotation;
+        public Collider[] railColliders;
+        public Vector3 localPosition, position;
+        public Quaternion rotation, localRotation;
         public float speed;
     }
 
@@ -34,13 +35,16 @@ public class RailbarLogic : MonoBehaviour
         if (!body || body.isKinematic || !body.TryGetComponent(out VehicleParent vehicle) ||
             !vehicle.Owner || vehicle.ActiveRailbar || CountDownSeq.Countdown > 0 ||
             Time.fixedTime - vehicle.RailbarReleaseTime < 0.2f ||
-            vehicle.originalVehiclePhysics == null || !TryGetSupport(vehicle, out var axis, out var normal))
+            vehicle.originalVehiclePhysics == null || vehicle.originalVehiclePhysics.IsLeavingRailbar(this) ||
+            !TryGetSupport(vehicle, out var axis, out var normal))
             return;
 
         var slider = new Slider
         {
             vehicle = vehicle,
+            railColliders = CollectRailColliders(),
             localPosition = transform.InverseTransformPoint(body.position),
+            position = body.position,
             rotation = body.rotation,
             speed = Vector3.Dot(body.linearVelocity, axis)
         };
@@ -48,9 +52,13 @@ public class RailbarLogic : MonoBehaviour
         Vector3 forward = Vector3.ProjectOnPlane(body.rotation * Vector3.forward, normal);
         if (forward.sqrMagnitude > 0.0001f)
             slider.rotation = Quaternion.LookRotation(forward.normalized, normal);
+        slider.localRotation = Quaternion.Inverse(transform.rotation) * slider.rotation;
+        // Landing alignment is a constraint correction, not angular momentum to carry off the rail.
+        body.rotation = slider.rotation;
         vehicle.originalVehiclePhysics.SuspendForRailbar();
         vehicle.ActiveRailbar = this;
         vehicle.RailbarVelocity = axis * slider.speed;
+        vehicle.RailbarAngularVelocity = Vector3.zero;
         body.isKinematic = true;
         sliders.Add(slider);
     }
@@ -73,15 +81,22 @@ public class RailbarLogic : MonoBehaviour
             }
             Vector3 axis = transform.up.normalized;
             Vector3 position = transform.TransformPoint(slider.localPosition) + axis * slider.speed * Time.fixedDeltaTime;
+            Quaternion rotation = transform.rotation * slider.localRotation;
+            float dt = Time.fixedDeltaTime;
+            vehicle.RailbarVelocity = (position - slider.position) / dt;
+            Quaternion delta = (rotation * Quaternion.Inverse(slider.rotation)).normalized;
+            delta.ToAngleAxis(out float angle, out Vector3 angularAxis);
+            if (angle > 180) angle -= 360;
+            vehicle.RailbarAngularVelocity = Mathf.Abs(angle) > .00001f && OriginalVehiclePhysics.IsFinite(angularAxis)
+                ? angularAxis * (angle * Mathf.Deg2Rad / dt) : Vector3.zero;
             slider.localPosition = transform.InverseTransformPoint(position);
-            vehicle.RailbarVelocity = axis * slider.speed;
+            slider.position = position;
+            slider.rotation = rotation;
             vehicle.rb.MovePosition(position);
-            vehicle.rb.MoveRotation(slider.rotation);
+            vehicle.rb.MoveRotation(rotation);
             float end = supportTrigger.size.y * 0.5f;
             if (Mathf.Abs(slider.localPosition.y - supportTrigger.center.y) >= end)
             {
-                // Commit the last step before restoring dynamic motion.
-                vehicle.rb.position = position;
                 Release(vehicle);
             }
         }
@@ -91,19 +106,51 @@ public class RailbarLogic : MonoBehaviour
     {
         if (!vehicle || vehicle.ActiveRailbar != this) return;
         Vector3 velocity = vehicle.RailbarVelocity;
+        Vector3 angularVelocity = vehicle.RailbarAngularVelocity;
+        Collider[] railColliders = null;
+        // MovePosition/MoveRotation may still be queued for the next PhysX step.
+        // Commit both planned poses before returning the body to the source solver.
+        if (vehicle.rb)
+            foreach (var slider in sliders)
+                if (slider.vehicle == vehicle)
+                {
+                    railColliders = slider.railColliders;
+                    vehicle.rb.position = slider.position;
+                    vehicle.rb.rotation = slider.rotation;
+                    break;
+                }
         vehicle.ActiveRailbar = null;
         vehicle.RailbarContactTime = float.NegativeInfinity;
         vehicle.RailbarVelocity = Vector3.zero;
+        vehicle.RailbarAngularVelocity = Vector3.zero;
         vehicle.RailbarReleaseTime = Time.fixedTime;
         if (vehicle.rb)
         {
-            vehicle.rb.isKinematic = false;
-            vehicle.rb.linearVelocity = velocity;
-            vehicle.rb.angularVelocity = Vector3.zero;
-            vehicle.originalVehiclePhysics?.ResetSourceProbeHistory();
+            if (vehicle.originalVehiclePhysics != null)
+            {
+                vehicle.originalVehiclePhysics.BeginRailbarExit(this, railColliders);
+                vehicle.originalVehiclePhysics.ResumeFromRailbar(velocity, angularVelocity);
+            }
+            else
+            {
+                vehicle.rb.isKinematic = false;
+                vehicle.rb.linearVelocity = velocity;
+                vehicle.rb.angularVelocity = angularVelocity;
+            }
         }
         for (int i = sliders.Count - 1; i >= 0; --i)
             if (sliders[i].vehicle == vehicle) sliders.RemoveAt(i);
+    }
+
+    Collider[] CollectRailColliders()
+    {
+        // The standard railBar is a non-road Tile with its own solid mesh, so it
+        // is not part of a merged road collider. Never ignore an entire track chunk.
+        var tile = GetComponentInParent<Tile>();
+        if (tile) return tile.GetComponentsInChildren<Collider>(true);
+        var colliders = new List<Collider>(GetComponentsInChildren<Collider>(true));
+        if (transform.parent) colliders.AddRange(transform.parent.GetComponents<Collider>());
+        return colliders.ToArray();
     }
 
     void OnDisable()

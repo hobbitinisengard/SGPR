@@ -1,4 +1,5 @@
-﻿using System;
+﻿using RVP;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -32,7 +33,16 @@ public class MultiPlayerSelector : TrackSelector
 	public CarSelector carSelector;
 	
 	public GameObject zippedTrackDataObjectPrefab;
+	
+	public SelectedPlayerActionWnd selectedPlayerActionWnd;
 
+	bool lobbyInitialized;
+	bool joiningRunningRace;
+	bool pendingRaceEntry;
+	bool raceEntryRequested;
+	bool trackDownloadPending;
+	string trackDownloadName;
+	string trackDownloadLobby;
 	bool readyClicked = false;
 	[NonSerialized]
 	public ZippedTrackDataObject zippedTrackDataObject;
@@ -47,6 +57,7 @@ public class MultiPlayerSelector : TrackSelector
 	List<string> AvailableTracksForRandomSession = new();
 	float clientConnectedTime;
 	public string SelectedLobbyTrack => selectedTrack ? selectedTrack.name : persistentSelectedTrack;
+
 
 	protected override void Awake()
 	{
@@ -67,6 +78,71 @@ public class MultiPlayerSelector : TrackSelector
 		});
 	}
 
+	public void ShowPlayerActions(string playerId)
+	{
+		if (isActiveAndEnabled && selectedPlayerActionWnd && ServerC.I.lobby != null)
+			selectedPlayerActionWnd.Show(playerId);
+	}
+	public bool ClosePlayerActions(MainMenuView view)
+	{
+		if (view != thisView || !selectedPlayerActionWnd || !selectedPlayerActionWnd.gameObject.activeSelf) return false;
+		selectedPlayerActionWnd.Close();
+		return true;
+	}
+	string handledHostLobbyId, handledHostPlayerId;
+	public async Task HandleLobbyHostChangedAsync()
+	{
+		var server = ServerC.I;
+		var lobby = server.lobby;
+		if (lobby == null) return;
+		// Both the transfer response and the lobby event can report the same change.
+		if (handledHostLobbyId == lobby.Id && handledHostPlayerId == lobby.HostId) return;
+		handledHostLobbyId = lobby.Id;
+		handledHostPlayerId = lobby.HostId;
+		string migrationLobbyId = lobby.Id;
+		string newHostId = lobby.HostId;
+		server.HostMigrationInProgress = true;
+		server.heartbeatTimer.Pause();
+		if (lobbyCntdwnCo != null) { StopCoroutine(lobbyCntdwnCo); lobbyCntdwnCo = null; }
+		if (selectedPlayerActionWnd) selectedPlayerActionWnd.Close();
+		server.ReadySet(PlayerState.InLobbyUnready);
+		server.UpdatePlayerData();
+		// Update the crown and READY prefix before awaiting the replacement Relay.
+		UpdateInteractableButtons();
+		EnableSelectionOfTracks(server.AmHost && !server.PlayerMe.ReadyGet());
+		leaderboard.Refresh();
+		if (newHostId != AuthenticationService.Instance.PlayerId) return;
+		try
+		{
+			server.maxPlayers = lobby.MaxPlayers;
+			string code = await server.StartRelay();
+			if (!SameLobby(migrationLobbyId) || server.lobby.HostId != newHostId) return;
+			if (string.IsNullOrEmpty(code))
+				throw new InvalidOperationException("Could not create Relay for the new host.");
+			server.lobby.Data[ServerC.k_relayCode] = new DataObject(DataObject.VisibilityOptions.Public, code);
+			server.createdLobbyIds.Enqueue(migrationLobbyId);
+			server.UpdateServerData();
+		}
+		catch (Exception exception) { Debug.LogError("Host migration failed: " + exception.Message); }
+		finally
+		{
+			if (SameLobby(migrationLobbyId) && server.lobby.HostId == newHostId)
+			{
+				server.HostMigrationInProgress = false;
+				server.heartbeatTimer.Start();
+				UpdateInteractableButtons();
+				leaderboard.Refresh();
+			}
+		}
+	}
+	public async Task<bool> GiveHostToPlayer(string playerId)
+	{
+		if (lobbyCntdwnCo != null) { StopCoroutine(lobbyCntdwnCo); lobbyCntdwnCo = null; }
+		ServerC.I.ReadySet(PlayerState.InLobbyUnready);
+		ServerC.I.UpdatePlayerData();
+		return await ServerC.I.TransferHostAsync(playerId);
+	}
+
 	private void NetworkManager_OnClientConnectedCallback(ulong id)
 	{
 		if(F.I.minimized)
@@ -78,7 +154,8 @@ public class MultiPlayerSelector : TrackSelector
 	// this event is called only on disconnecting client and the server
 	private void NetworkManager_OnClientDisconnectCallback(ulong id)
 	{
-		if(id != networkManager.LocalClientId)
+		if (!ServerC.I.HostMigrationInProgress && networkManager.IsServer &&
+			id != networkManager.LocalClientId && Online.I && Online.I.IsSpawned)
 		{
 			Online.I.ClientDisconnected(id);
 		}
@@ -86,6 +163,11 @@ public class MultiPlayerSelector : TrackSelector
 
 	public void OnLobbyExit()
 	{
+		handledHostLobbyId = handledHostPlayerId = null;
+		pendingRaceEntry = false;
+		trackDownloadPending = false;
+		trackDownloadLobby = null;
+		dataTransferWnd.SetActive(false);
 		if(!gameObject.activeInHierarchy)
 		{
 			OnLobbyExitAndWaitingForThisToBecomeActive = true;
@@ -121,6 +203,7 @@ public class MultiPlayerSelector : TrackSelector
 
 	private void NetworkManager_OnTransportFailure()
 	{
+		if (ServerC.I.HostMigrationInProgress) return;
 		ExitLobby();
 	}
 	public void ExitLobby()
@@ -134,6 +217,9 @@ public class MultiPlayerSelector : TrackSelector
 	}
 	protected override void OnEnable()
 	{
+		if (selectedPlayerActionWnd) selectedPlayerActionWnd.gameObject.SetActive(false);
+		lobbyInitialized = false;
+		raceEntryRequested = false;
 		connectionTimeoutTime = Time.time;
 		ResultsView.Clear();
 		F.I.chat.UpdateCanvases();
@@ -180,8 +266,13 @@ public class MultiPlayerSelector : TrackSelector
 
 		ResetButtons();
 
-		dataTransferWnd.SetActive(false);
+		dataTransferWnd.SetActive(trackDownloadPending);
 		EnableSelectionOfTracks(ServerC.I.AmHost && !ServerC.I.PlayerMe.ReadyGet());
+
+		// Load() can select a local fallback when the host's track is missing.
+		// Restore the host's name before validating or requesting the download.
+		if (!ServerC.I.AmHost)
+			F.I.s_trackName = ServerC.I.lobby.Data[ServerC.k_trackName].Value;
 
 		if (!ServerC.I.AmHost && !IsCurrentTrackSyncedWithServerTrack(ServerC.I.lobby.Data[ServerC.k_trackSHA].Value))
 		{
@@ -195,30 +286,95 @@ public class MultiPlayerSelector : TrackSelector
 			yield return null;
 		}
 		thisView.prevViewForbidden = false;
+		lobbyInitialized = true;
+		JoinRunningRaceWhenReady();
 	}
+	bool SameLobby(string lobbyId) => this && ServerC.I && ServerC.I.lobby != null && ServerC.I.lobby.Id == lobbyId;
+
 	public async void ZippedTrackDataObject_OnNewTrackArrived()
 	{
-		Debug.Log("ZippedTrackDataObject_OnNewTrackArrived()");
-		// refresh tracks menu
-		F.I.s_trackName = ServerC.I.lobby.Data[ServerC.k_trackName].Value;
-		loadCo = true;
-
-		// wait till mpSelector is active to start coroutine on it
-		while(!gameObject.activeInHierarchy)
-			await Task.Delay(100);
-		StartCoroutine(Load(F.I.s_trackName));
-
-		while (loadCo)
+		string lobbyId = trackDownloadLobby;
+		if (!SameLobby(lobbyId)) return;
+		try
 		{
-			await Task.Delay(100);
-			Debug.Log("reloading tracks");
+			// Stay in the lobby until the installed track has also reached the menu.
+			while (!isActiveAndEnabled)
+			{
+				await Task.Delay(100);
+				if (!SameLobby(lobbyId)) return;
+			}
+			string hostTrack = ServerC.I.lobby.Data[ServerC.k_trackName].Value;
+			loadCo = true;
+			StartCoroutine(Load(hostTrack, forceReload: true));
+			while (loadCo)
+			{
+				await Task.Delay(100);
+				if (!SameLobby(lobbyId)) return;
+			}
+			F.I.s_trackName = hostTrack;
 		}
-		dataTransferWnd.SetActive(false);
+		catch (Exception exception) { Debug.LogError("Refreshing downloaded track failed: " + exception.Message); }
+		finally
+		{
+			trackDownloadPending = false;
+			dataTransferWnd.SetActive(false);
+		}
+		JoinRunningRaceWhenReady();
+	}
+
+	public async void JoinRunningRaceWhenReady(bool requestEntry = false)
+	{
+		if (raceEntryRequested) return;
+		if (requestEntry) pendingRaceEntry = true;
+		if (!pendingRaceEntry || joiningRunningRace || !ServerC.I ||
+			ServerC.I.lobby == null || ServerC.I.AmHost) return;
+		joiningRunningRace = true;
+		string lobbyId = ServerC.I.lobby.Id;
+		try
+		{
+			while (SameLobby(lobbyId))
+			{
+				// Online can spawn before EnableSeq has selected/checked the server track.
+				if (!lobbyInitialized || loadCo || !isActiveAndEnabled)
+				{
+					if (RaceManager.I && RaceManager.I.gameObject.activeInHierarchy)
+					{
+						pendingRaceEntry = false;
+						return;
+					}
+					await Task.Delay(100);
+					continue;
+				}
+				if (ServerC.I.ActionHappening != ActionHappening.InRace)
+				{
+					pendingRaceEntry = false;
+					return;
+				}
+				string trackName = ServerC.I.lobby.Data[ServerC.k_trackName].Value;
+				string sha = ServerC.I.lobby.Data[ServerC.k_trackSHA].Value;
+				bool trackReady = !trackDownloadPending && IsTrackSyncedWithServerTrack(trackName, sha);
+				if (trackReady && Online.I && Online.I.IsSpawned)
+				{
+					F.I.s_trackName = trackName;
+					F.I.actionHappening = ActionHappening.InRace;
+					pendingRaceEntry = false;
+					raceEntryRequested = true;
+					thisView.ToRaceScene();
+					return;
+				}
+				if (!trackDownloadPending && !trackReady) RequestTrackSequence();
+				await Task.Delay(100);
+			}
+		}
+		catch (Exception exception) { Debug.LogError("Joining running race failed: " + exception.Message); }
+		finally { joiningRunningRace = false; }
 	}
 	public async void Callbacks_LobbyChanged(ILobbyChanges changes)
 	{
 		bool refreshLeaderboard = false;
 		bool trackChanged = false;
+		bool joinRunningRace = false;
+		string changedRelayCode = null;
 		if (changes.PlayerLeft.Changed)
 		{ // PLAYER LEFT REQUIRES OLD LOBBY
 			foreach (var pIndex in changes.PlayerLeft.Value)
@@ -246,20 +402,13 @@ public class MultiPlayerSelector : TrackSelector
 					refreshLeaderboard = true;
 				}
 			}
-			if (!ServerC.I.AmHost)
+			if (ServerC.I.lobby.HostId != AuthenticationService.Instance.PlayerId || changes.HostId.Changed)
 			{
 				if (changes.Data.Value.ContainsKey(ServerC.k_relayCode))
-				{ // HOST CHANGED
-					Debug.Log("reconnect to new host");
-					string newRelayJoinCode = ServerC.I.lobby.Data[ServerC.k_relayCode].Value;
-					try
-					{
-						await ServerC.I.JoinRelayByCode(newRelayJoinCode);
-					}
-					catch (Exception e)
-					{
-						Debug.Log(e.Message);
-					}
+				{
+					string code = changes.Data.Value[ServerC.k_relayCode].Value.Value;
+					if (!ServerC.I.lobby.Data.TryGetValue(ServerC.k_relayCode, out var previousCode) || previousCode.Value != code)
+						changedRelayCode = code;
 				}
 
 				if (changes.Data.Value.ContainsKey(ServerC.k_trackName) || changes.Data.Value.ContainsKey(ServerC.k_trackSHA))
@@ -272,8 +421,7 @@ public class MultiPlayerSelector : TrackSelector
 					var ah = (ActionHappening)Enum.Parse(typeof(ActionHappening), changes.Data.Value[ServerC.k_actionHappening].Value.Value);
 					if (ah == ActionHappening.InRace)
 					{
-						F.I.actionHappening = ActionHappening.InRace;
-						thisView.ToRaceScene();
+						joinRunningRace = true;
 					}
 				}
 				if (ServerC.I.PlayerMe.ReadyGet())
@@ -328,20 +476,32 @@ public class MultiPlayerSelector : TrackSelector
 
 		if (changes.HostId.Changed)
 		{
-			if (changes.HostId.Value == AuthenticationService.Instance.PlayerId)
-			{ 
-				Debug.Log("We are new host");
-				ServerC.I.maxPlayers = ServerC.I.lobby.MaxPlayers;
-				string newRelayJoinCode = await ServerC.I.StartRelay();
-				ServerC.I.lobby.Data[ServerC.k_relayCode] = new DataObject(DataObject.VisibilityOptions.Public, newRelayJoinCode);
-				ServerC.I.createdLobbyIds.Enqueue(ServerC.I.lobby.Id);
-				ServerC.I.heartbeatTimer.Start();
-				ServerC.I.UpdateServerData();
-				refreshLeaderboard = true;
+			await HandleLobbyHostChangedAsync();
+			refreshLeaderboard = true;
+		}
+		if (!string.IsNullOrEmpty(changedRelayCode) && ServerC.I.lobby.HostId != AuthenticationService.Instance.PlayerId)
+		{
+			ServerC.I.HostMigrationInProgress = true;
+			try
+			{
+				await ServerC.I.JoinRelayByCode(changedRelayCode);
 			}
+			catch (Exception exception) { Debug.LogError("Connecting to new host failed: " + exception.Message); }
+			finally
+			{
+				ServerC.I.HostMigrationInProgress = false;
+				if (ServerC.I.lobby != null) UpdateInteractableButtons();
+			}
+			refreshLeaderboard = true;
+		}
+		if (changes.HostId.Changed || changedRelayCode != null)
+		{
+			UpdateInteractableButtons();
+			EnableSelectionOfTracks(ServerC.I.AmHost && !ServerC.I.PlayerMe.ReadyGet());
 		}
 		if (refreshLeaderboard)
 			leaderboard.Refresh();
+		if (joinRunningRace) JoinRunningRaceWhenReady(requestEntry: true);
 
 	}
 	
@@ -361,15 +521,37 @@ public class MultiPlayerSelector : TrackSelector
 
 	async void RequestTrackSequence()
 	{
-		UpdateInteractableButtons();
-		string trackName = F.I.randomTracks ? "" : F.I.s_trackName;
-		dataTransferText.text = $"Downloading track {trackName} from host..";
+		if (!ServerC.I || ServerC.I.lobby == null || ServerC.I.AmHost || trackDownloadPending) return;
+		trackDownloadPending = true;
+		trackDownloadLobby = ServerC.I.lobby.Id;
+		// Capture the authoritative name; the menu may select another local thumbnail meanwhile.
+		trackDownloadName = ServerC.I.lobby.Data[ServerC.k_trackName].Value;
+		string lobbyId = trackDownloadLobby;
+		dataTransferText.text = $"Downloading track {trackDownloadName} from host..";
 		dataTransferWnd.SetActive(true);
-		while (zippedTrackDataObject == null)
-			await Task.Delay(100);
-		zippedTrackDataObject.RequestTrackUpdate();
+		UpdateInteractableButtons();
+		try
+		{
+			while (!zippedTrackDataObject || !zippedTrackDataObject.IsSpawned)
+			{
+				await Task.Delay(100);
+				if (!SameLobby(lobbyId))
+				{
+					trackDownloadPending = false;
+					dataTransferWnd.SetActive(false);
+					return;
+				}
+			}
+			zippedTrackDataObject.RequestTrackUpdate(trackDownloadName);
+		}
+		catch (Exception exception)
+		{
+			trackDownloadPending = false;
+			dataTransferWnd.SetActive(false);
+			Debug.LogError("Track download failed: " + exception.Message);
+		}
 	}
-	
+
 	public new void ResetButtons()
 	{
 		Selectable selection = CaptureLobbySelection();
@@ -405,6 +587,7 @@ public class MultiPlayerSelector : TrackSelector
 	{
 		Selectable selection = CaptureLobbySelection();
 		bool isHost = ServerC.I.AmHost;
+		readyText.text = (isHost ? F.I.LocStr("HOST") + " " : "") + F.I.LocStr("READY");
 		bool notRdy = !ServerC.I.PlayerMe.ReadyGet();
 		SwitchRound(true);
 		//sortButton.gameObject.SetActive(isHost);
@@ -513,7 +696,7 @@ public class MultiPlayerSelector : TrackSelector
 						return;
 					}
 				}
-				if (!Online.I.IsSpawned || ServerC.I.AnyClientsStillInRace || (amReady && Time.time - clientConnectedTime < 3))
+				if (ServerC.I.HostMigrationInProgress || !Online.I.IsSpawned || ServerC.I.AnyClientsStillInRace || (amReady && Time.time - clientConnectedTime < 3))
 				{
 					if (Time.time - clientConnectedTime < 3)
 						F.I.chat.AddChatRowLocally("", F.I.LocStr("A new player is synching right now..."), Color.grey, Color.grey);
@@ -572,7 +755,7 @@ public class MultiPlayerSelector : TrackSelector
 
 		UpdateInteractableButtons();
 
-		readyText.text = F.I.LocStr((ServerC.I.AmHost ? "HOST " : "")) + F.I.LocStr("READY");
+		readyText.text = (ServerC.I.AmHost ? F.I.LocStr("HOST") + " " : "") + F.I.LocStr("READY");
 
 		if (lobbyCntdwnCo != null)
 			StopCoroutine(lobbyCntdwnCo);
@@ -586,22 +769,17 @@ public class MultiPlayerSelector : TrackSelector
 
 		readyClicked = false;
 	}
-	bool IsCurrentTrackSyncedWithServerTrack(string ServerSideTrackSHA)
+	bool IsTrackSyncedWithServerTrack(string trackName, string serverSha)
 	{
-		string trackPath = F.I.tracksPath + F.I.s_trackName;
-		Debug.Log(trackPath);
-		if (!File.Exists(trackPath + ".data"))
-		{
-			return false;
-		}
-			
-		if(F.I.SHA(trackPath + ".data") == ServerSideTrackSHA)
-		{
-			MoveToSelectedTrack();
-			return true;
-		}
-		Debug.LogWarning("SHA differs");
-		return false;
+		string path = Path.Combine(F.I.tracksPath, trackName);
+		return F.I.tracks.ContainsKey(trackName) && File.Exists(path + ".data") &&
+			File.Exists(path + ".track") && File.Exists(path + ".jpg") && F.I.SHA(path + ".data") == serverSha;
+	}
+	bool IsCurrentTrackSyncedWithServerTrack(string serverSha)
+	{
+		if (!IsTrackSyncedWithServerTrack(F.I.s_trackName, serverSha)) return false;
+		MoveToSelectedTrack();
+		return true;
 	}
 	public void MoveToSelectedTrack()
 	{
@@ -664,7 +842,7 @@ public class MultiPlayerSelector : TrackSelector
 	IEnumerator LobbyCountdown()
 	{
 		yield return new WaitForSecondsRealtime(2.5f);
-		if (ServerC.I.AmHost && ServerC.I.readyPlayers == ServerC.I.lobby.Players.Count)
+		if (ServerC.I.AmHost && !ServerC.I.HostMigrationInProgress && ServerC.I.readyPlayers == ServerC.I.lobby.Players.Count)
 		{
 			if (F.I.teams && ServerC.I.TeamsInLobby < 2)
 			{

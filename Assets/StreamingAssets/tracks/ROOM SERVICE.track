@@ -1,0 +1,22 @@
+{
+  "gameVersion": "0.7",
+  "author": "luckygoose",
+  "localizedDescriptions": [
+    "Don't scare the hotel guests too much while racing. When taking the tall jump, you might be faster when braking.",
+    "Podczas wyścigu nie strasz zbytnio gości hotelowych. Podczas skoku wzwyż hamowanie może sprawić, że będziesz szybszy."
+  ],
+  "localizedNames": [
+    "ROOM SERVICE",
+    "OBSŁUGA POKOJOWA"
+  ],
+  "valid": true,
+  "envir": "SPN",
+  "preferredCarClass": "Speed",
+  "difficulty": 5,
+  "unlocked": true,
+  "icons": [
+    2,
+    3
+  ],
+  "isSkatePark": false
+}

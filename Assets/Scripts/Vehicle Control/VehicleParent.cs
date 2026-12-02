@@ -117,9 +117,10 @@ namespace RVP
 		public bool HasRailbarTriggerContact => ActiveRailbar && ActiveRailbar.isActiveAndEnabled &&
 			Time.fixedTime - RailbarContactTime <= Time.fixedDeltaTime * 1.5f;
 		public Vector3 RailbarVelocity { get; internal set; }
+		public Vector3 RailbarAngularVelocity { get; internal set; }
 		internal float RailbarReleaseTime = float.NegativeInfinity;
-		public Vector3 WorldAngularVelocity => !ActiveRailbar && originalVehiclePhysics != null
-			? originalVehiclePhysics.SourceAngularVelocity : Vector3.zero;
+		public Vector3 WorldAngularVelocity => ActiveRailbar ? RailbarAngularVelocity
+			: originalVehiclePhysics != null ? originalVehiclePhysics.SourceAngularVelocity : Vector3.zero;
 		public float SourceEnergy => originalVehiclePhysics != null ? originalVehiclePhysics.Energy : 0;
 		public float SourceEnergyPercent => originalVehiclePhysics != null ? originalVehiclePhysics.EnergyPercent : 0;
 		public float SourceEnergyThreshold => originalVehiclePhysics != null ? originalVehiclePhysics.EnergyThreshold : 0;
@@ -460,8 +461,8 @@ namespace RVP
 		long remoteProgressRaceTicks;
 		double remoteProgressSampleTime = double.NegativeInfinity;
 
-		// Keep the HUD independent of remote path projection and missed lap triggers.
-		// This does not change race scoring or the local car's progress.
+		// Keep HUD icons and live standings independent of remote path projection and missed lap triggers.
+		// Owner lap validation and the local car's progress still use the local RaceBox.
 		public bool TryGetHudRaceProgress(out float progress)
 		{
 			progress = 0;

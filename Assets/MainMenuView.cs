@@ -46,6 +46,8 @@ public class MainMenuView : Sfxable
 	public void GoBack(bool ignoreYouSure = false)
 	{
 		if (SplitScreenSelector.I && SplitScreenSelector.I.BackRegistration(this)) return;
+		if (F.I.gameMode == GameMode.Multiplayer && MultiPlayerSelector.I &&
+			MultiPlayerSelector.I.ClosePlayerActions(this)) return;
 		if(prevViewForbidden)
 		{
 			PlaySFX("fe-warning");

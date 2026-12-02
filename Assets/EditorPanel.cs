@@ -20,7 +20,7 @@ public class ReplayCam
 	public TrackCamera cam;
 }
 
-public class EditorPanel : MonoBehaviour
+public partial class EditorPanel : MonoBehaviour
 {
 	const int connectorRadius = 5;
 	/// <summary>
@@ -65,7 +65,8 @@ public class EditorPanel : MonoBehaviour
 		Scalator,
 		FillTool,
 		StuntZonesTool,
-		Cross
+		Cross,
+		Spline
 	}
 	public GameObject bottomMenu;
 	public Mode mode { get; private set; }
@@ -380,7 +381,7 @@ public class EditorPanel : MonoBehaviour
 			}
 		}
 		
-		if (Input.GetKeyDown(KeyCode.Escape))
+		if (Input.GetKeyDown(KeyCode.Escape) && mode != Mode.Spline)
 		{
 			SwitchTo(Mode.None);
 		}
@@ -747,6 +748,9 @@ public class EditorPanel : MonoBehaviour
 						}
 					}
 				}
+				break;
+			case Mode.Spline:
+				UpdateSplineMode();
 				break;
 			case Mode.Scalator:
 				{
@@ -1286,6 +1290,7 @@ public class EditorPanel : MonoBehaviour
 
 		//PlaySFX("click");
 		InstantiateNewTile(button.name, Length, localRotation);
+		if (mode == Mode.Spline) FitSplinePreview();
 	}
 	void InstantiateNewTile(string name, float? distance = null, Quaternion? localRotation = null, Vector3? position = null,
 			bool? mirror = null, string url = null)
@@ -1396,6 +1401,9 @@ public class EditorPanel : MonoBehaviour
 					UnmarkAllAndDisableCollidersOfConnectedConnectors();
 					flyCamera.transform.GetComponent<Camera>().cullingMask &= ~(1 << F.I.connectorLayer | 1 << F.I.cameraLayer);
 					break;
+				case Mode.Spline:
+					CloseSplineMode();
+					break;
 				case Mode.Scalator:
 					flyCamera.transform.GetComponent<Camera>().cullingMask &= ~(1 << F.I.connectorLayer);
 					selector.Reset();
@@ -1432,6 +1440,9 @@ public class EditorPanel : MonoBehaviour
 					break;
 				case Mode.TestDriveArrow:
 					arrow = Instantiate(arrowModel);
+					break;
+				case Mode.Spline:
+					OpenSplineMode();
 					break;
 				case Mode.Scalator:
 					selector.Reset();
@@ -1759,7 +1770,8 @@ public class EditorPanel : MonoBehaviour
 				tSavable.name_id = id;
 				tSavable.position = tile.transform.position;
 				tSavable.rotation = tile.transform.localRotation;
-				tSavable.length = tile.Length();
+				tSavable.spline = tile.GetComponent<TileSplineDeformer>()?.Data;
+				tSavable.length = tSavable.spline != null ? 0 : tile.Length();
 				tSavable.url = tile.url;
 				tSavable.mirrored = tile.mirrored;
 				if (tile.transform.childCount > 1 && tile.type == Tile.Type.Road)
@@ -1817,6 +1829,7 @@ public class EditorPanel : MonoBehaviour
 
 		TrackHeader tHeader = new()
 		{
+			gameVersion = Application.version,
 			unlocked = true,
 			preferredCarClass = carGroup,
 			difficulty = trackDifficultyDropdown.value,
@@ -2147,6 +2160,12 @@ public class EditorPanel : MonoBehaviour
 			foreach (var tile in TRACK.tiles)
 			{ // add tiles to scene
 				InstantiateNewTile(TRACK.tileNames[tile.name_id], tile.length, tile.rotation, tile.position, tile.mirrored, tile.url);
+				if (tile.spline != null)
+				{
+					var deformer = currentTile.gameObject.AddComponent<TileSplineDeformer>();
+					if (!deformer.Apply(tile.spline, out var error))
+						throw new InvalidDataException(error);
+				}
 				currentTile.SetPlaced();
 			}
 

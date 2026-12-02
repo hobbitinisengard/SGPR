@@ -32,6 +32,23 @@ namespace RVP
 			return action;
 		}
 		
+		// Older HID controllers (e.g. Logitech Dual Action) use the Joystick layout.
+		public static bool IsController(InputDevice device) => device is Gamepad || device is Joystick;
+
+		public bool UsingGamepad
+		{
+			get
+			{
+				var drive = Action(F.I.driveRef);
+				return drive?.activeControl != null
+					? IsController(drive.activeControl.device)
+					: playerInput && (playerInput.currentControlScheme == "Gamepad"
+						|| playerInput.currentControlScheme == "Joystick");
+			}
+		}
+		// Multiplier for the original keyboard steering ramp, rather than a stick gamma.
+		public float GamepadSteeringResponse => Mathf.Lerp(0.5f, 2f, Mathf.Clamp01(F.I.playerData.sensitivity));
+
 		public string upshiftButton;
 		public string downshiftButton;
 		public string lightsButton;
@@ -56,7 +73,7 @@ namespace RVP
 			if (vp.localPlayerIndex >= 0)
 			{
 				if (Action(F.I.escRef)?.WasPressedThisFrame() == true && pauseFrame != Time.frameCount)
-				{ pauseFrame = Time.frameCount; RaceManager.I.hud.TogglePause(); }
+				{ pauseFrame = Time.frameCount; RaceManager.I.hud.TogglePause(Action(F.I.escRef)?.activeControl?.device); }
 			}
 			// Pause navigation remains available; vehicle actions do not.
 			if (Time.timeScale == 0)

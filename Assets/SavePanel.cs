@@ -50,7 +50,9 @@ public class SavePanelWorks : MonoBehaviour
 	}
 	public void RegisterName(string name)
 	{
-		localizedNames[languageDropdown.value] = name;
+		string upperName = (name ?? string.Empty).ToUpperInvariant();
+		localizedNames[languageDropdown.value] = upperName;
+		trackName.SetTextWithoutNotify(upperName);
 	}
 	public void RegisterDescription(string desc)
 	{

@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "Arkhnen & Viatrufka",
   "localizedDescriptions": [
     "Two tunnel crossings and lots of space to scorch. Wake up your inner tiger",
@@ -16,5 +17,6 @@
   "icons": [
     2,
     3
-  ]
+  ],
+  "isSkatePark": false
 }

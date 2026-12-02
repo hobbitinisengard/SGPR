@@ -29,6 +29,8 @@ public class TileSavable : ObjSavable
 	public int name_id;
 	public string url;
 	public bool mirrored;
+	[Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+	public TileSplineData spline;
 	public float length; // = tile distance
 	public ConnectorSavable[] connectors;
 }

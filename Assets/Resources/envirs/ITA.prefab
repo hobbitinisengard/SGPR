@@ -10254,6 +10254,34 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.25
       objectReference: {fileID: 0}
+    - target: {fileID: -6691654265293250841, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.706638
+      objectReference: {fileID: 0}
+    - target: {fileID: -6691654265293250841, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.706638
+      objectReference: {fileID: 0}
+    - target: {fileID: -6691654265293250841, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.02574423
+      objectReference: {fileID: 0}
+    - target: {fileID: -6691654265293250841, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.025744237
+      objectReference: {fileID: 0}
+    - target: {fileID: -6691654265293250841, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -85.827
+      objectReference: {fileID: 0}
+    - target: {fileID: -6691654265293250841, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 90
+      objectReference: {fileID: 0}
+    - target: {fileID: -6691654265293250841, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: -90
+      objectReference: {fileID: 0}
     - target: {fileID: -6588098981740777701, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_ScaleInLightmap
       value: 0.25
@@ -10347,6 +10375,15 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1025842265}
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: -8765422146627199573, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6131659787190001897}
+    - targetCorrespondingSourceObject: {fileID: -8604717192953736366, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2142953299668974408}
+    - targetCorrespondingSourceObject: {fileID: 8908190532189502548, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 56533891693569822}
     - targetCorrespondingSourceObject: {fileID: -4237243622901812097, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6948573806514672518}
@@ -10362,24 +10399,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5429695199952445210, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1706323816}
-    - targetCorrespondingSourceObject: {fileID: -4468873906748985919, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1762212135}
-    - targetCorrespondingSourceObject: {fileID: -4468873906748985919, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1762212136}
-    - targetCorrespondingSourceObject: {fileID: 2789966597964270042, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1762212133}
-    - targetCorrespondingSourceObject: {fileID: 2789966597964270042, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1762212134}
-    - targetCorrespondingSourceObject: {fileID: 1701470230352114769, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1762212131}
-    - targetCorrespondingSourceObject: {fileID: 1701470230352114769, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1762212132}
     - targetCorrespondingSourceObject: {fileID: 7609987606958062468, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1774070985}
@@ -10630,141 +10649,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2300320666045351539, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
---- !u!1 &914900309625866369 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: -4468873906748985919, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
-  m_PrefabInstance: {fileID: 5569050721817716032}
-  m_PrefabAsset: {fileID: 0}
---- !u!183 &1762212135
-Cloth:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 914900309625866369}
-  m_Enabled: 1
-  m_StretchingStiffness: 1
-  m_BendingStiffness: 1
-  m_UseTethers: 1
-  m_UseGravity: 1
-  m_Damping: 0
-  m_ExternalAcceleration: {x: 100, y: 0, z: 100}
-  m_RandomAcceleration: {x: 50, y: 0, z: 50}
-  m_WorldVelocityScale: 1
-  m_WorldAccelerationScale: 1
-  m_Friction: 0.5
-  m_CollisionMassScale: 0
-  m_UseContinuousCollision: 1
-  m_UseVirtualParticles: 1
-  m_SolverFrequency: 60
-  m_SleepThreshold: 0.1
-  m_Coefficients:
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 0
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 0
-    collisionSphereDistance: 3.4028235e+38
-  m_CapsuleColliders: []
-  m_SphereColliders: []
-  m_SelfCollisionDistance: 0
-  m_SelfCollisionStiffness: 0.2
-  m_SelfAndInterCollisionIndices: 
-  m_VirtualParticleWeights:
-  - {x: 0.33333334, y: 0.33333334, z: 0.33333334}
-  - {x: 0.6666667, y: 0.16666667, z: 0.16666667}
-  - {x: 0.5, y: 0.5, z: 0}
-  m_VirtualParticleIndices: 
---- !u!137 &1762212136
-SkinnedMeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 914900309625866369}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 3
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 0df559153202cf84ea84132bfe0055fa, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  serializedVersion: 2
-  m_Quality: 0
-  m_UpdateWhenOffscreen: 0
-  m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -2595593971562799642, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
-  m_Bones: []
-  m_BlendShapeWeights: []
-  m_RootBone: {fileID: 0}
-  m_AABB:
-    m_Center: {x: -5.848125, y: -10.085953, z: -0.28123665}
-    m_Extent: {x: 5.641669, y: 10.085947, z: 7.16282}
-  m_DirtyAABB: 0
 --- !u!1 &2654068549320957636 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7609987606958062468, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
@@ -11126,6 +11010,30 @@ SkinnedMeshRenderer:
     m_Center: {x: 243.1867, y: 377.22, z: 56.324745}
     m_Extent: {x: 58.98825, y: 46.942566, z: 20.905388}
   m_DirtyAABB: 0
+--- !u!1 &3956832524402219284 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8908190532189502548, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+  m_PrefabInstance: {fileID: 5569050721817716032}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &56533891693569822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3956832524402219284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9048b3dd75643f6bbafe9fd30eb4407, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FloatingMotion
+  heightAmplitude: 0.15
+  heightPeriod: 4
+  xAngle: 2
+  xPeriod: 5
+  zAngle: 2
+  zPeriod: 6
+  randomPhase: 1
 --- !u!1 &4000352057779265980 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -374602372779064068, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
@@ -11145,146 +11053,59 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 1
   axisXY: 1
+--- !u!1 &5034137548274284050 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8604717192953736366, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+  m_PrefabInstance: {fileID: 5569050721817716032}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2142953299668974408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5034137548274284050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9048b3dd75643f6bbafe9fd30eb4407, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FloatingMotion
+  heightAmplitude: 0.15
+  heightPeriod: 4
+  xAngle: 2
+  xPeriod: 5
+  zAngle: 2
+  zPeriod: 6
+  randomPhase: 1
 --- !u!4 &5387298414456111787 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
   m_PrefabInstance: {fileID: 5569050721817716032}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &6545392758773371153 stripped
+--- !u!1 &5409888440355551467 stripped
 GameObject:
-  m_CorrespondingSourceObject: {fileID: 1701470230352114769, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+  m_CorrespondingSourceObject: {fileID: -8765422146627199573, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
   m_PrefabInstance: {fileID: 5569050721817716032}
   m_PrefabAsset: {fileID: 0}
---- !u!183 &1762212131
-Cloth:
+--- !u!114 &6131659787190001897
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6545392758773371153}
+  m_GameObject: {fileID: 5409888440355551467}
   m_Enabled: 1
-  m_StretchingStiffness: 1
-  m_BendingStiffness: 1
-  m_UseTethers: 1
-  m_UseGravity: 1
-  m_Damping: 0
-  m_ExternalAcceleration: {x: 50, y: 0, z: 50}
-  m_RandomAcceleration: {x: 25, y: 0, z: 25}
-  m_WorldVelocityScale: 1
-  m_WorldAccelerationScale: 1
-  m_Friction: 0.5
-  m_CollisionMassScale: 0
-  m_UseContinuousCollision: 1
-  m_UseVirtualParticles: 1
-  m_SolverFrequency: 30
-  m_SleepThreshold: 0.1
-  m_Coefficients:
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 0
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 0
-    collisionSphereDistance: 3.4028235e+38
-  m_CapsuleColliders: []
-  m_SphereColliders: []
-  m_SelfCollisionDistance: 0
-  m_SelfCollisionStiffness: 0.2
-  m_SelfAndInterCollisionIndices: 
-  m_VirtualParticleWeights:
-  - {x: 0.33333334, y: 0.33333334, z: 0.33333334}
-  - {x: 0.6666667, y: 0.16666667, z: 0.16666667}
-  - {x: 0.5, y: 0.5, z: 0}
-  m_VirtualParticleIndices: 
---- !u!137 &1762212132
-SkinnedMeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6545392758773371153}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 3
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 0df559153202cf84ea84132bfe0055fa, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  serializedVersion: 2
-  m_Quality: 0
-  m_UpdateWhenOffscreen: 0
-  m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -8188656730953871181, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
-  m_Bones: []
-  m_BlendShapeWeights: []
-  m_RootBone: {fileID: 0}
-  m_AABB:
-    m_Center: {x: -2.4727468, y: -8.436752, z: -0.40627098}
-    m_Extent: {x: 10.040627, y: 8.4367485, z: 7.287854}
-  m_DirtyAABB: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9048b3dd75643f6bbafe9fd30eb4407, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FloatingMotion
+  heightAmplitude: 0.15
+  heightPeriod: 4
+  xAngle: 2
+  xPeriod: 5
+  zAngle: 2
+  zPeriod: 6
+  randomPhase: 1
 --- !u!1 &7097179531107023507 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3402189204231118803, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
@@ -11305,138 +11126,3 @@ MonoBehaviour:
   waveSpeed: 1
   beginPos: 0.27
   Length: 0.035
---- !u!1 &7781883666292960410 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2789966597964270042, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
-  m_PrefabInstance: {fileID: 5569050721817716032}
-  m_PrefabAsset: {fileID: 0}
---- !u!183 &1762212133
-Cloth:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7781883666292960410}
-  m_Enabled: 1
-  m_StretchingStiffness: 1
-  m_BendingStiffness: 1
-  m_UseTethers: 1
-  m_UseGravity: 1
-  m_Damping: 0
-  m_ExternalAcceleration: {x: 50, y: 0, z: 50}
-  m_RandomAcceleration: {x: 25, y: 0, z: 25}
-  m_WorldVelocityScale: 1
-  m_WorldAccelerationScale: 1
-  m_Friction: 0.5
-  m_CollisionMassScale: 0
-  m_UseContinuousCollision: 1
-  m_UseVirtualParticles: 1
-  m_SolverFrequency: 30
-  m_SleepThreshold: 0.1
-  m_Coefficients:
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 3.4028235e+38
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 0
-    collisionSphereDistance: 3.4028235e+38
-  - maxDistance: 0
-    collisionSphereDistance: 3.4028235e+38
-  m_CapsuleColliders: []
-  m_SphereColliders: []
-  m_SelfCollisionDistance: 0
-  m_SelfCollisionStiffness: 0.2
-  m_SelfAndInterCollisionIndices: 
-  m_VirtualParticleWeights:
-  - {x: 0.33333334, y: 0.33333334, z: 0.33333334}
-  - {x: 0.6666667, y: 0.16666667, z: 0.16666667}
-  - {x: 0.5, y: 0.5, z: 0}
-  m_VirtualParticleIndices: 
---- !u!137 &1762212134
-SkinnedMeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7781883666292960410}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 3
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: f886e53a4206fc547b0cac43be5b1808, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  serializedVersion: 2
-  m_Quality: 0
-  m_UpdateWhenOffscreen: 0
-  m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -308480395000371388, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
-  m_Bones: []
-  m_BlendShapeWeights: []
-  m_RootBone: {fileID: 0}
-  m_AABB:
-    m_Center: {x: -3.4791791, y: -9.020204, z: -0.14972353}
-    m_Extent: {x: 8.010614, y: 9.020198, z: 7.0313063}
-  m_DirtyAABB: 0

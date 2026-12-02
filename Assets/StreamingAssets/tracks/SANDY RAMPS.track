@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "Arkhnen & Viatrufka",
   "localizedDescriptions": [
     "Do you like jumping like a kangaroo? Better pick up your momentum!",
@@ -14,6 +15,8 @@
   "difficulty": 6,
   "unlocked": true,
   "icons": [
-    2
-  ]
+    2,
+    3
+  ],
+  "isSkatePark": false
 }

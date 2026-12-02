@@ -1,0 +1,22 @@
+{
+  "gameVersion": "0.7",
+  "author": "Team17",
+  "localizedDescriptions": [
+    "A long, fast track with a multitude of mad crossovers!",
+    "Szalone skrzyżowania na długiej i szybkiej trasie!"
+  ],
+  "localizedNames": [
+    "INTERSECTOR REVERSE",
+    "KRZYŻOWY OGIEŃ REWERS"
+  ],
+  "valid": true,
+  "envir": "ENG",
+  "preferredCarClass": "Aero",
+  "difficulty": 7,
+  "unlocked": true,
+  "icons": [
+    2,
+    3
+  ],
+  "isSkatePark": false
+}

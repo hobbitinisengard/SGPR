@@ -192,7 +192,10 @@ namespace RVP
 				RaceType.Stunt => vp.raceBox.Aero,
 				RaceType.Drift => vp.raceBox.Drift,
 				RaceType.TimeTrial => -(float)vp.raceBox.bestLapTime.TotalMilliseconds, // trick to compare in a descending order
-				_ => vp.raceBox.RaceProgressLaps,
+				// Use the same owner-reported lap/progress as the progress-bar icons.
+				// Remote trigger crossings can be missed as network poses skip past the finish line.
+				_ => F.I.gameMode == GameMode.Multiplayer && vp.TryGetHudRaceProgress(out float progress)
+					? progress : vp.raceBox.RaceProgressLaps,
 			};
 		}
 		public int Position(VehicleParent vp)

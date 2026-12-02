@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "Team17",
   "localizedDescriptions": [
     "This long speed track offers opportunity for a number of jump stunts.",
@@ -16,5 +17,6 @@
   "icons": [
     2,
     3
-  ]
+  ],
+  "isSkatePark": false
 }

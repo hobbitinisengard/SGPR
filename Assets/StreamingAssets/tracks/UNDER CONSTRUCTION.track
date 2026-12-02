@@ -1,4 +1,5 @@
 {
+  "gameVersion": "0.7",
   "author": "luckygoose",
   "localizedDescriptions": [
     "This track might be short, however it might have been not intended. Be careful of the construction equipment.",
@@ -10,11 +11,12 @@
   ],
   "valid": true,
   "envir": "ITA",
-  "preferredCarClass": "Team",
-  "difficulty": 10,
+  "preferredCarClass": "Speed",
+  "difficulty": 5,
   "unlocked": true,
   "icons": [
     2,
     3
-  ]
+  ],
+  "isSkatePark": false
 }

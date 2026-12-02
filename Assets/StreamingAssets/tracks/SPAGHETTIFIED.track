@@ -1,0 +1,22 @@
+{
+  "gameVersion": "0.7",
+  "author": "luckygoose",
+  "localizedDescriptions": [
+    "This windy and twisty track sneaks it's way through the pier. Make sure to aim right when making the jump over the stairs. ",
+    "Ten kręty i pełen zakrętów tor wije się wzdłuż mola. Pamiętaj, żeby skierować się w prawo podczas skoku nad schodami"
+  ],
+  "localizedNames": [
+    "SPAGHETTIFIED",
+    "ZMAKARONIZOWANY"
+  ],
+  "valid": true,
+  "envir": "ITA",
+  "preferredCarClass": "Aero",
+  "difficulty": 8,
+  "unlocked": true,
+  "icons": [
+    2,
+    3
+  ],
+  "isSkatePark": false
+}

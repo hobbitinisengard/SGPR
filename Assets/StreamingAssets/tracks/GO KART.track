@@ -1,0 +1,23 @@
+{
+  "gameVersion": "0.7",
+  "author": "Unklok",
+  "localizedDescriptions": [
+    "Twisting track with a lop set in England",
+    "Kręta trasa po Anglii z pętlą"
+  ],
+  "localizedNames": [
+    "GO KART",
+    "GO KART"
+  ],
+  "valid": true,
+  "envir": "ENG",
+  "preferredCarClass": "Team",
+  "difficulty": 14,
+  "unlocked": true,
+  "icons": [
+    1,
+    3,
+    6
+  ],
+  "isSkatePark": false
+}

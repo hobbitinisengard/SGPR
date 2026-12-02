@@ -2,9 +2,11 @@ using RVP;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 using Unity.Netcode;
+using TMPro;
 
 public enum BottomInfoType { 
 	NEW_LEADER, NO_BATT, PIT_OUT, PIT_IN, STUNT, CAR_WINS, ELIMINATED, NEW_CAMERA_TARGET, NEW_LAPRECORD,
@@ -33,6 +35,9 @@ public class SGP_HUD : MonoBehaviour
 	public GameObject RECDisplay;
 	public GameObject RECScoreDisplay;
 	public GameObject LAPDisplay;
+	public TMP_Text MPProgressText;
+	float nextMPProgressUpdate;
+	readonly StringBuilder mpProgressBuilder = new();
 	public ResultsView resultsMenuView;
 	public InfoText infoText;
 	public Text pingText;
@@ -120,16 +125,19 @@ public class SGP_HUD : MonoBehaviour
 		trans = null;
 		engine = null;
 		UpdatePing(true);
+		UpdateMPProgress(true);
 	}
 	public void OnDisable()
 	{
 		if (pingText) pingText.gameObject.SetActive(false);
+		if (MPProgressText) MPProgressText.gameObject.SetActive(false);
 		F.I.escRef.action.performed -= EscapePressed;
 		ClearStuntInfo();
 	}
 	private void OnEnable()
 	{
 		UpdatePing(true);
+		UpdateMPProgress(true);
 		if (F.I.gameMode != GameMode.Splitscreen) F.I.escRef.action.performed += EscapePressed;
 
 		AEROText.SetActive(F.I.s_raceType != RaceType.Drift);
@@ -166,6 +174,7 @@ public class SGP_HUD : MonoBehaviour
 		nextProgressBarUpdateTime = 0;
 		foreach (var car in F.I.s_cars) AddToProgressBar(car);
 		UpdatePing(true);
+		UpdateMPProgress(true);
 
 		trans = newVehicle.GetComponentInChildren<Transmission>() as GearboxTransmission;
 
@@ -237,13 +246,15 @@ public class SGP_HUD : MonoBehaviour
 	}
 	void EscapePressed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
 	{
-		TogglePause();
+		TogglePause(obj.control.device);
 	}
-	public void TogglePause()
+	public void TogglePause() => TogglePause(null);
+	public void TogglePause(UnityEngine.InputSystem.InputDevice openingDevice)
 	{
 		if (CountDownSeq.Countdown <=0 && !componentPanel.gameObject.activeSelf && !raceManager.resultsSeq.gameObject.activeSelf)
 		{
-			pauseMenu.gameObject.SetActive(!pauseMenu.gameObject.activeSelf);
+			if (pauseMenu.gameObject.activeSelf) pauseMenu.gameObject.SetActive(false);
+			else pauseMenu.Open(openingDevice);
 		}
 	}
 	public void UpdateStuntSeqTable(in StuntsData sData)
@@ -306,12 +317,46 @@ public class SGP_HUD : MonoBehaviour
 	private void Update()
 	{
 		UpdatePing();
+		UpdateMPProgress();
 		if (Input.GetKeyDown(KeyCode.F3) && !pauseMenu.gameObject.activeSelf 
 			&& F.I.gameMode == GameMode.Exhibition && F.I.s_cpuRivals == 0)
 		{
 			componentPanel.gameObject.SetActive(!componentPanel.gameObject.activeSelf);
 		}
 	}
+	void UpdateMPProgress(bool force = false)
+	{
+		if (!MPProgressText) return;
+		bool visible = F.I && F.I.gameMode == GameMode.Multiplayer &&
+			F.I.actionHappening == ActionHappening.InRace && !F.I.s_inEditor &&
+			vp && raceManager && raceManager.gameObject.activeInHierarchy;
+		if (MPProgressText.gameObject.activeSelf != visible)
+		{
+			MPProgressText.gameObject.SetActive(visible);
+			force = true;
+		}
+		if (!visible || (!force && Time.unscaledTime < nextMPProgressUpdate)) return;
+		nextMPProgressUpdate = Time.unscaledTime + 0.5f;
+
+		// Position() orders participants by the same live progress used by the position sprite,
+		// including the owner-reported progress of remote cars in multiplayer.
+		raceManager.Position(vp);
+		mpProgressBuilder.Clear();
+		int position = 0;
+		foreach (var car in F.I.s_cars)
+		{
+			if (!car || !car.raceBox) continue;
+			if (position > 0) mpProgressBuilder.Append('\n');
+			mpProgressBuilder.Append(++position).Append(": ").Append(car.name);
+			if (F.I.s_raceType == RaceType.Drift)
+				mpProgressBuilder.Append(" - ").Append(Mathf.RoundToInt(car.raceBox.Drift));
+			else if (F.I.s_raceType == RaceType.Stunt)
+				mpProgressBuilder.Append(" - ").Append(Mathf.RoundToInt(car.raceBox.Aero));
+		}
+		string standings = mpProgressBuilder.ToString();
+		if (MPProgressText.text != standings) MPProgressText.text = standings;
+	}
+
 	void UpdatePing(bool force = false)
 	{
 		if (!pingText) return;
@@ -582,21 +627,21 @@ public class SGP_HUD : MonoBehaviour
 			}
 			carStarLevel = vp.raceBox.starLevel;
 
-			// Original AERO movement
+			// Alternative AERO movement
 			float score = (F.I.s_raceType == RaceType.Drift) ? vp.raceBox.Drift : vp.raceBox.Aero;
-			for (int i = 6; i >= 0; --i)
+			// for (int i = 6; i >= 0; --i)
+			// {
+			// 	mainRollers[i].SetFrac(score % 10f / 10f);
+			// 	score /= 10;
+			// }
+			// original AERO movement
+			score /= 10;
+			mainRollers[6].SetFrac(score % 10f);
+			for (int i = 5; i >= 0; --i)
 			{
-				mainRollers[i].SetFrac(score % 10f / 10f);
+				mainRollers[i].SetValue((int)(score % 10f));
 				score /= 10;
 			}
-			// Alternative AERO movement
-			//int score = (int)vp.raceBox.aero;
-			//mainRollers[6].SetFrac(score % 10f/10f);
-			//for (int i = 5; i >= 0; --i)
-			//{
-			//	mainRollers[i].SetValue(score % 10);
-			//	score /= 10;
-			//}
 
 			// Combo Blinker
 			if (vp.raceBox.grantedComboTime > 0)

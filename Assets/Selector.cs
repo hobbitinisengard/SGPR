@@ -93,12 +93,14 @@ public class TrackSelectorTemplate : Sfxable
 	}
 	bool TrackCheckDependingOnGameMode(string trackName)
 	{
+		if (F.I.tracks[trackName].isSkatePark && F.I.gameMode != GameMode.Skate && !(this is LoadSelector))
+			return false;
 		if (F.I.gameMode == GameMode.Arcade)
 			return true;
 		else if (F.I.gameMode == GameMode.Multiplayer && !ServerC.I.AmHost)
 			return ValidCheck(F.I.tracks[trackName].valid); // show even not unlocked tracks for clients
 		else if (F.I.gameMode == GameMode.Splitscreen)
-			return F.I.tracks[trackName].unlocked && F.I.tracks[trackName].valid && !F.I.tracks[trackName].isSkatePark;
+			return F.I.tracks[trackName].unlocked && F.I.tracks[trackName].valid;
 		else if (F.I.gameMode == GameMode.Skate)
 			return F.I.tracks[trackName].isSkatePark;
 		else
@@ -115,7 +117,11 @@ public class TrackSelectorTemplate : Sfxable
 		int visibleTracks = trackContent.GetChild(0).childCount + (trackContent.childCount > 1 ? trackContent.GetChild(1).childCount : 0);
 		int validTracks = F.I.tracks.Count(t => TrackCheckDependingOnGameMode(t.Key));
 
-		bool reloadContent = (visibleTracks != validTracks) || forceReload;
+		// A changed mode can replace the eligible tracks without changing their count.
+		bool containsHiddenTrack = trackContent.Cast<Transform>()
+			.SelectMany(group => group.Cast<Transform>())
+			.Any(track => !F.I.tracks.ContainsKey(track.name) || !TrackCheckDependingOnGameMode(track.name));
+		bool reloadContent = (visibleTracks != validTracks) || containsHiddenTrack || forceReload;
 
 		bool[] existingTrackClasses;
 

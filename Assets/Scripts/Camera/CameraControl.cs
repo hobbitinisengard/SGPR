@@ -44,7 +44,7 @@ namespace RVP
 		float presetStartElevation;
 		float presetStartApproachScale;
 		float presetTransitionTime;
-		const float PresetTransitionDuration = 1.2f;
+		const float PresetTransitionDuration = .25f;
 		float FollowElevation => followElevation;
 		Vector3 FollowOriginPosition => vp.originalVehiclePhysics != null
 			? vp.originalVehiclePhysics.CameraPhysicsPosition : vp.tr.position;
