@@ -11,6 +11,19 @@ public sealed class MobileControls : MonoBehaviour
 {
     public static MobileControls I { get; private set; }
     public static bool Enabled => Application.platform == RuntimePlatform.Android;
+    static InputDevice ConnectedController
+    {
+        get
+        {
+            foreach (var device in InputSystem.devices)
+                if (device.added && device.enabled && BasicInput.IsController(device)) return device;
+            return null;
+        }
+    }
+    public static bool UseTouchControls => Enabled && ConnectedController == null;
+    PlayerInput menuInput;
+    InputDevice pairedController;
+    bool controlSchemeInitialized;
     static float nextPeripheralCheck;
     static bool editorDevicesConnected;
     public static bool EditorDevicesConnected
@@ -84,10 +97,7 @@ public sealed class MobileControls : MonoBehaviour
         ToggleNitro = PlayerPrefs.GetInt(NitroModeKey, 0) != 0;
         DontDestroyOnLoad(gameObject);
         menuKeyboard = InputSystem.AddDevice<Keyboard>("MobileMenuKeyboard");
-        var canvasObject = GameObject.Find("Canvas");
-        var input = canvasObject ? canvasObject.GetComponent<PlayerInput>() : null;
-        if (input && Touchscreen.current != null)
-            input.SwitchCurrentControlScheme("Touch", Touchscreen.current, menuKeyboard);
+        UpdateControlScheme(ConnectedController);
         var canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 100;
         var scaler = gameObject.AddComponent<CanvasScaler>();
@@ -185,16 +195,58 @@ public sealed class MobileControls : MonoBehaviour
         }
         return control;
     }
+    void UpdateControlScheme(InputDevice controller)
+    {
+        if (!menuInput)
+        {
+            var canvasObject = GameObject.Find("Canvas");
+            menuInput = canvasObject ? canvasObject.GetComponent<PlayerInput>() : null;
+        }
+        if (!menuInput) return;
+        if (controller != null)
+        {
+            if (pairedController != controller || menuInput.currentControlScheme != "Gamepad")
+                menuInput.SwitchCurrentControlScheme("Gamepad", controller);
+        }
+        else if (Touchscreen.current != null &&
+            (pairedController != null || !controlSchemeInitialized))
+            menuInput.SwitchCurrentControlScheme("Touch", Touchscreen.current, menuKeyboard);
+        controlSchemeInitialized = controller != null || Touchscreen.current != null;
+        pairedController = controller;
+    }
     void Update()
     {
         bool keyboardVisible = TouchScreenKeyboard.visible;
         if (keyboardWasVisible && !keyboardVisible) RequestImmersiveMode();
         keyboardWasVisible = keyboardVisible;
+        var controller = ConnectedController;
+        bool touchControls = controller == null;
+        UpdateControlScheme(controller);
+        // Hiding the parent releases all held touch buttons via OnDisable.
+        if (safeRoot.gameObject.activeSelf != touchControls)
+        {
+            safeRoot.gameObject.SetActive(touchControls);
+            steeringAxis = 0;
+            left = right = gas = brake = Stunts = nitroHeld = nitroLatched = false;
+            menuLeft = menuRight = menuUp = menuDown = menuEnter = menuShift = menuCtrl = menuTab = false;
+            lastMenuMask = -1;
+            InputSystem.ResetDevice(menuKeyboard);
+        }
+        if (!touchControls && EditingLayout)
+        {
+            var view = layoutView;
+            EndLayoutEditing();
+            if (view && view.prevView is OptionsView options && options.remapView)
+            {
+                view.GoToView(options.remapView);
+                options.remapView.prevView = options;
+            }
+        }
         if (!F.I || !F.I.viewSwitcher) return;
         var race = RaceManager.I;
         bool racing = F.I.viewSwitcher.world.activeInHierarchy && !F.I.s_inEditor && race && race.playerCar &&
             race.playerCar.raceBox && race.playerCar.raceBox.enabled && !race.resultsSeq.gameObject.activeInHierarchy;
-        bool driving = racing && !F.I.gamePaused && !EditingLayout;
+        bool driving = touchControls && racing && !F.I.gamePaused && !EditingLayout;
         if (Driving != driving)
         {
             Driving = driving;
@@ -206,7 +258,7 @@ public sealed class MobileControls : MonoBehaviour
         bool trackEditorActive = F.I.s_inEditor && F.I.viewSwitcher.world.activeInHierarchy;
         raceEscape.SetActive(!trackEditorActive && (EditingLayout || (!menuButtons.activeSelf && !TouchScreenKeyboard.visible)));
         if (EventSystem.current) EventSystem.current.sendNavigationEvents =
-            (menuButtons.activeInHierarchy && menuEnter) || (F.I.s_inEditor && F.I.viewSwitcher.world.activeInHierarchy);
+            !touchControls || (menuButtons.activeInHierarchy && menuEnter) || (F.I.s_inEditor && F.I.viewSwitcher.world.activeInHierarchy);
         // Keyboard input is only synthesized for menu controls, never for the race or editor.
         menuKeys.Clear();
         if (menuButtons.activeInHierarchy)
@@ -303,7 +355,7 @@ public sealed class MobileControls : MonoBehaviour
     }
     public void BeginLayoutEditing(MainMenuView view)
     {
-        if (EditingLayout || !Enabled) return;
+        if (EditingLayout || !UseTouchControls) return;
         layoutView = view;
         EditingLayout = true;
         nitroHeld = nitroLatched = false;

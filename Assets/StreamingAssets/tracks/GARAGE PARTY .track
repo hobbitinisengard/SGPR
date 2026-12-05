@@ -1,0 +1,23 @@
+{
+  "gameVersion": "0.7",
+  "author": "Unklok",
+  "localizedDescriptions": [
+    "",
+    ""
+  ],
+  "localizedNames": [
+    "GARAGE PARTY ",
+    "GARAŻOWA IMPREZA "
+  ],
+  "valid": true,
+  "envir": "USA",
+  "preferredCarClass": "Team",
+  "difficulty": 16,
+  "unlocked": true,
+  "icons": [
+    0,
+    2,
+    3
+  ],
+  "isSkatePark": false
+}

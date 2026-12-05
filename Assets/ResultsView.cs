@@ -275,6 +275,24 @@ public class ResultsView : MainMenuView
 	{
 		get { return resultData.Count(r => r.finished && !r.disconnected); }
 	}
+	public static bool HasUnfinishedMultiplayerParticipants
+	{
+		get
+		{
+			// Lobby membership is not race participation. A late joiner may still
+			// be downloading/loading the track and never spawn a car in this race.
+			foreach (var car in F.I.s_cars)
+			{
+				if (!car || !car.IsSpawned || !car.raceBox ||
+					disconnectedPlayers.Contains(car.OwnerClientId)) continue;
+				var result = resultData.FirstOrDefault(entry => entry.id == car.OwnerClientId);
+				// Do not treat a locally disabled RaceBox as a received final result:
+				// the owner's result snapshot may still be travelling over the network.
+				if (result == null || (!result.finished && !result.disconnected)) return true;
+			}
+			return false;
+		}
+	}
 	public static int Count
 	{
 		get { return resultData.Count; }

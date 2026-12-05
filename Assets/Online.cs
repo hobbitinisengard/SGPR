@@ -62,7 +62,7 @@ public class Online : NetworkBehaviour
 			F.I.actionHappening != ActionHappening.InRace || F.I.raceStartDate.Ticks != raceStartTicks ||
 			CountDownSeq.Countdown > 0 || !RaceManager.I || !RaceManager.I.gameObject.activeInHierarchy)
 			return;
-		if (endraceDeadline.Value <= 0 && ResultsView.FinishedPlayers < ServerC.I.lobby.Players.Count)
+		if (endraceDeadline.Value <= 0 && ResultsView.HasUnfinishedMultiplayerParticipants)
 			endraceDeadline.Value = NetworkManager.ServerTime.Time + Info.AfterMultiPlayerRaceWaitForPlayersSeconds;
 	}
 	public void ResetEndraceCountdown()

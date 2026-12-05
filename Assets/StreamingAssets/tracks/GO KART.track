@@ -2,8 +2,8 @@
   "gameVersion": "0.7",
   "author": "Unklok",
   "localizedDescriptions": [
-    "Twisting track with a lop set in England",
-    "Kręta trasa po Anglii z pętlą"
+    "A winding route located in England",
+    "Kręta trasa po Anglii "
   ],
   "localizedNames": [
     "GO KART",
@@ -15,7 +15,6 @@
   "difficulty": 14,
   "unlocked": true,
   "icons": [
-    1,
     3,
     6
   ],

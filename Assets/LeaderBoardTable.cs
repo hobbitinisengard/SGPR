@@ -20,6 +20,7 @@ public class LeaderBoardTable : MonoBehaviour
 		public int playerIndex;
 	}
 	readonly List<LocalRow> localRows = new();
+	readonly Dictionary<string, Transform> multiplayerRows = new();
 	GameObject localRowPrefab;
 	public void RefreshSplitScreen(GameObject prefab, int activePlayer)
 	{
@@ -30,6 +31,7 @@ public class LeaderBoardTable : MonoBehaviour
 			for (int i = 1; i < transform.childCount; i++)
 			{ transform.GetChild(i).gameObject.SetActive(false); Destroy(transform.GetChild(i).gameObject); }
 			localRows.Clear(); localRowPrefab = prefab;
+			multiplayerRows.Clear();
 		}
 		var players = F.I.splitScreenPlayers;
 		bool championship = F.I.scoringType == ScoringType.Championship;
@@ -97,24 +99,37 @@ public class LeaderBoardTable : MonoBehaviour
 			if (selector && selector.leaderboard == this) RefreshSplitScreen(selector.ShortLeaderboardRowPrefab, selector.ActiveMenuPlayerIndex);
 			return;
 		}
+		if (localRowPrefab)
+		{
+			foreach (var row in localRows)
+				if (row.root) { row.root.gameObject.SetActive(false); Destroy(row.root.gameObject); }
+		}
 		localRows.Clear(); localRowPrefab = null;
 		var players = ServerC.I.ScoreSortedPlayers;
-
-		// TITLE + PLAYERS
-		for (int i=1; i<transform.childCount; ++i)
+		var playerIds = new HashSet<string>(players.Select(player => player.Id));
+		foreach (var id in multiplayerRows.Keys.Where(id => !playerIds.Contains(id)).ToArray())
 		{
-			Destroy(transform.GetChild(i).gameObject);
+			var row = multiplayerRows[id];
+			if (row) { row.gameObject.SetActive(false); Destroy(row.gameObject); }
+			multiplayerRows.Remove(id);
 		}
-		foreach (var p in players)
+		// Update rows in place: READY/car/score changes must not destroy the
+		// selected UI object or recreate pointer callbacks on every lobby event.
+		int position = 1;
+		foreach (var player in players)
 		{
-			Add(p);
+			multiplayerRows.TryGetValue(player.Id, out var row);
+			row = Add(player, row);
+			multiplayerRows[player.Id] = row;
+			row.SetSiblingIndex(position++);
 		}
 	}
-	void Add(Player player)
+	Transform Add(Player player, Transform row)
 	{
-		var newRow = Instantiate(LeaderboardRowPrefab, transform).transform;
+		bool created = !row;
+		var newRow = row ? row : Instantiate(LeaderboardRowPrefab, transform).transform;
 		newRow.name = player.NameGet();
-		if (F.I.gameMode == GameMode.Multiplayer && MultiPlayerSelector.I && MultiPlayerSelector.I.leaderboard == this)
+		if (created && F.I.gameMode == GameMode.Multiplayer && MultiPlayerSelector.I && MultiPlayerSelector.I.leaderboard == this)
 		{
 			// Use the existing row as a click target, including the spaces between columns.
 			var background = newRow.GetComponent<Graphic>();
@@ -147,6 +162,7 @@ public class LeaderBoardTable : MonoBehaviour
 		newRow.GetChild(1).GetComponent<TextMeshProUGUI>().text = F.I.randomCars ? F.I.LocStr("Random") : carLabel;
 
 		newRow.GetChild(2).GetComponent<TextMeshProUGUI>().text = (F.I.scoringType == ScoringType.Championship ? "$ " : "") + player.ScoreGet().ToString();
+		return newRow;
 	}
 	//void DefaultView()
 	//{

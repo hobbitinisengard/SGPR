@@ -7,6 +7,6 @@ public class OptionsView : MainMenuView
     public MainMenuView androidRemapView;
     public void OpenRemapView()
     {
-        GoToView(MobileControls.Enabled ? androidRemapView : remapView);
+        GoToView(MobileControls.UseTouchControls ? androidRemapView : remapView);
     }
 }

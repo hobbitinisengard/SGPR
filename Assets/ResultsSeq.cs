@@ -203,7 +203,7 @@ public class ResultsSeq : MonoBehaviour
 	{
 		while(true)
 		{
-			if (F.I.gameMode == GameMode.Multiplayer && ResultsView.FinishedPlayers < ServerC.I.lobby.Players.Count)
+			if (F.I.gameMode == GameMode.Multiplayer && ResultsView.HasUnfinishedMultiplayerParticipants)
 			{
 				pressEnterText.text = F.I.LocStr("WAIT");
 			}
@@ -234,7 +234,7 @@ public class ResultsSeq : MonoBehaviour
 			if (submitFlag && dimCo == null) // CLOSING SEQUENCE
 			{
 				if (F.I.gameMode != GameMode.Multiplayer 
-					|| ResultsView.FinishedPlayers >= ServerC.I.lobby.Players.Count)
+					|| !ResultsView.HasUnfinishedMultiplayerParticipants)
 				{
 					foreach (var b in boxes)
 						b.GetComponent<SlideInOut>().PlaySlideOut(true);

@@ -25,7 +25,7 @@ public class RemapView : MonoBehaviour
 	readonly bool[] setUsesKeyboard = new bool[SplitScreenRace.MaxPlayers];
 	bool refreshSetPending;
 	bool connected;
-	public Button removeBindingsButton;
+	public Button resetBindingsButton;
 	static string SetKey(int index) => "SplitScreen.InputSet." + index;
 	static string SetDeviceKey(int index) => "SplitScreen.InputSetDevice." + index;
 
@@ -83,7 +83,7 @@ public class RemapView : MonoBehaviour
 			button.resolveCaptureBinding += ResolveCaptureBinding;
 		}
 		connected = true;
-		if (removeBindingsButton) removeBindingsButton.onClick.AddListener(ClearVisibleBindings);
+		if (resetBindingsButton) resetBindingsButton.onClick.AddListener(ResetCurrentBindings);
 		if (CancelRebindBtn) CancelRebindBtn.onClick.AddListener(CancelRebinding);
 		keyboardMode = lastDeviceWasKeyboard;
 		InputSystem.onAfterUpdate += UpdateDeviceMode;
@@ -244,6 +244,21 @@ public class RemapView : MonoBehaviour
 		SaveCurrentSet(); refreshSetPending = false;
 		ShowSet();
 	}
+	public void ResetCurrentBindings()
+	{
+		if (!connected || !actions) return;
+		CancelRebinding();
+		var asset = GetSet();
+		asset.RemoveAllBindingOverrides();
+		// Keyboard defaults belong to each player, rather than sharing player 1's keys.
+		var profile = SplitScreenKeyboardProfile.CreateDefault(currentSet);
+		profile.Apply(asset);
+		profile.Save(currentSet);
+		SaveCurrentSet();
+		PlayerPrefs.Save();
+		refreshSetPending = false;
+		ShowSet();
+	}
 	void SaveCurrentSet()
 	{
 		var asset = inputSets[currentSet]; if (!asset) return;
@@ -259,7 +274,7 @@ public class RemapView : MonoBehaviour
 		if (!connected) return;
 		InputSystem.onAfterUpdate -= UpdateDeviceMode;
 		InputSystem.onEvent -= ClearShortcut;
-		if (removeBindingsButton) removeBindingsButton.onClick.RemoveListener(ClearVisibleBindings);
+		if (resetBindingsButton) resetBindingsButton.onClick.RemoveListener(ResetCurrentBindings);
 		if (CancelRebindBtn) CancelRebindBtn.onClick.RemoveListener(CancelRebinding);
 		CancelRebinding(); SaveCurrentSet();
 		foreach (var button in buttons)
@@ -352,6 +367,10 @@ public sealed class SplitScreenKeyboardProfile
 				return saved;
 			}
 		}
+		return CreateDefault(index);
+	}
+	public static SplitScreenKeyboardProfile CreateDefault(int index)
+	{
 		var profile = new SplitScreenKeyboardProfile { keys = new string[Labels.Length], submitKey = DefaultSubmitKey(index) };
 		if (index >= 0 && index < Presets.Length) profile.keys = (string[])Presets[index].Clone();
 		return profile;

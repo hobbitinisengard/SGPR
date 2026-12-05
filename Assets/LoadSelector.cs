@@ -6,7 +6,17 @@ public class LoadSelector : TrackSelectorTemplate
 {
 	public void RefreshTrackImage()
 	{
-		selectedTrack.GetComponent<Image>().sprite = IMG2Sprite.LoadNewSprite(Path.Combine(F.I.tracksPath, selectedTrack.name + ".jpg"));
+		if (selectedTrack) RefreshTrackImage(selectedTrack.name);
+	}
+	public void RefreshTrackImage(string trackName)
+	{
+		// Loading through the file browser does not initialize this selector.
+		// Refresh the saved track's existing entry without changing the selection.
+		if (!trackContent || string.IsNullOrEmpty(trackName)) return;
+		foreach (Transform category in trackContent)
+			foreach (Transform entry in category)
+				if (entry.name == trackName && entry.TryGetComponent<Image>(out var image))
+					image.sprite = IMG2Sprite.LoadNewSprite(Path.Combine(F.I.tracksPath, trackName + ".jpg"));
 	}
 	public void RemoveCurrentTrack()
 	{

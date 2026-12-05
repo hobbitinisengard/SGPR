@@ -5,6 +5,7 @@ using Unity.Netcode;
 using Unity.Services.Lobbies.Models;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 public class Chat : NetworkBehaviour
 {
@@ -104,8 +105,9 @@ public class Chat : NetworkBehaviour
 	}
 	IEnumerator ButtonPressedSeq()
 	{
-		// Block vehicle input immediately, before the delayed input-field selection.
+		// Block driving and track selection before the delayed input-field selection.
 		texting = true;
+		MultiPlayerSelector.I.EnableSelectionOfTracks(false);
 		if (showChatCo != null)
 			StopCoroutine(showChatCo);
 
@@ -125,8 +127,13 @@ public class Chat : NetworkBehaviour
 		yield return new WaitForSecondsRealtime(timer);
 		while (texting)
 			yield return null;
+		// This timer only hides the race chat. Never clear a lobby button or a
+		// selection made since the message arrived.
+		GameObject selected = EventSystem.current ? EventSystem.current.currentSelectedGameObject : null;
+		bool selectedRaceInput = selected && inputFields[1] &&
+			(selected == inputFields[1].gameObject || selected.transform.IsChildOf(inputFields[1].transform));
 		SetVisibility(false);
-		F.Deselect();
+		if (selectedRaceInput) F.Deselect();
 	}
 	
 	public void PlayerLeft(Player p)

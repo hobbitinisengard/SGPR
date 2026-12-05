@@ -589,6 +589,8 @@ public class MultiPlayerSelector : TrackSelector
 		bool isHost = ServerC.I.AmHost;
 		readyText.text = (isHost ? F.I.LocStr("HOST") + " " : "") + F.I.LocStr("READY");
 		bool notRdy = !ServerC.I.PlayerMe.ReadyGet();
+		// Track browsing follows committed lobby state, not an attempted READY click.
+		EnableSelectionOfTracks(isHost && notRdy);
 		SwitchRound(true);
 		//sortButton.gameObject.SetActive(isHost);
 		//sortButton.buttonComponent.interactable = notRdy;
@@ -677,8 +679,6 @@ public class MultiPlayerSelector : TrackSelector
 
 		try
 		{
-			EnableSelectionOfTracks(!amReady && ServerC.I.AmHost);
-
 			// You can set ready in lobby only if nobody is racing
 			if (!init)
 			{
@@ -793,7 +793,9 @@ public class MultiPlayerSelector : TrackSelector
 		// remove it first to make sure we don't subscribe to event more than once
 		// -= is not throwing
 		F.I.move2Ref.action.performed -= CalculateTargetToSelect;
-		if (enabled && !F.I.randomTracks)
+		if (isActiveAndEnabled && enabled && !F.I.randomTracks &&
+			(!F.I.chat || !F.I.chat.texting) && ServerC.I && ServerC.I.lobby != null &&
+			ServerC.I.AmHost && !ServerC.I.PlayerMe.ReadyGet())
 			F.I.move2Ref.action.performed += CalculateTargetToSelect;
 	}
 	public void SwitchScoring(bool init)

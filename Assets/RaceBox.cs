@@ -969,7 +969,7 @@ public class RaceBox : Sfxable
 							}
 						}
 
-						if (F.I.gameMode == GameMode.Multiplayer && ResultsView.FinishedPlayers >= ServerC.I.lobby.Players.Count)
+						if (F.I.gameMode == GameMode.Multiplayer && !ResultsView.HasUnfinishedMultiplayerParticipants)
 						{
 							Hud.endraceTimer.gameObject.SetActive(false);
 						}

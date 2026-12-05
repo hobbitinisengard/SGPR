@@ -254,138 +254,69 @@ namespace PathCreation
 
 		public float GetClosestPointOnPath(Vector3 worldPoint, float start, float end)
 		{
-			// Clamp distances to path length
 			float s = Mathf.Clamp(start, 0f, length);
 			float e = Mathf.Clamp(end, 0f, length);
-
-			// If not closed loop and start > end, swap so the range is valid
-			if (!isClosedLoop && e < s)
+			if (e < s)
 			{
-				float tmp = s; s = e; e = tmp;
+				if (isClosedLoop) e += length;
+				else { float tmp = s; s = e; e = tmp; }
 			}
 
-			// For closed loops, allow the range to wrap around the end by adding length to end
-			if (isClosedLoop && e < s)
-			{
-				e += length;
-			}
-
-			// For open paths, cumulative distance is sorted. Begin near the
-			// requested interval and stop after it instead of scanning every
-			// segment on long race paths.
 			int firstSegment = 0;
 			if (!isClosedLoop)
 			{
-				int low = 0;
-				int high = cumulativeLengthAtEachVertex.Length - 1;
+				int low = 0, high = cumulativeLengthAtEachVertex.Length - 1;
 				while (low < high)
 				{
 					int mid = (low + high) >> 1;
-					if (cumulativeLengthAtEachVertex[mid] < s)
-						low = mid + 1;
-					else
-						high = mid;
+					if (cumulativeLengthAtEachVertex[mid] < s) low = mid + 1;
+					else high = mid;
 				}
 				firstSegment = Mathf.Max(0, low - 1);
 			}
 
-			float minSqrDst = float.MaxValue;
-			int chosenA = -1;
-			int chosenB = -1;
-			Vector3 chosenPA = Vector3.zero;
-			Vector3 chosenPB = Vector3.zero;
-			float chosenShift = 0f;
-			Vector3 closestPoint = Vector3.zero;
-
+			float minSqrDst = float.PositiveInfinity;
+			float closestDistance = s;
 			for (int i = firstSegment; i < localPoints.Length; i++)
 			{
-				if (!isClosedLoop && cumulativeLengthAtEachVertex[i] > e)
-					break;
-
-				int nextI = i + 1;
-				if (nextI >= localPoints.Length)
+				if (!isClosedLoop && cumulativeLengthAtEachVertex[i] > e) break;
+				int next = i + 1;
+				if (next == localPoints.Length)
 				{
-					if (isClosedLoop)
-					{
-						nextI %= localPoints.Length;
-					}
-					else
-					{
-						break;
-					}
+					if (!isClosedLoop) break;
+					next = 0;
 				}
-
-				// Segment distance interval along the path
-				float segStart = cumulativeLengthAtEachVertex[i];
-				float segEnd = cumulativeLengthAtEachVertex[nextI];
-				if (segEnd < segStart)
-				{
-					segEnd += length; // wrapped segment
-				}
-
-				// Check intersection with query range [s,e]
-				bool intersects = (segEnd >= s && segStart <= e);
-				float shift = 0f;
-				if (!intersects && isClosedLoop)
-				{
-					// try shifted segment by +length
-					float segStartShift = segStart + length;
-					float segEndShift = segEnd + length;
-					if (segEndShift >= s && segStartShift <= e)
-					{
-						intersects = true;
-						shift = length;
-					}
-				}
-
-				if (!intersects)
-					continue;
-
-				// compute world-space endpoints once for the segment
-				Vector3 pA = (Vector3)GetPoint(i);
-				Vector3 pB = (Vector3)GetPoint(nextI);
-
-				Vector3 proj = MathUtility.ClosestPointOnLineSegment(worldPoint, pA, pB);
-				float sqrDst = (worldPoint - proj).sqrMagnitude;
-				if (sqrDst < minSqrDst)
-				{
-					minSqrDst = sqrDst;
-					closestPoint = proj;
-					chosenA = i;
-					chosenB = nextI;
-					chosenPA = pA;
-					chosenPB = pB;
-					chosenShift = shift;
-				}
+				float segmentStart = cumulativeLengthAtEachVertex[i];
+				float segmentEnd = next == 0 ? length : cumulativeLengthAtEachVertex[next];
+				bool intersects = segmentEnd >= s && segmentStart <= e;
+				bool shiftedIntersects = isClosedLoop && e > length &&
+					segmentEnd + length >= s && segmentStart + length <= e;
+				if (!intersects && !shiftedIntersects) continue;
+				Vector3 a = GetPoint(i), b = GetPoint(next);
+				if (intersects) ConsiderSegment(segmentStart, segmentEnd, a, b);
+				if (shiftedIntersects)
+					ConsiderSegment(segmentStart + length, segmentEnd + length, a, b);
 			}
+			// Keep length as length when the requested interval ends at the path seam.
+			// Folding it to zero would escape e.g. [75% * length, length], causing
+			// FollowAI's finish safety limit to clamp every respawn back to the start.
+			return closestDistance > length ? closestDistance - length : closestDistance;
 
-			// If nothing found in range, return the closer endpoint distance (start or end)
-			if (chosenA == -1)
+			void ConsiderSegment(float segmentStart, float segmentEnd, Vector3 a, Vector3 b)
 			{
-				// compare distance to point at start and point at end (wrap end back into [0,length])
-				Vector3 pStart = (Vector3)GetPointAtDistance(s, EndOfPathInstruction.Loop);
-				float eMod = e;
-				if (eMod > length) eMod -= length;
-				Vector3 pEnd = (Vector3)GetPointAtDistance(eMod, EndOfPathInstruction.Loop);
-				float ds = (worldPoint - pStart).sqrMagnitude;
-				float de = (worldPoint - pEnd).sqrMagnitude;
-				return (ds <= de) ? s : eMod;
+				float from = Mathf.Max(s, segmentStart), to = Mathf.Min(e, segmentEnd);
+				if (from > to) return;
+				float span = segmentEnd - segmentStart;
+				Vector3 edge = b - a;
+				float t = edge.sqrMagnitude > 0 ? Vector3.Dot(worldPoint - a, edge) / edge.sqrMagnitude : 0;
+				// Clip the segment itself to the query interval. Merely checking that
+				// it intersects the interval can still return a point outside it.
+				t = span > 0 ? Mathf.Clamp(t, (from - segmentStart) / span, (to - segmentStart) / span) : 0;
+				float sqrDst = (worldPoint - Vector3.LerpUnclamped(a, b, t)).sqrMagnitude;
+				if (sqrDst >= minSqrDst) return;
+				minSqrDst = sqrDst;
+				closestDistance = Mathf.Clamp(segmentStart + t * span, from, to);
 			}
-
-			// compute parameter along chosen segment
-			float segLen = (chosenPB - chosenPA).magnitude;
-			if (segLen == 0f)
-			{
-				float rawDist = cumulativeLengthAtEachVertex[chosenA] + chosenShift;
-				if (rawDist >= length) rawDist -= length;
-				return rawDist;
-			}
-
-			float tAlong = (closestPoint - chosenPA).magnitude / segLen;
-			float rawDistance = cumulativeLengthAtEachVertex[chosenA] + chosenShift + tAlong * segLen;
-			// fold back into [0,length)
-			if (rawDistance >= length) rawDistance -= length;
-			return rawDistance;
 		}
 
 		public float GetClosestTimeOnPath(Vector3 worldPoint)

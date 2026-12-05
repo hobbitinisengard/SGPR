@@ -1876,10 +1876,8 @@ public partial class EditorPanel : MonoBehaviour
 		if (!F.I.tracks.ContainsKey(trackName))
 			F.I.tracks.Add(trackName, tHeader);
 		else
-		{
 			F.I.tracks[trackName] = tHeader;
-			F.I.loadSelector.RefreshTrackImage();
-		}
+		if (F.I.loadSelector) F.I.loadSelector.RefreshTrackImage(trackName);
 	}
 	public bool PathValid()
 	{

@@ -5420,8 +5420,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 0}
   m_AABB:
-    m_Center: {x: -3.9131622, y: -18.975407, z: 0.0388031}
-    m_Extent: {x: 31.646599, y: 18.975407, z: 20.904642}
+    m_Center: {x: -14.124426, y: -32.04858, z: 0.016206741}
+    m_Extent: {x: 21.435335, y: 32.04858, z: 20.92724}
   m_DirtyAABB: 0
 --- !u!183 &1148044048
 Cloth:
@@ -10003,7 +10003,7 @@ Transform:
   m_GameObject: {fileID: 5060038826954208338}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: -0, w: -0.7071068}
-  m_LocalPosition: {x: 588, y: -23.9, z: -0}
+  m_LocalPosition: {x: 588, y: -26, z: -0}
   m_LocalScale: {x: 3000, y: 3000, z: 3000}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -10332,7 +10332,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3402189204231118803, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3402189204231118803, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -10619,8 +10619,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 0}
   m_AABB:
-    m_Center: {x: -2.3562279, y: 1.3972168, z: 3.0468063}
-    m_Extent: {x: 58.98825, y: 46.942562, z: 20.909645}
+    m_Center: {x: -2.3562279, y: 1.3972168, z: 3.1017704}
+    m_Extent: {x: 58.98825, y: 46.942562, z: 20.854681}
   m_DirtyAABB: 0
 --- !u!1 &611213565746352447 stripped
 GameObject:
@@ -10781,8 +10781,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 0}
   m_AABB:
-    m_Center: {x: -2.9506836, y: -19.622383, z: -0.005285263}
-    m_Extent: {x: 32.609077, y: 19.622383, z: 20.94873}
+    m_Center: {x: -5.645628, y: -26.404127, z: 0.038820267}
+    m_Extent: {x: 29.914133, y: 26.404127, z: 20.904627}
   m_DirtyAABB: 0
 --- !u!1 &3218919084641529414 stripped
 GameObject:
@@ -11007,8 +11007,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 0}
   m_AABB:
-    m_Center: {x: 243.1867, y: 377.22, z: 56.324745}
-    m_Extent: {x: 58.98825, y: 46.942566, z: 20.905388}
+    m_Center: {x: 243.1867, y: 377.22, z: 56.342697}
+    m_Extent: {x: 58.98825, y: 46.942566, z: 20.887436}
   m_DirtyAABB: 0
 --- !u!1 &3956832524402219284 stripped
 GameObject:
