@@ -14,6 +14,7 @@ public class Online : NetworkBehaviour
 	bool awaitingRaceStartDate;
 	int raceStartRequestVersion;
 	float nextRaceStartRequest;
+	float nextLobbyParticipantCheck;
 	public void PrepareRaceStartSynchronization()
 	{
 		raceStartRequestVersion++;
@@ -71,6 +72,7 @@ public class Online : NetworkBehaviour
 	}
 	void Update()
 	{
+		ReconcileRaceLobbyMembers();
 		// A request can reach the host before its track/car has loaded. Retry
 		// independently of HUD activation instead of accepting an invalid date.
 		if (IsSpawned && !IsServer && awaitingRaceStartDate &&
@@ -87,6 +89,26 @@ public class Online : NetworkBehaviour
 		if (RaceManager.I.RestartInProgress) return;
 		var timer = RaceManager.I.hud.endraceTimer;
 		if (timer) timer.SetNetworkDeadline(DateTime.UtcNow < F.I.raceStartDate ? 0 : endraceDeadline.Value);
+	}
+
+	void ReconcileRaceLobbyMembers()
+	{
+		if (!IsSpawned || !IsServer || F.I.gameMode != GameMode.Multiplayer ||
+			F.I.actionHappening != ActionHappening.InRace || !RaceManager.I ||
+			RaceManager.I.RestartInProgress || !ServerC.I || ServerC.I.lobby == null ||
+			Time.realtimeSinceStartup < nextLobbyParticipantCheck) return;
+		nextLobbyParticipantCheck = Time.realtimeSinceStartup + .5f;
+		foreach (var car in F.I.s_cars)
+		{
+			if (!car || !car.IsSpawned || ResultsView.IsDisconnected(car.OwnerClientId)) continue;
+			string lobbyPlayerId = car.LobbyPlayerId;
+			// CPU cars have no lobby identity. A lost lobby membership counts as
+			// a disconnect even when the player's Relay transport is still alive.
+			if (string.IsNullOrEmpty(lobbyPlayerId) ||
+				ServerC.I.lobby.Players.Exists(player => player.Id == lobbyPlayerId)) continue;
+			ResultsView.MarkDisconnected(car.OwnerClientId);
+			ClientDisconnected(car.OwnerClientId);
+		}
 	}
 
 	public void ClientDisconnected(ulong id)

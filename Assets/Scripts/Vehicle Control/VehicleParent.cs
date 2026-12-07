@@ -327,6 +327,12 @@ namespace RVP
 			}
 		}
 
+		readonly NetworkVariable<FixedString128Bytes> networkLobbyPlayerId = new();
+		public string LobbyPlayerId
+		{
+			get => networkLobbyPlayerId.Value.ToString();
+			set { if (IsServer) networkLobbyPlayerId.Value = new FixedString128Bytes(value); }
+		}
 		NetworkVariable<FixedString32Bytes> _name = new(); // SERVER
 		public new string name
 		{

@@ -640,7 +640,10 @@ namespace RVP
 					var carModel = Resources.Load<GameObject>(F.I.carPrefabsPath + F.I.cars[cp.carIdx].internalName);
 
 					if (F.I.gameMode == GameMode.Multiplayer)
+					{
 						newCar = NetworkObject.InstantiateAndSpawn(carModel, networkManager, networkManager.LocalClientId, position: position, rotation: rotation).GetComponent<VehicleParent>();
+						if (!string.IsNullOrEmpty(cp.lobbyPlayerId)) newCar.LobbyPlayerId = cp.lobbyPlayerId;
+					}
 					else
 						newCar = Instantiate(carModel, position, rotation).GetComponent<VehicleParent>();
 
@@ -679,7 +682,9 @@ namespace RVP
 		}
 		public void SpawnCarForPlayer(ulong relayId, string lobbyId, Vector3? position, Quaternion? rotation)
 		{
+			if (ServerC.I.lobby == null) return;
 			int index = ServerC.I.lobby.Players.FindIndex(p => p.Id == lobbyId);
+			if (index < 0) return;
 			Player p = ServerC.I.lobby.Players[index];
 			var carModel = Resources.Load<GameObject>(F.I.carPrefabsPath + p.carNameGet());
 			if (position == null)
@@ -710,6 +715,7 @@ namespace RVP
 			int curLap = RestartInProgress || DateTime.UtcNow < F.I.raceStartDate
 				? 0 : Mathf.Max(0, leaderLap - 1);
 			var newCar = NetworkObject.InstantiateAndSpawn(carModel, networkManager, relayId, position: position.Value, rotation: rotation.Value).GetComponent<VehicleParent>();
+			newCar.LobbyPlayerId = p.Id;
 			newCar.sponsor = p.SponsorGet();
 			newCar.name = p.NameGet();
 			newCar.SetCurLapRpc(curLap, newCar.RpcTarget.Owner);

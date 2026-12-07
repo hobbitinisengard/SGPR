@@ -285,6 +285,8 @@ public class ResultsView : MainMenuView
 			{
 				if (!car || !car.IsSpawned || !car.raceBox ||
 					disconnectedPlayers.Contains(car.OwnerClientId)) continue;
+				// Also works for late joiners who missed the disconnect RPC.
+				if (MissingFromLobby(car)) continue;
 				var result = resultData.FirstOrDefault(entry => entry.id == car.OwnerClientId);
 				// Do not treat a locally disabled RaceBox as a received final result:
 				// the owner's result snapshot may still be travelling over the network.
@@ -312,6 +314,10 @@ public class ResultsView : MainMenuView
 			if (result != null) result.timeoutPosition = i;
 		}
 	}
+	static bool MissingFromLobby(VehicleParent car) =>
+		!string.IsNullOrEmpty(car.LobbyPlayerId) && ServerC.I && ServerC.I.lobby != null &&
+		!ServerC.I.lobby.Players.Exists(player => player.Id == car.LobbyPlayerId);
+	public static bool IsDisconnected(ulong id) => disconnectedPlayers.Contains(id);
 	public static void MarkDisconnected(ulong id)
 	{
 		disconnectedPlayers.Add(id);

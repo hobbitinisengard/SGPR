@@ -11,6 +11,7 @@ public class CarPlacement
 	/// </summary>
 	public int carIdx;
 	public string name;
+	public string lobbyPlayerId;
 	public Livery livery = Livery.Random;
 	public int localPlayerIndex = -1;
 	public static CarPlacement CPU(int pos, int carIdx)
@@ -41,6 +42,7 @@ public class CarPlacement
 			carIdx = Car.Name2Index(p.carNameGet()),
 			position = (F.I.s_cpuRivals + pIndex),
 			name = p.NameGet(),
+			lobbyPlayerId = p.Id,
 			livery = p.SponsorGet(),
 		};
 	}
