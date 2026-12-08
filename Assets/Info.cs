@@ -56,6 +56,10 @@ public class PlayerSettingsData
 	public Language language = Language.English;
 	public bool skateCarUnlocked;
 	public bool clapping = true;
+	// Gamepad only. false = original scheme: flips on throttle/brake, spins on
+	// steering, rolls on the Roll buttons. true = flips and rolls on the left
+	// stick, spins on the shoulder buttons, throttle and brake left alone.
+	public bool separateStuntControls = false;
 }
 [Serializable]
 public class RankingData
@@ -76,6 +80,7 @@ public class Info : MonoBehaviour
 
 	public const int TimeOfDays = 2;
 	StringTable localizedTable;
+	public bool StartupReady => localizedTable != null;
 	public GameObject renderTextureCam;
 	public LoadSelector loadSelector;
 	public CarSelector carSelector;
@@ -137,6 +142,33 @@ public class Info : MonoBehaviour
 		var entry = localizedTable.GetEntry(key);
 		return entry == null ? key : entry.GetLocalizedString();
 	}
+	public static string ResolveDocumentsPath()
+	{
+		string path;
+		int MPtags = 0;
+#if UNITY_EDITOR
+		MPtags = Unity.Multiplayer.PlayMode.CurrentPlayer.ReadOnlyTags().Count();
+#endif
+		switch (MPtags)
+		{
+			case 1:
+				path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\\Stunt GPR 2\\";
+				// Separate files for this MPPM player.
+				break;
+			case 2:
+				path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\\Stunt GPR 3\\";
+				// Separate files for this MPPM player.
+				break;
+			default:
+				path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\\STUNT GP REMASTERED\\";
+				break;
+		}
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+		path = Application.persistentDataPath + "/";
+#endif
+		return path;
+	}
 	private void Awake()
 	{
 		F.I = this;
@@ -147,38 +179,21 @@ public class Info : MonoBehaviour
 		MultiPlayerSelector.I = mpSelectorInitializer;
 		SplitScreenSelector.I = splitScreenSelector;
 		versionText.text = VERSION;
-		int MPtags = 0;
-#if UNITY_EDITOR
-		MPtags = Unity.Multiplayer.PlayMode.CurrentPlayer.ReadOnlyTags().Count();
-#endif
-		switch (MPtags)
-		{
-			case 1:
-				_documentsSGPRpath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\\Stunt GPR 2\\";
-				Debug.LogWarning("Player 2 Started");
-				break;
-			case 2:
-				_documentsSGPRpath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\\Stunt GPR 3\\";
-				Debug.LogWarning("Player 3 Started");
-				break;
-			default:
-				_documentsSGPRpath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\\STUNT GP REMASTERED\\";
-				break;
-		}
+		_documentsSGPRpath = ResolveDocumentsPath();
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-		_documentsSGPRpath = Application.persistentDataPath + "/";
-#endif
 		if (!Directory.Exists(documentsSGPRpath))
 		{
 			Debug.LogWarning(documentsSGPRpath + " doesnt exist");
 			Directory.CreateDirectory(documentsSGPRpath);
 		}
+		if (!StartupLoadingVideo.DocumentsPrepared(documentsSGPRpath))
+		{
 #if UNITY_ANDROID && !UNITY_EDITOR
-		AndroidDataFiles.Install(documentsSGPRpath);
+			AndroidDataFiles.Install(documentsSGPRpath);
 #else
-		F.CopyDocumentsData(Application.streamingAssetsPath, documentsSGPRpath);
+			F.CopyDocumentsData(Application.streamingAssetsPath, documentsSGPRpath);
 #endif
+		}
 
 		Application.targetFrameRate = playerData.fpsLimit;
 		QualitySettings.vSyncCount = playerData.vSync ? 1 : 0;

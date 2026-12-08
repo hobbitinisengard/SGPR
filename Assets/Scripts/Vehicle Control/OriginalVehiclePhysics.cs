@@ -390,13 +390,23 @@ namespace RVP
 		float SourceSteerInput => sourceAiStuntInputThisTick
 			? (sourceAiStuntInputKind == 2 ? -1 : sourceAiStuntInputKind == 3 ? 1 : 0)
 			: vehicle.steerInput;
+		// Gamepad stunt mode: flips and rolls come from the left stick and flat
+		// spins from the shoulder buttons, leaving throttle and brake untouched.
+		float PlayerStuntThrottleInput => vehicle.stuntInputsSeparate
+			? Mathf.Clamp01(-vehicle.stuntPitchInput) : vehicle.accelInput;
+		float PlayerStuntBrakeInput => vehicle.stuntInputsSeparate
+			? Mathf.Clamp01(vehicle.stuntPitchInput) : vehicle.brakeInput;
+		float PlayerStuntYawInput => vehicle.stuntInputsSeparate
+			? vehicle.stuntYawInput : vehicle.steerInput;
+		float PlayerStuntRollInput => vehicle.stuntInputsSeparate
+			? vehicle.stuntRollInput : vehicle.rollInput;
 		float SourceAiAirThrottleInput => sourceAiStuntInputThisTick
-			? (sourceAiStuntInputKind == 0 ? 1 : 0) : vehicle.accelInput;
+			? (sourceAiStuntInputKind == 0 ? 1 : 0) : PlayerStuntThrottleInput;
 		float SourceAiAirBrakeInput => sourceAiStuntInputThisTick
-			? (sourceAiStuntInputKind == 1 ? 1 : 0) : vehicle.brakeInput;
+			? (sourceAiStuntInputKind == 1 ? 1 : 0) : PlayerStuntBrakeInput;
 		float SourceAiAirRollInput => sourceAiStuntInputThisTick
 			? (sourceAiStuntInputKind == 4 ? -1 : sourceAiStuntInputKind == 5 ? 1 : 0)
-			: vehicle.rollInput;
+			: PlayerStuntRollInput;
 		float SourceCpuSkill => !F.I ? 85f : F.I.s_cpuLevel switch
 		{
 			CpuLevel.Easy => 70f,
@@ -4946,7 +4956,7 @@ namespace RVP
 			float stuntThrottleInput = SourcePlayerControlsSuppressed
 				? 0 : SourceAiAirThrottleInput;
 			float stuntSteeringInput = SourcePlayerControlsSuppressed
-				? 0 : SourceSteerInput;
+				? 0 : sourceAiStuntInputThisTick ? SourceSteerInput : PlayerStuntYawInput;
 			float stuntRollInput = SourcePlayerControlsSuppressed ? 0 : SourceAiAirRollInput;
 			float mass = Mathf.Max(1, parameters.mass);
 			float pitchLimit = Mathf.Min(12, parameters.maxPitchSpeed / mass);
@@ -5060,22 +5070,22 @@ namespace RVP
 				float direction = 0;
 				// Explicit roll input overrides driving input; all three axes share
 				// the same pause, resume and reversal logic and existing control signs.
-				if (Mathf.Abs(vehicle.rollInput) > 0.2f)
+				if (Mathf.Abs(PlayerStuntRollInput) > 0.2f)
 				{
 					axis = 2;
-					direction = vehicle.rollInput > 0 ? -1 : 1;
+					direction = PlayerStuntRollInput > 0 ? -1 : 1;
 				}
-				else if (vehicle.brakeInput > 0.5f || vehicle.accelInput > 0.5f)
+				else if (PlayerStuntBrakeInput > 0.5f || PlayerStuntThrottleInput > 0.5f)
 				{
 					axis = 0;
 					// Unity local +X pitches the nose down: Down = forward,
 					// Up = backward (negative X).
-					direction = vehicle.brakeInput > 0.5f ? 1 : -1;
+					direction = PlayerStuntBrakeInput > 0.5f ? 1 : -1;
 				}
-				else if (Mathf.Abs(vehicle.steerInput) > 0.5f)
+				else if (Mathf.Abs(PlayerStuntYawInput) > 0.5f)
 				{
 					axis = 1;
-					direction = Mathf.Sign(vehicle.steerInput);
+					direction = Mathf.Sign(PlayerStuntYawInput);
 				}
 				// Latch a short press until its turn can start. Releasing the arrow
 				// completes the remaining angle; holding it continues into another turn.

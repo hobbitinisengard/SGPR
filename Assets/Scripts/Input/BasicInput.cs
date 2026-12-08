@@ -32,6 +32,14 @@ namespace RVP
 			return action;
 		}
 		
+		// Actions without a serialized reference are found by name in the same
+		// asset, using the split-screen player's own copy where there is one.
+		InputAction Action(string name)
+		{
+			if (vp.localPlayerIndex >= 0 && playerInput) return playerInput.actions.FindAction(name);
+			return F.I.driveRef ? F.I.driveRef.action.actionMap.FindAction(name) : null;
+		}
+
 		// Older HID controllers (e.g. Logitech Dual Action) use the Joystick layout.
 		public static bool IsController(InputDevice device) => device is Gamepad || device is Joystick;
 
@@ -72,8 +80,12 @@ namespace RVP
 				resetRequiresRelease = false;
 			if (vp.localPlayerIndex >= 0)
 			{
-				if (Action(F.I.escRef)?.WasPressedThisFrame() == true && pauseFrame != Time.frameCount)
-				{ pauseFrame = Time.frameCount; RaceManager.I.hud.TogglePause(Action(F.I.escRef)?.activeControl?.device); }
+				// Pause has its own action; Cancel (menu Back) only closes an open pause menu.
+				var pause = Action("Pause");
+				if (pause?.WasPressedThisFrame() == true && pauseFrame != Time.frameCount)
+				{ pauseFrame = Time.frameCount; RaceManager.I.hud.TogglePause(pause.activeControl?.device); }
+				else if (Action(F.I.escRef)?.WasPressedThisFrame() == true && pauseFrame != Time.frameCount)
+					RaceManager.I.hud.ClosePauseFromCancel(Action(F.I.escRef)?.activeControl?.device);
 			}
 			// Pause navigation remains available; vehicle actions do not.
 			if (Time.timeScale == 0)
@@ -93,10 +105,12 @@ namespace RVP
 				vp.originalVehiclePhysics.CancelSuspensionJump();
 				return;
 			}
-			vp.originalVehiclePhysics.SetSuspensionJumpInput(Action(F.I.altInputRef)?.IsPressed() == true);
+			// Jump has its own action so the menu Alt modifier keeps its button.
+			vp.originalVehiclePhysics.SetSuspensionJumpInput((Action("Jump") ?? Action(F.I.altInputRef))?.IsPressed() == true);
 		}
 		void OnDisable()
 		{
+			if (vp) vp.SetStuntInputs(false, 0, 0, 0);
 			F.I.lightsInput.action.performed -= LightsInputPerformed;
 			if (vp && vp.originalVehiclePhysics != null)
 				vp.originalVehiclePhysics.CancelSuspensionJump();
@@ -118,12 +132,14 @@ namespace RVP
 		void FixedUpdate()
 		{
 			if (Time.timeScale == 0) return;
+			if (vp.followAI.selfDriving) vp.SetStuntInputs(false, 0, 0, 0);
 			if (!vp.followAI.selfDriving)
 			{
 				if (vp.Owner)
 				{
 					if (F.I.chat.texting)
 					{
+						vp.SetStuntInputs(false, 0, 0, 0);
 						resetRequiresRelease = true;
 						return;
 					}
@@ -162,7 +178,29 @@ namespace RVP
 
 					
 					vp.SetHonkerInput((int)(Action(F.I.honkInput)?.ReadValue<float>() ?? 0));
-					vp.SetSGPShift(touchDriving && mobile.Stunts ? 1 : (int)(Action(F.I.evoInput)?.ReadValue<float>() ?? 0));
+					var evo = Action(F.I.evoInput);
+					bool touchStunt = touchDriving && mobile.Stunts;
+					int stunt = touchStunt ? 1 : (int)(evo?.ReadValue<float>() ?? 0);
+					vp.SetSGPShift(stunt);
+					// With the stunt button held on a controller, the left stick flips
+					// (up/down) and barrel rolls (left/right) and the shoulder buttons
+					// flat spin, so throttle and brake stay on the triggers.
+					bool padStunt = stunt != 0 && !touchStunt && F.I.playerData.separateStuntControls
+						&& evo?.activeControl != null && IsController(evo.activeControl.device);
+					if (padStunt)
+					{
+						Vector2 stick = Action("StuntStick")?.ReadValue<Vector2>() ?? Vector2.zero;
+						float spin = Action("StuntSpin")?.ReadValue<float>() ?? 0;
+						// Only the dominant stick direction counts, so a flip does not
+						// turn into a roll when the stick is slightly off-centre.
+						bool vertical = Mathf.Abs(stick.y) >= Mathf.Abs(stick.x);
+						// Up initiates a back flip; Down a front flip, as on keyboard.
+						float pitch = vertical && Mathf.Abs(stick.y) > 0.5f ? -Mathf.Sign(stick.y) : 0;
+						float roll = !vertical && Mathf.Abs(stick.x) > 0.5f ? Mathf.Sign(stick.x) : 0;
+						vp.SetStuntInputs(true, pitch, spin, roll);
+					}
+					else
+						vp.SetStuntInputs(false, 0, 0, 0);
 					if (!resetRequiresRelease && (Action(F.I.resetOnTrackInput)?.ReadValue<float>() ?? 0) == 1
 						&& Time.time - vp.resetOnTrackTime > 5)
 					{
@@ -182,6 +220,7 @@ namespace RVP
 				}
 				else
 				{
+					vp.SetStuntInputs(false, 0, 0, 0);
 					vp.SetAccel(vp.accelInput);
 					vp.SetBoost(vp.boostButton);
 					vp.SetHonkerInput(vp.honkInput);

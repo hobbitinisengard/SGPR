@@ -20,6 +20,7 @@ public class RebindsLoad : MonoBehaviour
 				}
 			if (changed) PlayerPrefs.SetString("rebinds", actions.SaveBindingOverridesAsJson());
 		}
+		RemapView.SyncDrivingKeyboardBindings(actions);
 	}
 	public static bool RepairDriveAxisPairs(InputAction action)
 	{

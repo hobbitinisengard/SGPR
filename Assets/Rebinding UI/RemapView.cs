@@ -27,6 +27,9 @@ public class RemapView : MonoBehaviour
 	bool publishBindingsPending;
 	bool connected;
 	public Button resetBindingsButton;
+	// Classic/Separate stunt controls toggle
+	public Button stuntingModeButton;
+	public TMPro.TMP_Text stuntingModeDescription;
 	static string SetKey(int index) => "SplitScreen.InputSet." + index;
 	static string SetDeviceKey(int index) => "SplitScreen.InputSetDevice." + index;
 
@@ -86,11 +89,115 @@ public class RemapView : MonoBehaviour
 		connected = true;
 		if (resetBindingsButton) resetBindingsButton.onClick.AddListener(ResetCurrentBindings);
 		if (CancelRebindBtn) CancelRebindBtn.onClick.AddListener(CancelRebinding);
+		if (stuntingModeButton) stuntingModeButton.onClick.AddListener(ToggleStuntControls);
 		keyboardMode = lastDeviceWasKeyboard;
 		InputSystem.onAfterUpdate += UpdateDeviceMode;
 		InputSystem.onEvent += ClearShortcut;
 		if (SplitScreenSelector.I && SplitScreenSelector.I.Icon1P2P) SplitScreenSelector.I.Icon1P2P.gameObject.SetActive(true);
 		ShowSet();
+	}
+	// Explains the three menu modifiers, which have no entry of their own in the
+	// remap list. Built at runtime so it needs no prefab change; a hand-placed
+	// object named "ModifierHelp" with a TextMeshProUGUI child is used when present.
+	GameObject modifierHelp;
+	TMPro.TextMeshProUGUI modifierHelpText;
+	void UpdateStuntingMode()
+	{
+		if (stuntingModeButton && stuntingModeButton.transform.childCount > 0)
+		{
+			var label = stuntingModeButton.transform.GetChild(0).GetComponentInChildren<TMPro.TMP_Text>(true);
+			if (label) label.text = F.I.LocStr("Controls.ModeHeading") + ": " +
+				F.I.LocStr(F.I.playerData.separateStuntControls ? "Controls.ModeSeparate" : "Controls.ModeClassic");
+		}
+		if (stuntingModeDescription)
+			stuntingModeDescription.text = F.I.LocStr(F.I.playerData.separateStuntControls
+				? "Controls.StuntSeparate" : "Controls.StuntClassic");
+		UpdateStuntingModeFocus();
+	}
+	void UpdateStuntingModeFocus()
+	{
+		if (!stuntingModeDescription) return;
+		var selected = UnityEngine.EventSystems.EventSystem.current
+			? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
+		bool focused = stuntingModeButton && selected &&
+			(selected == stuntingModeButton.gameObject || selected.transform.IsChildOf(stuntingModeButton.transform));
+		if (stuntingModeDescription.gameObject.activeSelf != focused)
+			stuntingModeDescription.gameObject.SetActive(focused);
+	}
+	void ToggleStuntControls()
+	{
+		F.I.playerData.separateStuntControls = !F.I.playerData.separateStuntControls;
+		F.I.SaveSettingsDataToJson();
+		UpdateStuntingMode();
+	}
+	void PrepareStuntingDescription()
+	{
+		if (!stuntingModeButton || stuntingModeDescription || !(transform is RectTransform)) return;
+		var sample = stuntingModeButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+		var description = new GameObject("StuntingModeDescription", typeof(RectTransform));
+		var rect = (RectTransform)description.transform;
+		rect.SetParent(transform, false);
+		rect.anchorMin = new Vector2(0, 0); rect.anchorMax = new Vector2(1, 0); rect.pivot = new Vector2(.5f, 0);
+		rect.anchoredPosition = new Vector2(0, 118); rect.sizeDelta = new Vector2(-48, 64);
+		description.AddComponent<LayoutElement>().ignoreLayout = true;
+		stuntingModeDescription = description.AddComponent<TMPro.TextMeshProUGUI>();
+		if (sample) { stuntingModeDescription.font = sample.font; stuntingModeDescription.color = sample.color; }
+		stuntingModeDescription.enableAutoSizing = true;
+		stuntingModeDescription.fontSizeMin = 10; stuntingModeDescription.fontSizeMax = 22;
+		stuntingModeDescription.alignment = TMPro.TextAlignmentOptions.MidlineLeft;
+		stuntingModeDescription.raycastTarget = false;
+	}
+	string ModifierButtons(InputActionReference reference)
+	{
+		if (!reference) return "?";
+		var action = GetSet().FindAction(reference.action.id.ToString());
+		if (action == null) return "?";
+		string keyboard = action.GetBindingDisplayString(InputBinding.MaskByGroup("Keyboard"));
+		string gamepad = action.GetBindingDisplayString(InputBinding.MaskByGroup("Gamepad"));
+		return string.IsNullOrEmpty(gamepad) ? keyboard : keyboard + " / " + gamepad;
+	}
+	void ShowModifierHelp()
+	{
+		if (!modifierHelp)
+		{
+			var existing = transform.Find("ModifierHelp");
+			if (existing)
+			{
+				modifierHelp = existing.gameObject;
+				modifierHelpText = modifierHelp.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+			}
+			else if (transform is RectTransform)
+			{
+				var sample = GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+				modifierHelp = new GameObject("ModifierHelp", typeof(RectTransform));
+				var rect = (RectTransform)modifierHelp.transform;
+				rect.SetParent(transform, false);
+				rect.anchorMin = new Vector2(0, 0); rect.anchorMax = new Vector2(1, 0); rect.pivot = new Vector2(.5f, 0);
+				rect.anchoredPosition = new Vector2(0, 8); rect.sizeDelta = new Vector2(-48, 104);
+				modifierHelp.AddComponent<LayoutElement>().ignoreLayout = true;
+				var background = modifierHelp.AddComponent<Image>();
+				background.color = new Color(0, 0, 0, .8f); background.raycastTarget = false;
+				var textObject = new GameObject("Text", typeof(RectTransform));
+				var textRect = (RectTransform)textObject.transform;
+				textRect.SetParent(rect, false);
+				textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
+				textRect.offsetMin = new Vector2(12, 6); textRect.offsetMax = new Vector2(-12, -6);
+				modifierHelpText = textObject.AddComponent<TMPro.TextMeshProUGUI>();
+				if (sample) { modifierHelpText.font = sample.font; modifierHelpText.color = sample.color; }
+				modifierHelpText.enableAutoSizing = true;
+				modifierHelpText.fontSizeMin = 10; modifierHelpText.fontSizeMax = 22;
+				modifierHelpText.alignment = TMPro.TextAlignmentOptions.MidlineLeft;
+				modifierHelpText.raycastTarget = false;
+
+			}
+		}
+		PrepareStuntingDescription();
+		UpdateStuntingMode();
+		if (!modifierHelpText) return;
+		modifierHelpText.text = F.I.LocStr("Controls.ModifierHeader") + "\n" +
+			string.Format(F.I.LocStr("Controls.ModifierShift"), ModifierButtons(F.I.shiftInputRef)) + "\n" +
+			string.Format(F.I.LocStr("Controls.ModifierCtrl"), ModifierButtons(F.I.ctrlInputRef)) + "\n" +
+			string.Format(F.I.LocStr("Controls.ModifierAlt"), ModifierButtons(F.I.altInputRef));
 	}
 	public void ToggleSet(int dir)
 	{
@@ -124,6 +231,7 @@ public class RemapView : MonoBehaviour
 		}
 		if (currentSet < SplitScreenSelector.I.PlayerIcons1P2P.Length)
 			SplitScreenSelector.I.Icon1P2P.sprite = SplitScreenSelector.I.PlayerIcons1P2P[currentSet];
+		ShowModifierHelp();
 	}
 	public void SetKeyboardMode(bool keyboard)
 	{
@@ -202,6 +310,7 @@ public class RemapView : MonoBehaviour
 	}
 	void LateUpdate()
 	{
+		UpdateStuntingModeFocus();
 		if (RebindActionUI.IsRebinding) return;
 		if (publishBindingsPending)
 		{
@@ -272,6 +381,7 @@ public class RemapView : MonoBehaviour
 	void SaveCurrentSet()
 	{
 		var asset = inputSets[currentSet]; if (!asset) return;
+		SyncDrivingKeyboardBindings(asset);
 		string json = asset.SaveBindingOverridesAsJson();
 		PlayerPrefs.SetString(SetKey(currentSet), json);
 		// Set 1 also remains the regular single-player/menu setup.
@@ -290,6 +400,8 @@ public class RemapView : MonoBehaviour
 		InputSystem.onEvent -= ClearShortcut;
 		if (resetBindingsButton) resetBindingsButton.onClick.RemoveListener(ResetCurrentBindings);
 		if (CancelRebindBtn) CancelRebindBtn.onClick.RemoveListener(CancelRebinding);
+		if (stuntingModeButton) stuntingModeButton.onClick.RemoveListener(ToggleStuntControls);
+		if (stuntingModeDescription) stuntingModeDescription.gameObject.SetActive(false);
 		CancelRebinding(); SaveCurrentSet();
 		foreach (var button in buttons)
 			if (button)
@@ -307,6 +419,29 @@ public class RemapView : MonoBehaviour
 		inputSets[0] = null;
 		PlayerPrefs.Save();
 		if (SplitScreenSelector.I && SplitScreenSelector.I.Icon1P2P) SplitScreenSelector.I.Icon1P2P.gameObject.SetActive(false);
+	}
+	// Keep existing keyboard remap rows functional while gamepads use independent
+	// driving actions. Menu Alt and Back retain their established keyboard keys.
+	public static void SyncDrivingKeyboardBindings(InputActionAsset asset)
+	{
+		CopyKeyboardBinding(asset, "Alt", "Jump");
+		CopyKeyboardBinding(asset, "Cancel", "Pause");
+	}
+	static void CopyKeyboardBinding(InputActionAsset asset, string sourceName, string targetName)
+	{
+		var source = asset.FindAction(sourceName);
+		var target = asset.FindAction(targetName);
+		if (source == null || target == null) return;
+		foreach (var binding in source.bindings)
+		{
+			if (binding.isComposite || !(binding.path?.StartsWith("<Keyboard>/", StringComparison.OrdinalIgnoreCase) ?? false)) continue;
+			for (int i = 0; i < target.bindings.Count; i++)
+				if (target.bindings[i].path?.StartsWith("<Keyboard>/", StringComparison.OrdinalIgnoreCase) == true)
+					target.ApplyBindingOverride(i, new InputBinding {
+						overridePath = binding.effectivePath ?? "", overrideProcessors = "", overrideInteractions = ""
+					});
+			break;
+		}
 	}
 	// Called on the private PlayerInput copy at race start, for keyboards and pads.
 	[Serializable] class SavedBinding { public string id = ""; public string path = ""; }
@@ -340,6 +475,7 @@ public class RemapView : MonoBehaviour
 				}
 		}
 		profile.Apply(asset);
+		SyncDrivingKeyboardBindings(asset);
 	}
 }
 
@@ -349,6 +485,7 @@ public sealed class SplitScreenKeyboardProfile
 {
 	public string[] keys;
 	public string submitKey;
+	public string jumpKey, pauseKey;
 	static string DefaultSubmitKey(int index) => index == 0 ? "enter" : index.ToString();
 	public static readonly string[] Labels = { "Accelerate", "Brake", "Left", "Right", "Stunts", "Boost", "Jump", "Roll left", "Roll right", "Horn", "Reset", "Look left", "Look right", "Look back", "Lights", "Camera", "Pause" };
 	// Four disjoint regions of a standard keyboard; extra profiles start empty.
@@ -378,6 +515,9 @@ public sealed class SplitScreenKeyboardProfile
 				else if (index >= Presets.Length && saved.keys.Take(16).All(string.IsNullOrEmpty) && saved.keys[16] == "escape")
 					saved.keys[16] = "";
 				if (saved.submitKey == null) saved.submitKey = DefaultSubmitKey(index);
+				// Existing profiles used Alt for jumping and Cancel for pausing.
+				if (saved.jumpKey == null) saved.jumpKey = saved.keys[6];
+				if (saved.pauseKey == null) saved.pauseKey = saved.keys[16];
 				return saved;
 			}
 		}
@@ -387,6 +527,8 @@ public sealed class SplitScreenKeyboardProfile
 	{
 		var profile = new SplitScreenKeyboardProfile { keys = new string[Labels.Length], submitKey = DefaultSubmitKey(index) };
 		if (index >= 0 && index < Presets.Length) profile.keys = (string[])Presets[index].Clone();
+		profile.jumpKey = profile.keys[6];
+		profile.pauseKey = profile.keys[16];
 		return profile;
 	}
 	public void Save(int index)
@@ -403,6 +545,15 @@ public sealed class SplitScreenKeyboardProfile
 				for (int i = 0; i < action.bindings.Count; i++)
 				{
 					var binding = action.bindings[i];
+					if ((action.name == "Jump" || action.name == "Pause") && IsKeyboardBinding(binding))
+					{
+						string key = action.name == "Jump" ? jumpKey : pauseKey;
+						action.ApplyBindingOverride(i, new InputBinding {
+							overridePath = string.IsNullOrEmpty(key) ? "" : "<Keyboard>/" + key,
+							overrideProcessors = "", overrideInteractions = ""
+						});
+						continue;
+					}
 					if (!binding.isComposite && action.id == F.I.enterRef.action.id && IsKeyboardBinding(binding))
 					{
 						action.ApplyBindingOverride(i, new InputBinding { overridePath = string.IsNullOrEmpty(submitKey) ? "" : "<Keyboard>/" + submitKey, overrideProcessors = "", overrideInteractions = "" });
@@ -421,6 +572,16 @@ public sealed class SplitScreenKeyboardProfile
 			foreach (var action in map.actions)
 				foreach (var binding in action.bindings)
 				{
+					if ((action.name == "Jump" || action.name == "Pause") && IsKeyboardBinding(binding))
+					{
+						string separatePath = binding.effectivePath;
+						if (string.IsNullOrEmpty(separatePath) || separatePath.StartsWith("<Keyboard>/", StringComparison.OrdinalIgnoreCase))
+						{
+							string key = string.IsNullOrEmpty(separatePath) ? "" : separatePath.Substring("<Keyboard>/".Length);
+							if (action.name == "Jump") jumpKey = key; else pauseKey = key;
+						}
+						continue;
+					}
 					if (!binding.isComposite && action.id == F.I.enterRef.action.id && IsKeyboardBinding(binding))
 					{
 						string submit = binding.effectivePath;

@@ -268,6 +268,12 @@ namespace RVP
 		public int SGPshiftbutton;
 		[System.NonSerialized]
 		public float rollInput;
+		// Gamepad stunt mode inputs, separate from throttle, brake and steering.
+		// Pitch: +1 front flip, -1 back flip. Yaw and roll: +1 right, -1 left.
+		[System.NonSerialized]
+		public bool stuntInputsSeparate;
+		[System.NonSerialized]
+		public float stuntPitchInput, stuntYawInput, stuntRollInput;
 		[NonSerialized]
 		public float resetOnTrackTime = 0;
 		public Vector3 worldCOM { get; private set; }
@@ -1079,6 +1085,14 @@ namespace RVP
 		public void SetYaw(float f)
 		{
 			yawInput = Mathf.Clamp(f, -1, 1);
+		}
+
+		public void SetStuntInputs(bool separate, float pitch, float yaw, float roll)
+		{
+			stuntInputsSeparate = separate;
+			stuntPitchInput = separate ? Mathf.Clamp(pitch, -1, 1) : 0;
+			stuntYawInput = separate ? Mathf.Clamp(yaw, -1, 1) : 0;
+			stuntRollInput = separate ? Mathf.Clamp(roll, -1, 1) : 0;
 		}
 
 		// Set roll rotate input

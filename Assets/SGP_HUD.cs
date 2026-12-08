@@ -131,14 +131,23 @@ public class SGP_HUD : MonoBehaviour
 	{
 		if (pingText) pingText.gameObject.SetActive(false);
 		if (MPProgressText) MPProgressText.gameObject.SetActive(false);
-		F.I.escRef.action.performed -= EscapePressed;
+		F.I.escRef.action.performed -= CancelPressed;
+		var pause = PauseAction;
+		if (pause != null) pause.performed -= EscapePressed;
 		ClearStuntInfo();
 	}
 	private void OnEnable()
 	{
 		UpdatePing(true);
 		UpdateMPProgress(true);
-		if (F.I.gameMode != GameMode.Splitscreen) F.I.escRef.action.performed += EscapePressed;
+		if (F.I.gameMode != GameMode.Splitscreen)
+		{
+			// Only the Pause action opens the pause menu while driving. Cancel
+			// (menu Back) may still close a pause menu that is already open.
+			F.I.escRef.action.performed += CancelPressed;
+			var pause = PauseAction;
+			if (pause != null) pause.performed += EscapePressed;
+		}
 
 		AEROText.SetActive(F.I.s_raceType != RaceType.Drift);
 		DRIFTText.SetActive(F.I.s_raceType == RaceType.Drift);
@@ -248,9 +257,23 @@ public class SGP_HUD : MonoBehaviour
 	{
 		TogglePause(obj.control.device);
 	}
+	static UnityEngine.InputSystem.InputAction PauseAction =>
+		F.I && F.I.escRef ? F.I.escRef.action.actionMap.FindAction("Pause") : null;
+	void CancelPressed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
+	{
+		ClosePauseFromCancel(obj.control.device);
+	}
+	public void ClosePauseFromCancel(UnityEngine.InputSystem.InputDevice device)
+	{
+		if (pauseMenu.gameObject.activeSelf) TogglePause(device);
+	}
+	// Escape is bound to both Pause and Cancel: act once per frame.
+	int lastPauseToggleFrame = -1;
 	public void TogglePause() => TogglePause(null);
 	public void TogglePause(UnityEngine.InputSystem.InputDevice openingDevice)
 	{
+		if (lastPauseToggleFrame == Time.frameCount) return;
+		lastPauseToggleFrame = Time.frameCount;
 		if (CountDownSeq.Countdown <=0 && !componentPanel.gameObject.activeSelf && !raceManager.resultsSeq.gameObject.activeSelf)
 		{
 			if (pauseMenu.gameObject.activeSelf) pauseMenu.gameObject.SetActive(false);

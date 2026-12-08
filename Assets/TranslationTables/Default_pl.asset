@@ -2338,6 +2338,46 @@ MonoBehaviour:
     m_Localized: 'Spline: wybierz element ponownie przed zmian? jego krzywej.'
     m_Metadata:
       m_Items: []
+  - m_Id: 193400000000000100
+    m_Localized: "Akrobacje na padzie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000101
+    m_Localized: "<b>OSOBNE</b> (lewy dr\u0105\u017cek: salta i beczki, bumpery: obroty)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000102
+    m_Localized: "<b>KLASYCZNE</b> (gaz i hamulec: salta, skr\u0119t: obroty, przyciski beczek: beczki)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000103
+    m_Localized: "Modyfikatory menu: przytrzymaj podczas zatwierdzania lub nawigacji"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000104
+    m_Localized: "<b>Shift</b> ({0}): poprzednia warto\u015b\u0107; listy po 5 pozycji; okr\u0105\u017cenia i rundy -3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000105
+    m_Localized: "<b>Ctrl</b> ({0}): okr\u0105\u017cenia i rundy -1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000106
+    m_Localized: "<b>Alt</b> ({0}): okr\u0105\u017cenia i rundy +1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000107
+    m_Localized: "STEROWANIE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000108
+    m_Localized: "KLASYCZNE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000109
+    m_Localized: "OSOBNE"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

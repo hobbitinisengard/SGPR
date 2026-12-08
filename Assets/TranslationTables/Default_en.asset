@@ -2346,6 +2346,46 @@ MonoBehaviour:
     m_Localized: "Spline: choose the element again before changing its curve."
     m_Metadata:
       m_Items: []
+  - m_Id: 193400000000000100
+    m_Localized: "Gamepad stunt controls"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000101
+    m_Localized: "<b>SEPARATE</b> (left stick flips and rolls, shoulder buttons spin)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000102
+    m_Localized: "<b>CLASSIC</b> (throttle and brake flip, steering spins, roll buttons roll)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000103
+    m_Localized: "Menu modifiers: hold while pressing Confirm or moving"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000104
+    m_Localized: "<b>Shift</b> ({0}): previous value; lists move 5 at a time; Laps and Rounds -3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000105
+    m_Localized: "<b>Ctrl</b> ({0}): Laps and Rounds -1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000106
+    m_Localized: "<b>Alt</b> ({0}): Laps and Rounds +1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000107
+    m_Localized: "CONTROLS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000108
+    m_Localized: "CLASSIC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000109
+    m_Localized: "SEPARATE"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

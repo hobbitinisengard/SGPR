@@ -2343,6 +2343,46 @@ MonoBehaviour:
     m_Key: 'Spline: choose the element again before changing its curve.'
     m_Metadata:
       m_Items: []
+  - m_Id: 193400000000000100
+    m_Key: Controls.StuntHeading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000101
+    m_Key: Controls.StuntSeparate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000102
+    m_Key: Controls.StuntClassic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000103
+    m_Key: Controls.ModifierHeader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000104
+    m_Key: Controls.ModifierShift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000105
+    m_Key: Controls.ModifierCtrl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000106
+    m_Key: Controls.ModifierAlt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000107
+    m_Key: Controls.ModeHeading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000108
+    m_Key: Controls.ModeClassic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000109
+    m_Key: Controls.ModeSeparate
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
