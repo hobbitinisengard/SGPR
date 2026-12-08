@@ -15,6 +15,8 @@ public class RemapView : MonoBehaviour
 	public Button RebindControllerMenu;
 	
 	public Transform[] buttonContainers;
+	public ScrollRect bindingsScroll;
+	GameObject lastBindingSelection;
 	[Tooltip("Updated automatically by keyboard keys or controller input. Mouse input does not change it.")]
 	public bool keyboardMode = true;
 	public bool KeyboardMode => keyboardMode;
@@ -29,7 +31,10 @@ public class RemapView : MonoBehaviour
 	public Button resetBindingsButton;
 	// Classic/Separate stunt controls toggle
 	public Button stuntingModeButton;
-	public TMPro.TMP_Text stuntingModeDescription;
+	TMPro.TMP_Text bottomDescriptionText;
+	GameObject descriptionSelection;
+	string descriptionKey;
+	string displayedLocale;
 	static string SetKey(int index) => "SplitScreen.InputSet." + index;
 	static string SetDeviceKey(int index) => "SplitScreen.InputSetDevice." + index;
 
@@ -87,6 +92,7 @@ public class RemapView : MonoBehaviour
 			button.resolveCaptureBinding += ResolveCaptureBinding;
 		}
 		connected = true;
+		lastBindingSelection = null;
 		if (resetBindingsButton) resetBindingsButton.onClick.AddListener(ResetCurrentBindings);
 		if (CancelRebindBtn) CancelRebindBtn.onClick.AddListener(CancelRebinding);
 		if (stuntingModeButton) stuntingModeButton.onClick.AddListener(ToggleStuntControls);
@@ -96,11 +102,6 @@ public class RemapView : MonoBehaviour
 		if (SplitScreenSelector.I && SplitScreenSelector.I.Icon1P2P) SplitScreenSelector.I.Icon1P2P.gameObject.SetActive(true);
 		ShowSet();
 	}
-	// Explains the three menu modifiers, which have no entry of their own in the
-	// remap list. Built at runtime so it needs no prefab change; a hand-placed
-	// object named "ModifierHelp" with a TextMeshProUGUI child is used when present.
-	GameObject modifierHelp;
-	TMPro.TextMeshProUGUI modifierHelpText;
 	void UpdateStuntingMode()
 	{
 		if (stuntingModeButton && stuntingModeButton.transform.childCount > 0)
@@ -109,20 +110,71 @@ public class RemapView : MonoBehaviour
 			if (label) label.text = F.I.LocStr("Controls.ModeHeading") + ": " +
 				F.I.LocStr(F.I.playerData.separateStuntControls ? "Controls.ModeSeparate" : "Controls.ModeClassic");
 		}
-		if (stuntingModeDescription)
-			stuntingModeDescription.text = F.I.LocStr(F.I.playerData.separateStuntControls
-				? "Controls.StuntSeparate" : "Controls.StuntClassic");
-		UpdateStuntingModeFocus();
+		UpdateBindingVisibility();
+		UpdateBottomDescription(true);
 	}
-	void UpdateStuntingModeFocus()
+	void UpdateBottomDescription(bool force = false)
 	{
-		if (!stuntingModeDescription) return;
+		if (!bottomDescriptionText)
+		{
+			var bottom = transform.Find("BottomText");
+			if (bottom && bottom.childCount > 0)
+				bottomDescriptionText = bottom.GetChild(0).GetComponent<TMPro.TMP_Text>();
+		}
+		if (!bottomDescriptionText) return;
 		var selected = UnityEngine.EventSystems.EventSystem.current
 			? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
-		bool focused = stuntingModeButton && selected &&
-			(selected == stuntingModeButton.gameObject || selected.transform.IsChildOf(stuntingModeButton.transform));
-		if (stuntingModeDescription.gameObject.activeSelf != focused)
-			stuntingModeDescription.gameObject.SetActive(focused);
+		string key = null;
+		if (stuntingModeButton && selected &&
+			(selected == stuntingModeButton.gameObject || selected.transform.IsChildOf(stuntingModeButton.transform)))
+			key = F.I.playerData.separateStuntControls ? "Controls.StuntSeparate" : "Controls.StuntClassic";
+		else if (selected)
+		{
+			var binding = selected.GetComponentInParent<RebindActionUI>();
+			if (binding && buttons.Contains(binding)) key = BindingDescriptionKey(binding);
+		}
+		if (!force && descriptionSelection == selected && descriptionKey == key) return;
+		descriptionSelection = selected;
+		descriptionKey = key;
+		string text = key != null ? F.I.LocStr(key) : "";
+		if (key == null && selected && selected.TryGetComponent<MainMenuButton>(out var menuButton) &&
+			!string.IsNullOrEmpty(menuButton.BottomTextOnSelect) && menuButton.bottomTextStr != null && !menuButton.bottomTextStr.IsEmpty)
+			text = menuButton.bottomTextStr.GetLocalizedString();
+		bottomDescriptionText.text = text;
+	}
+	static string BindingDescriptionKey(RebindActionUI binding)
+	{
+		if (binding.ResolveActionAndBinding(out var resolved, out int index) && resolved.name == "Drive")
+		{
+			string part = resolved.bindings[index].name;
+			return string.Equals(part, "left", StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(part, "right", StringComparison.OrdinalIgnoreCase) ? "Move stick right to" : "Register brakes by";
+		}
+		return binding.actionReference?.action?.name switch
+		{
+			// Reuse the localized descriptions from the old MainMenuButton rows.
+			"Drive" => "Register brakes by",
+			"Roll" => "Extra button for doing barrelrolls stunts",
+			"Look" or "Look Back" => "Used to look around your car",
+			"Boost" => "Jet",
+			"Evo" => "Perform stunt / handbrake",
+			"ChangeCamera" => "Change camera",
+			"Horn" => "Beep beep",
+			"Move" or "Submit" or "Cancel" => "Button for navigating menu",
+			"Move2" => "Axis for navigating track selection",
+			"Shift" => "Modifier3 used with Enter",
+			"Ctrl" => "Modifier1 used with Enter",
+			"Alt" => "Modifier+1 used with Enter",
+			"Jump" => "Controls.HelpJump",
+			"Pause" => "Controls.HelpPause",
+			"Lights" => "Controls.HelpLights",
+			"Chat" => "Controls.HelpChat",
+			"ResetOnTrack" => "Controls.HelpReset",
+			"StuntStick" => "Controls.HelpStuntStick",
+			"StuntSpin" => "Controls.HelpStuntSpin",
+			"QuickMessage" => "Controls.HelpQuickMessage",
+			_ => null
+		};
 	}
 	void ToggleStuntControls()
 	{
@@ -130,74 +182,67 @@ public class RemapView : MonoBehaviour
 		F.I.SaveSettingsDataToJson();
 		UpdateStuntingMode();
 	}
-	void PrepareStuntingDescription()
+	void UpdateBindingVisibility()
 	{
-		if (!stuntingModeButton || stuntingModeDescription || !(transform is RectTransform)) return;
-		var sample = stuntingModeButton.GetComponentInChildren<TMPro.TMP_Text>(true);
-		var description = new GameObject("StuntingModeDescription", typeof(RectTransform));
-		var rect = (RectTransform)description.transform;
-		rect.SetParent(transform, false);
-		rect.anchorMin = new Vector2(0, 0); rect.anchorMax = new Vector2(1, 0); rect.pivot = new Vector2(.5f, 0);
-		rect.anchoredPosition = new Vector2(0, 118); rect.sizeDelta = new Vector2(-48, 64);
-		description.AddComponent<LayoutElement>().ignoreLayout = true;
-		stuntingModeDescription = description.AddComponent<TMPro.TextMeshProUGUI>();
-		if (sample) { stuntingModeDescription.font = sample.font; stuntingModeDescription.color = sample.color; }
-		stuntingModeDescription.enableAutoSizing = true;
-		stuntingModeDescription.fontSizeMin = 10; stuntingModeDescription.fontSizeMax = 22;
-		stuntingModeDescription.alignment = TMPro.TextAlignmentOptions.MidlineLeft;
-		stuntingModeDescription.raycastTarget = false;
-	}
-	string ModifierButtons(InputActionReference reference)
-	{
-		if (!reference) return "?";
-		var action = GetSet().FindAction(reference.action.id.ToString());
-		if (action == null) return "?";
-		string keyboard = action.GetBindingDisplayString(InputBinding.MaskByGroup("Keyboard"));
-		string gamepad = action.GetBindingDisplayString(InputBinding.MaskByGroup("Gamepad"));
-		return string.IsNullOrEmpty(gamepad) ? keyboard : keyboard + " / " + gamepad;
-	}
-	void ShowModifierHelp()
-	{
-		if (!modifierHelp)
+		bool separate = F.I.playerData.separateStuntControls;
+		var selected = UnityEngine.EventSystems.EventSystem.current
+			? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
+		foreach (var button in buttons)
 		{
-			var existing = transform.Find("ModifierHelp");
-			if (existing)
+			if (!button) continue;
+			string action = button.actionReference?.action?.name;
+			// Driving inputs and Evo remain necessary in both modes. Only the
+			// dedicated rotation controls are exclusive to one stunt mode.
+			bool visible = action == "StuntStick" || action == "StuntSpin" ? separate
+				: action != "Roll" || !separate;
+			if (button.gameObject.activeSelf == visible) continue;
+			if (!visible)
 			{
-				modifierHelp = existing.gameObject;
-				modifierHelpText = modifierHelp.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+				button.ongoingRebind?.Cancel();
+				if (selected && (selected == button.gameObject || selected.transform.IsChildOf(button.transform)))
+					stuntingModeButton?.Select();
 			}
-			else if (transform is RectTransform)
+			button.gameObject.SetActive(visible);
+		}
+		if (buttonContainers == null) return;
+		foreach (var container in buttonContainers)
+		{
+			if (!container) continue;
+			var all = buttons.Where(button => button && button.transform.IsChildOf(container))
+				.Select(button => button.GetComponent<Button>()).Where(button => button).ToArray();
+			var visible = all.Where(button => button.isActiveAndEnabled && button.interactable).ToArray();
+			if (visible.Length == 0) continue;
+			var grid = container.GetComponent<GridLayoutGroup>();
+			int columns = 1;
+			if (grid)
 			{
-				var sample = GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
-				modifierHelp = new GameObject("ModifierHelp", typeof(RectTransform));
-				var rect = (RectTransform)modifierHelp.transform;
-				rect.SetParent(transform, false);
-				rect.anchorMin = new Vector2(0, 0); rect.anchorMax = new Vector2(1, 0); rect.pivot = new Vector2(.5f, 0);
-				rect.anchoredPosition = new Vector2(0, 8); rect.sizeDelta = new Vector2(-48, 104);
-				modifierHelp.AddComponent<LayoutElement>().ignoreLayout = true;
-				var background = modifierHelp.AddComponent<Image>();
-				background.color = new Color(0, 0, 0, .8f); background.raycastTarget = false;
-				var textObject = new GameObject("Text", typeof(RectTransform));
-				var textRect = (RectTransform)textObject.transform;
-				textRect.SetParent(rect, false);
-				textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
-				textRect.offsetMin = new Vector2(12, 6); textRect.offsetMax = new Vector2(-12, -6);
-				modifierHelpText = textObject.AddComponent<TMPro.TextMeshProUGUI>();
-				if (sample) { modifierHelpText.font = sample.font; modifierHelpText.color = sample.color; }
-				modifierHelpText.enableAutoSizing = true;
-				modifierHelpText.fontSizeMin = 10; modifierHelpText.fontSizeMax = 22;
-				modifierHelpText.alignment = TMPro.TextAlignmentOptions.MidlineLeft;
-				modifierHelpText.raycastTarget = false;
-
+				if (grid.constraint == GridLayoutGroup.Constraint.FixedColumnCount) columns = grid.constraintCount;
+				else if (grid.constraint == GridLayoutGroup.Constraint.FixedRowCount)
+					columns = Mathf.CeilToInt((float)visible.Length / Mathf.Max(1, grid.constraintCount));
+				else if (container is RectTransform rect)
+					columns = Mathf.FloorToInt((rect.rect.width - grid.padding.horizontal + grid.spacing.x)
+						/ Mathf.Max(1, grid.cellSize.x + grid.spacing.x));
+			}
+			columns = Mathf.Max(1, columns);
+			foreach (var button in all)
+			{
+				var navigation = button.navigation;
+				navigation.mode = Navigation.Mode.Automatic;
+				navigation.selectOnUp = navigation.selectOnDown = navigation.selectOnLeft = navigation.selectOnRight = null;
+				button.navigation = navigation;
+			}
+			if (grid && bindingsScroll && bindingsScroll.content == container)
+			{
+				float position = bindingsScroll.verticalNormalizedPosition;
+				int rows = Mathf.CeilToInt((float)visible.Length / columns);
+				bindingsScroll.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+					grid.padding.vertical + rows * grid.cellSize.y + Mathf.Max(0, rows - 1) * grid.spacing.y);
+				Canvas.ForceUpdateCanvases();
+				bindingsScroll.StopMovement();
+				bindingsScroll.verticalNormalizedPosition = Mathf.Clamp01(position);
 			}
 		}
-		PrepareStuntingDescription();
-		UpdateStuntingMode();
-		if (!modifierHelpText) return;
-		modifierHelpText.text = F.I.LocStr("Controls.ModifierHeader") + "\n" +
-			string.Format(F.I.LocStr("Controls.ModifierShift"), ModifierButtons(F.I.shiftInputRef)) + "\n" +
-			string.Format(F.I.LocStr("Controls.ModifierCtrl"), ModifierButtons(F.I.ctrlInputRef)) + "\n" +
-			string.Format(F.I.LocStr("Controls.ModifierAlt"), ModifierButtons(F.I.altInputRef));
+		lastBindingSelection = null;
 	}
 	public void ToggleSet(int dir)
 	{
@@ -225,13 +270,15 @@ public class RemapView : MonoBehaviour
 			if (!button || button.actionReference?.action == null) continue;
 			var action = asset.FindAction(button.actionReference.action.id.ToString());
 			int binding = FindBindingForDevice(action, button.bindingId, setUsesKeyboard[currentSet]);
+			if (binding < 0) binding = FindBindingForDevice(action, button.bindingId, !setUsesKeyboard[currentSet]);
 			button.SetInputSet(asset, currentSet, binding >= 0 ? action.bindings[binding].id.ToString() : "");
 			if (binding < 0)
 				Debug.LogWarning($"RemapView: no {(setUsesKeyboard[currentSet] ? "Keyboard" : "Gamepad")} binding corresponding to '{button.name}' on '{action?.name}'. Check its Action and Binding in the Inspector.", button);
 		}
 		if (currentSet < SplitScreenSelector.I.PlayerIcons1P2P.Length)
 			SplitScreenSelector.I.Icon1P2P.sprite = SplitScreenSelector.I.PlayerIcons1P2P[currentSet];
-		ShowModifierHelp();
+		UpdateStuntingMode();
+		displayedLocale = UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale?.Identifier.Code;
 	}
 	public void SetKeyboardMode(bool keyboard)
 	{
@@ -310,8 +357,10 @@ public class RemapView : MonoBehaviour
 	}
 	void LateUpdate()
 	{
-		UpdateStuntingModeFocus();
+		UpdateBottomDescription();
 		if (RebindActionUI.IsRebinding) return;
+		if (displayedLocale != UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale?.Identifier.Code) ShowSet();
+		KeepSelectedBindingVisible();
 		if (publishBindingsPending)
 		{
 			publishBindingsPending = false;
@@ -323,6 +372,26 @@ public class RemapView : MonoBehaviour
 		if (!refreshSetPending) return;
 		refreshSetPending = false;
 		ShowSet();
+	}
+	void KeepSelectedBindingVisible()
+	{
+		if (!bindingsScroll || !bindingsScroll.content) return;
+		var selected = UnityEngine.EventSystems.EventSystem.current
+			? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
+		if (selected == lastBindingSelection) return;
+		lastBindingSelection = selected;
+		if (!selected || !selected.transform.IsChildOf(bindingsScroll.content)) return;
+		var rect = selected.transform as RectTransform;
+		if (!rect) return;
+		Canvas.ForceUpdateCanvases();
+		var viewport = bindingsScroll.viewport ? bindingsScroll.viewport : bindingsScroll.GetComponent<RectTransform>();
+		Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, rect);
+		float offset = bounds.min.y < viewport.rect.yMin ? viewport.rect.yMin - bounds.min.y
+			: bounds.max.y > viewport.rect.yMax ? viewport.rect.yMax - bounds.max.y : 0;
+		if (Mathf.Approximately(offset, 0)) return;
+		bindingsScroll.StopMovement();
+		Vector3 movement = bindingsScroll.content.parent.InverseTransformVector(viewport.TransformVector(Vector3.up * offset));
+		bindingsScroll.content.anchoredPosition += new Vector2(movement.x, movement.y);
 	}
 	void ClearShortcut(InputEventPtr inputEvent, InputDevice device) => TryClearVisibleBindings(inputEvent, device);
 	internal bool TryClearVisibleBindings(InputEventPtr inputEvent, InputDevice device)
@@ -401,7 +470,8 @@ public class RemapView : MonoBehaviour
 		if (resetBindingsButton) resetBindingsButton.onClick.RemoveListener(ResetCurrentBindings);
 		if (CancelRebindBtn) CancelRebindBtn.onClick.RemoveListener(CancelRebinding);
 		if (stuntingModeButton) stuntingModeButton.onClick.RemoveListener(ToggleStuntControls);
-		if (stuntingModeDescription) stuntingModeDescription.gameObject.SetActive(false);
+		if (bottomDescriptionText) bottomDescriptionText.text = "";
+		descriptionSelection = null; descriptionKey = null;
 		CancelRebinding(); SaveCurrentSet();
 		foreach (var button in buttons)
 			if (button)
@@ -436,7 +506,8 @@ public class RemapView : MonoBehaviour
 		{
 			if (binding.isComposite || !(binding.path?.StartsWith("<Keyboard>/", StringComparison.OrdinalIgnoreCase) ?? false)) continue;
 			for (int i = 0; i < target.bindings.Count; i++)
-				if (target.bindings[i].path?.StartsWith("<Keyboard>/", StringComparison.OrdinalIgnoreCase) == true)
+				if (target.bindings[i].overridePath == null &&
+					target.bindings[i].path?.StartsWith("<Keyboard>/", StringComparison.OrdinalIgnoreCase) == true)
 					target.ApplyBindingOverride(i, new InputBinding {
 						overridePath = binding.effectivePath ?? "", overrideProcessors = "", overrideInteractions = ""
 					});

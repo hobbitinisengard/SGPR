@@ -211,7 +211,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 30297254789120
-    m_Localized: Register brakes by pushing stick down. Accelerator is automatically on stick up
+    m_Localized: "Throttle / brake."
     m_Metadata:
       m_Items: []
   - m_Id: 31217090822144
@@ -219,7 +219,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31406203600896
-    m_Localized: Move stick right to register steer right input. Steer left will be on the same axis
+    m_Localized: "Steer left / right."
     m_Metadata:
       m_Items: []
   - m_Id: 31799994220544
@@ -227,7 +227,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31932731359232
-    m_Localized: Jet
+    m_Localized: "Nitro."
     m_Metadata:
       m_Items: []
   - m_Id: 32046300528640
@@ -235,7 +235,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 32231219003392
-    m_Localized: Perform stunt / handbrake
+    m_Localized: "Stunts / handbrake."
     m_Metadata:
       m_Items: []
   - m_Id: 32455110950912
@@ -243,7 +243,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 32651203051520
-    m_Localized: Used to look around your car
+    m_Localized: "Look around."
     m_Metadata:
       m_Items: []
   - m_Id: 32802156052480
@@ -267,7 +267,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33552093413376
-    m_Localized: Extra button for doing barrelrolls stunts
+    m_Localized: "Barrel rolls."
     m_Metadata:
       m_Items: []
   - m_Id: 33879534338048
@@ -275,7 +275,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33981845995520
-    m_Localized: Change camera
+    m_Localized: "Change camera."
     m_Metadata:
       m_Items: []
   - m_Id: 34127711305728
@@ -283,7 +283,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34243113385984
-    m_Localized: Beep beep :)
+    m_Localized: "Horn."
     m_Metadata:
       m_Items: []
   - m_Id: 34424500256768
@@ -291,7 +291,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34593245495296
-    m_Localized: Button for navigating menu
+    m_Localized: "Menu navigation."
     m_Metadata:
       m_Items: []
   - m_Id: 34667568562176
@@ -335,19 +335,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 45386905157632
-    m_Localized: Axis for navigating track selection
+    m_Localized: "Choose a track."
     m_Metadata:
       m_Items: []
   - m_Id: 45587250282496
-    m_Localized: Modifier used with 'UI ENTER' to reduce the number of laps by 3 in menus
+    m_Localized: "Menu: previous; laps/rounds -3."
     m_Metadata:
       m_Items: []
   - m_Id: 46129997414400
-    m_Localized: Modifier used with 'UI ENTER' to reduce the number of laps by 1
+    m_Localized: "Menu: laps/rounds -1."
     m_Metadata:
       m_Items: []
   - m_Id: 46500530618368
-    m_Localized: Modifier used with 'UI ENTER' to increase the number of laps by 1
+    m_Localized: "Menu: laps/rounds +1."
     m_Metadata:
       m_Items: []
   - m_Id: 46743628283904
@@ -2351,11 +2351,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000101
-    m_Localized: "<b>SEPARATE</b> (left stick flips and rolls, shoulder buttons spin)"
+    m_Localized: "Stick: flips/rolls. Bumpers: spins."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000102
-    m_Localized: "<b>CLASSIC</b> (throttle and brake flip, steering spins, roll buttons roll)"
+    m_Localized: "Gas/brake: flips. Steer: spins. Roll: barrels."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000103
@@ -2375,7 +2375,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000107
-    m_Localized: "CONTROLS"
+    m_Localized: "AIRCONTROL"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000108
@@ -2384,6 +2384,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 193400000000000109
     m_Localized: "SEPARATE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000110
+    m_Localized: "Release to jump."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000111
+    m_Localized: "Pause the race."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000112
+    m_Localized: "Toggle headlights."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000113
+    m_Localized: "Open chat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000114
+    m_Localized: "Return to the track."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000115
+    m_Localized: "Up/down: flips. Left/right: rolls."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000116
+    m_Localized: "Spin left / right."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000117
+    m_Localized: "Send a quick message."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000118
+    m_Localized: "JUMP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000119
+    m_Localized: "PAUSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000120
+    m_Localized: "LIGHTS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000121
+    m_Localized: "STUNT STICK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000122
+    m_Localized: "STUNT SPIN LEFT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000123
+    m_Localized: "STUNT SPIN RIGHT"
     m_Metadata:
       m_Items: []
   references:

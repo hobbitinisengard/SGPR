@@ -2383,6 +2383,62 @@ MonoBehaviour:
     m_Key: Controls.ModeSeparate
     m_Metadata:
       m_Items: []
+  - m_Id: 193400000000000110
+    m_Key: Controls.HelpJump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000111
+    m_Key: Controls.HelpPause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000112
+    m_Key: Controls.HelpLights
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000113
+    m_Key: Controls.HelpChat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000114
+    m_Key: Controls.HelpReset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000115
+    m_Key: Controls.HelpStuntStick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000116
+    m_Key: Controls.HelpStuntSpin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000117
+    m_Key: Controls.HelpQuickMessage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000118
+    m_Key: JUMP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000119
+    m_Key: PAUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000120
+    m_Key: LIGHTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000121
+    m_Key: STUNT STICK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000122
+    m_Key: STUNT SPIN LEFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000123
+    m_Key: STUNT SPIN RIGHT
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

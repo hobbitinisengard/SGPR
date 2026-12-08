@@ -207,7 +207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 30297254789120
-    m_Localized: "Zarejestruj hamulce przechylaj\u0105c grzybek w d\xF3\u0142. Gaz zostanie automatycznie przypisany symetrycznie"
+    m_Localized: "Gaz / hamulec."
     m_Metadata:
       m_Items: []
   - m_Id: 31217090822144
@@ -215,7 +215,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31406203600896
-    m_Localized: "Przesu\u0144 o\u015B w prawo. O\u015B w lewo zostanie przypisana symetrycznie"
+    m_Localized: "Skr\u0119t lewo / prawo."
     m_Metadata:
       m_Items: []
   - m_Id: 31799994220544
@@ -223,7 +223,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31932731359232
-    m_Localized: Dopalacz
+    m_Localized: "Dopalacz."
     m_Metadata:
       m_Items: []
   - m_Id: 32046300528640
@@ -231,7 +231,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 32231219003392
-    m_Localized: "Ewolucje / hamulec r\u0119czny"
+    m_Localized: "Akrobacje / r\u0119czny."
     m_Metadata:
       m_Items: []
   - m_Id: 32455110950912
@@ -239,7 +239,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 32651203051520
-    m_Localized: "U\u017Cywane do rozgl\u0105dania si\u0119 wok\xF3\u0142 auta"
+    m_Localized: "Rozgl\u0105danie si\u0119."
     m_Metadata:
       m_Items: []
   - m_Id: 32802156052480
@@ -263,7 +263,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33552093413376
-    m_Localized: Dodatkowy przycisk do wykonywania beczek
+    m_Localized: "Beczki."
     m_Metadata:
       m_Items: []
   - m_Id: 33879534338048
@@ -271,7 +271,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33981845995520
-    m_Localized: "Zmie\u0144 kamer\u0119"
+    m_Localized: "Zmiana kamery."
     m_Metadata:
       m_Items: []
   - m_Id: 34127711305728
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34243113385984
-    m_Localized: bip bip :)
+    m_Localized: "Klakson."
     m_Metadata:
       m_Items: []
   - m_Id: 34424500256768
@@ -287,7 +287,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34593245495296
-    m_Localized: Przycisk do nawigacji po menu
+    m_Localized: "Nawigacja po menu."
     m_Metadata:
       m_Items: []
   - m_Id: 34667568562176
@@ -331,19 +331,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 45386905157632
-    m_Localized: "O\u015B do nawigacji menu wyboru trasy"
+    m_Localized: "Wyb\u00f3r trasy."
     m_Metadata:
       m_Items: []
   - m_Id: 45587250282496
-    m_Localized: "Modyfikator u\u017Cywany razem z 'INTERFEJS ENTER' do np. zmniejszania ilo\u015Bci okr\u0105\u017Ce\u0144 o 3"
+    m_Localized: "Menu: wstecz. Okr\u0105\u017cenia/rundy -3."
     m_Metadata:
       m_Items: []
   - m_Id: 46129997414400
-    m_Localized: "Modyfikator u\u017Cywany razem z 'INTERFEJS ENTER' do np. zmniejszania ilo\u015Bci okr\u0105\u017Ce\u0144 o 1"
+    m_Localized: "Menu: okr\u0105\u017cenia/rundy -1."
     m_Metadata:
       m_Items: []
   - m_Id: 46500530618368
-    m_Localized: "Modyfikator u\u017Cywany razem z 'INTERFEJS ENTER' do np. zwi\u0119kszania ilo\u015Bci okr\u0105\u017Ce\u0144 o 1"
+    m_Localized: "Menu: okr\u0105\u017cenia/rundy +1."
     m_Metadata:
       m_Items: []
   - m_Id: 46743628283904
@@ -2343,11 +2343,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000101
-    m_Localized: "<b>OSOBNE</b> (lewy dr\u0105\u017cek: salta i beczki, bumpery: obroty)"
+    m_Localized: "Dr\u0105\u017cek: salta/beczki. Bumpery: obroty."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000102
-    m_Localized: "<b>KLASYCZNE</b> (gaz i hamulec: salta, skr\u0119t: obroty, przyciski beczek: beczki)"
+    m_Localized: "Gaz/hamulec: salta. Skr\u0119t: obroty. Roll: beczki."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000103
@@ -2367,7 +2367,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000107
-    m_Localized: "STEROWANIE"
+    m_Localized: "STEROWANIE W LOCIE"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000108
@@ -2376,6 +2376,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 193400000000000109
     m_Localized: "OSOBNE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000110
+    m_Localized: "Pu\u015b\u0107, aby skoczy\u0107."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000111
+    m_Localized: "Pauza wy\u015bcigu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000112
+    m_Localized: "W\u0142\u0105cz/wy\u0142\u0105cz \u015bwiat\u0142a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000113
+    m_Localized: "Otw\u00f3rz czat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000114
+    m_Localized: "Przywr\u00f3\u0107 na tras\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000115
+    m_Localized: "G\u00f3ra/d\u00f3\u0142: salta. Boki: beczki."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000116
+    m_Localized: "Obr\u00f3t w lewo/prawo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000117
+    m_Localized: "Wy\u015blij szybk\u0105 wiadomo\u015b\u0107."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000118
+    m_Localized: "SKOK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000119
+    m_Localized: "PAUZA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000120
+    m_Localized: "\u015aWIAT\u0141A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000121
+    m_Localized: "DR\u0104\u017bEK AKROBACJI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000122
+    m_Localized: "OBR\u00d3T W LEWO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000123
+    m_Localized: "OBR\u00d3T W PRAWO"
     m_Metadata:
       m_Items: []
   references:

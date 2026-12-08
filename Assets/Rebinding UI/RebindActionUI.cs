@@ -302,9 +302,30 @@ namespace UnityEngine.InputSystem.Samples.RebindUI
 			// Set on label (if any).
 			if (m_BindingText != null)
 				m_BindingText.text = displayString;
+			if (m_CombinedBindingText != null)
+				m_CombinedBindingText.text = LocalizedBindingLabel() + " - " + displayString;
 
 			// Give listeners a chance to configure UI in response.
 			m_UpdateBindingUIEvent?.Invoke(this, displayString, deviceLayoutName, controlPath);
+		}
+
+		string LocalizedBindingLabel()
+		{
+			if (!Application.isPlaying || !F.I || !F.I.StartupReady) return m_BindingLabel;
+			// These row captions use the existing localization keys of the old UI.
+			string key = m_BindingLabel switch
+			{
+				"ACCELERATE" => "ACCELERATE AXIS",
+				"BRAKE" => "BRAKE AXIS",
+				"EVO" => "STUNTS",
+				"CAMERA" => "TOGGLE CAMERA",
+				"CHAT" => "Chat",
+				_ => m_BindingLabel
+			};
+			const string quickMessage = "QUICK MESSAGE ";
+			if (key != null && key.StartsWith(quickMessage, StringComparison.Ordinal))
+				return F.I.LocStr("Quick message") + " " + key.Substring(quickMessage.Length);
+			return string.IsNullOrEmpty(key) ? "" : F.I.LocStr(key);
 		}
 
 		/// <summary>
@@ -413,7 +434,24 @@ namespace UnityEngine.InputSystem.Samples.RebindUI
 						}
 					});
 
-			if (anyDevice)
+			if (anyDevice && !targetBinding.isPartOfComposite && action.expectedControlType == "Vector2")
+			{
+				// A whole stunt stick must bind to a Vector2 control, not one of its axes.
+				m_RebindOperation.WithExpectedControlType("Vector2")
+					.WithControlsHavingToMatchPath("<Gamepad>")
+					.WithControlsHavingToMatchPath("<Joystick>")
+					.OnApplyBinding((operation, path) =>
+					{
+						int destination = resolveCaptureBinding(this, false, targetBinding.name);
+						if (destination < 0) return;
+						action.ApplyBindingOverride(destination, new InputBinding {
+							overridePath = path, overrideProcessors = "", overrideInteractions = ""
+						});
+						captureBindingIndex = destination;
+						m_RuntimeBindingId = action.bindings[destination].id.ToString();
+					});
+			}
+			else if (anyDevice)
 			{
 				bool directionalAxis = targetBinding.isPartOfComposite;
 				var axisDirections = new Dictionary<InputControl, float>();
@@ -587,6 +625,10 @@ namespace UnityEngine.InputSystem.Samples.RebindUI
 		[Tooltip("Text label that will receive the current, formatted binding string.")]
 		[SerializeField]
 		private TextMeshProUGUI m_BindingText;
+
+		[Tooltip("Optional single-line label using the existing legacy Text row.")]
+		[SerializeField] private Text m_CombinedBindingText;
+		[SerializeField] private string m_BindingLabel;
 
 		[Tooltip("Optional UI that will be shown while a rebind is in progress.")]
 		[SerializeField]
