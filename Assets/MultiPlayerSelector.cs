@@ -154,6 +154,12 @@ public class MultiPlayerSelector : TrackSelector
 	// this event is called only on disconnecting client and the server
 	private void NetworkManager_OnClientDisconnectCallback(ulong id)
 	{
+		if (!ServerC.I.HostMigrationInProgress && !networkManager.IsServer &&
+			id == networkManager.LocalClientId)
+		{
+			ServerC.I.DisconnectFromLobby();
+			return;
+		}
 		if (!ServerC.I.HostMigrationInProgress && networkManager.IsServer &&
 			id != networkManager.LocalClientId && Online.I && Online.I.IsSpawned)
 		{
@@ -183,6 +189,7 @@ public class MultiPlayerSelector : TrackSelector
 	}
 	public void Callbacks_PlayerJoined(List<LobbyPlayerJoined> newPlayers)
 	{
+		if (ServerC.I.LobbyTrafficBlocked) return;
 		clientConnectedTime = Time.time;
 		maxCPURivals = F.I.maxCarsInRace - ServerC.I.lobby.Players.Count;
 
@@ -371,6 +378,7 @@ public class MultiPlayerSelector : TrackSelector
 	}
 	public async void Callbacks_LobbyChanged(ILobbyChanges changes)
 	{
+		if (ServerC.I.LobbyTrafficBlocked) return;
 		bool refreshLeaderboard = false;
 		bool trackChanged = false;
 		bool joinRunningRace = false;
@@ -434,6 +442,11 @@ public class MultiPlayerSelector : TrackSelector
 		try
 		{
 			changes.ApplyToLobby(ServerC.I.lobby); // from now on lobby updated 
+			if (!ServerC.I.lobby.Players.Exists(player => player.Id == AuthenticationService.Instance.PlayerId))
+			{
+				ServerC.I.DisconnectFromLobby();
+				return;
+			}
 		}
 		catch
 		{
@@ -507,6 +520,7 @@ public class MultiPlayerSelector : TrackSelector
 	
 	public void Callbacks_PlayerDataChanged(Dictionary<int, Dictionary<string, ChangedOrRemovedLobbyValue<PlayerDataObject>>> playerDatas)
 	{
+		if (ServerC.I.LobbyTrafficBlocked) return;
 		leaderboard.Refresh();
 		
 		if(F.I.minimized && !dataTransferWnd.activeSelf)

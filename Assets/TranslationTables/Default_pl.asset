@@ -291,43 +291,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34667568562176
-    m_Localized: "INTERFEJS G\xD3RA"
+    m_Localized: "MENU G\xD3RA"
     m_Metadata:
       m_Items: []
   - m_Id: 34818588672000
-    m_Localized: "INTERFEJS D\xD3\u0141"
+    m_Localized: "MENU D\xD3\u0141"
     m_Metadata:
       m_Items: []
   - m_Id: 34898922176512
-    m_Localized: INTERFEJS LEWO
+    m_Localized: MENU LEWO
     m_Metadata:
       m_Items: []
   - m_Id: 34933957197824
-    m_Localized: INTERFEJS PRAWO
+    m_Localized: MENU PRAWO
     m_Metadata:
       m_Items: []
   - m_Id: 35246063747072
-    m_Localized: "INTERFEJS ZATWIERD\u0179"
+    m_Localized: MENU ENTER
     m_Metadata:
       m_Items: []
   - m_Id: 35318721675264
-    m_Localized: INTERFEJS COFNIJ
+    m_Localized: MENU COFNIJ
     m_Metadata:
       m_Items: []
   - m_Id: 35368357068800
-    m_Localized: "INTERFEJS2 G\xD3RA"
+    m_Localized: "MENU2 G\xD3RA"
     m_Metadata:
       m_Items: []
   - m_Id: 35484086304768
-    m_Localized: "INTERFEJS2 D\xD3\u0141"
+    m_Localized: "MENU2 D\xD3\u0141"
     m_Metadata:
       m_Items: []
   - m_Id: 35537223942144
-    m_Localized: INTERFEJS SHIFT
+    m_Localized: MENU SHIFT
     m_Metadata:
       m_Items: []
   - m_Id: 35598737604608
-    m_Localized: INTERFEJS CTRL
+    m_Localized: MENU CTRL
     m_Metadata:
       m_Items: []
   - m_Id: 45386905157632
@@ -347,7 +347,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46743628283904
-    m_Localized: INTERFEJS ALT
+    m_Localized: MENU ALT
     m_Metadata:
       m_Items: []
   - m_Id: 46986130358272
@@ -2227,11 +2227,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 192128263333142528
-    m_Localized: INTERFEJS2 W LEWO
+    m_Localized: MENU2 W LEWO
     m_Metadata:
       m_Items: []
   - m_Id: 192128475921440768
-    m_Localized: INTERFEJS2 PRAWO
+    m_Localized: MENU2 PRAWO
     m_Metadata:
       m_Items: []
   - m_Id: 192722804037705728
@@ -2311,31 +2311,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000020
-    m_Localized: "Spline: wybierz dwa wolne ??czniki, a nast?pnie element toru."
+    m_Localized: 'Spline: wybierz dwa wolne ??czniki, a nast?pnie element toru.'
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000021
-    m_Localized: "Spline: kliknij na scenie, aby umie?ci? element."
+    m_Localized: 'Spline: kliknij na scenie, aby umie?ci? element.'
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000022
-    m_Localized: "Spline: wybierz element toru z dwoma ??cznikami."
+    m_Localized: 'Spline: wybierz element toru z dwoma ??cznikami.'
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000023
-    m_Localized: "Spline: ??czniki znajduj? si? zbyt blisko siebie."
+    m_Localized: 'Spline: ??czniki znajduj? si? zbyt blisko siebie.'
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000024
-    m_Localized: "Spline: siatka elementu wymaga opcji Read/Write Enabled w ustawieniach importu."
+    m_Localized: 'Spline: siatka elementu wymaga opcji Read/Write Enabled w ustawieniach importu.'
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000025
-    m_Localized: "Spline: nie uda?o si? wygi?? tego elementu."
+    m_Localized: 'Spline: nie uda?o si? wygi?? tego elementu.'
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000026
-    m_Localized: "Spline: wybierz element ponownie przed zmian? jego krzywej."
+    m_Localized: 'Spline: wybierz element ponownie przed zmian? jego krzywej.'
     m_Metadata:
       m_Items: []
   references:

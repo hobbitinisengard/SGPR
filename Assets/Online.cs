@@ -98,17 +98,27 @@ public class Online : NetworkBehaviour
 			RaceManager.I.RestartInProgress || !ServerC.I || ServerC.I.lobby == null ||
 			Time.realtimeSinceStartup < nextLobbyParticipantCheck) return;
 		nextLobbyParticipantCheck = Time.realtimeSinceStartup + .5f;
+		var disconnectedClients = new HashSet<ulong>();
 		foreach (var car in F.I.s_cars)
 		{
-			if (!car || !car.IsSpawned || ResultsView.IsDisconnected(car.OwnerClientId)) continue;
+			if (!car || !car.IsSpawned) continue;
 			string lobbyPlayerId = car.LobbyPlayerId;
 			// CPU cars have no lobby identity. A lost lobby membership counts as
 			// a disconnect even when the player's Relay transport is still alive.
 			if (string.IsNullOrEmpty(lobbyPlayerId) ||
 				ServerC.I.lobby.Players.Exists(player => player.Id == lobbyPlayerId)) continue;
-			ResultsView.MarkDisconnected(car.OwnerClientId);
-			ClientDisconnected(car.OwnerClientId);
+			if (!ResultsView.IsDisconnected(car.OwnerClientId))
+			{
+				ResultsView.MarkDisconnected(car.OwnerClientId);
+				ClientDisconnected(car.OwnerClientId);
+			}
+			disconnectedClients.Add(car.OwnerClientId);
 		}
+		// Disconnect outside the car enumeration: despawning modifies s_cars.
+		foreach (ulong clientId in disconnectedClients)
+			if (clientId != Unity.Netcode.NetworkManager.ServerClientId &&
+				NetworkManager.ConnectedClients.ContainsKey(clientId))
+				NetworkManager.DisconnectClient(clientId);
 	}
 
 	public void ClientDisconnected(ulong id)

@@ -53,6 +53,17 @@ public class ServerC : MonoBehaviour
 	string callbacksLobbyId = "";
 	public ConcurrentQueue<string> createdLobbyIds = new();
 	public Lobby lobby;
+	public bool LobbyTrafficBlocked
+	{
+		get
+		{
+#if UNITY_EDITOR
+			return HighPingNetworkSimulation.IsLobbyDisconnected(lobby?.Id);
+#else
+			return false;
+#endif
+		}
+	}
 	public CountdownTimer heartbeatTimer = new(lobbyHeartbeatInterval);
 	CountdownTimer pollForUpdatesTimer = new(lobbyPollInterval);
 	bool updatingPlayer;
@@ -237,47 +248,63 @@ public class ServerC : MonoBehaviour
 		lobby.Data[k_trackName] = new DataObject(DataObject.VisibilityOptions.Member, trackName);
 		lobby.Data[k_trackSHA] = new DataObject(DataObject.VisibilityOptions.Member, sha);
 	}
+	bool disconnectingFromLobby;
 	public async void DisconnectFromLobby()
 	{
-		if (lobby == null)
-			return;
-		
-		HostMigrationInProgress = false;
-		heartbeatTimer.Pause();
-		pollForUpdatesTimer.Pause();
-		playerUpdateSession++;
-		pendingPlayerData.Clear();
-		updatingPlayer = false;
-		callbacks.PlayerDataChanged -= MultiPlayerSelector.I.Callbacks_PlayerDataChanged;
-		callbacks.LobbyChanged -= MultiPlayerSelector.I.Callbacks_LobbyChanged;
-		callbacks.PlayerJoined -= MultiPlayerSelector.I.Callbacks_PlayerJoined;
-		callbacksLobbyId = "";
-
-		RaceManager.I.playerCar = null;
-		networkManager.Shutdown();
+		if (lobby == null || disconnectingFromLobby) return;
+		disconnectingFromLobby = true;
+		string departingLobbyId = lobby.Id;
 		try
 		{
-			await LobbyService.Instance.RemovePlayerAsync(lobby.Id, AuthenticationService.Instance.PlayerId);
-			DeleteEmptyLobbies();
+			HostMigrationInProgress = false;
+			heartbeatTimer.Pause();
+			pollForUpdatesTimer.Pause();
+			playerUpdateSession++;
+			pendingPlayerData.Clear();
+			updatingPlayer = false;
+			callbacks.PlayerDataChanged -= MultiPlayerSelector.I.Callbacks_PlayerDataChanged;
+			callbacks.LobbyChanged -= MultiPlayerSelector.I.Callbacks_LobbyChanged;
+			callbacks.PlayerJoined -= MultiPlayerSelector.I.Callbacks_PlayerJoined;
+			callbacksLobbyId = "";
+
+			RaceManager.I.playerCar = null;
+			networkManager.Shutdown();
+			// Leave the race locally before waiting for a possibly unavailable lobby
+			// service. OnLobbyExit defers lobby navigation until its view reappears.
+			OnLobbyExit?.Invoke();
+			if (F.I.gameMode == GameMode.Multiplayer && RaceManager.I.gameObject.activeInHierarchy)
+				RaceManager.I.BackToMenu(applyScoring: false);
+			try
+			{
+				await LobbyService.Instance.RemovePlayerAsync(departingLobbyId, AuthenticationService.Instance.PlayerId);
+				DeleteEmptyLobbies();
+			}
+			catch (Exception e)
+			{
+				// Membership may already have been removed by the service or host.
+				Debug.LogWarning("Lobby cleanup after disconnect: " + e.Message);
+			}
+			Debug.Log("DISCONNECTED");
 		}
-		catch (Exception e)
-		{
-			Debug.LogError(e.Message);
-		}
-		OnLobbyExit.Invoke();
-		Debug.Log("DISCONNECTED");
+		finally { disconnectingFromLobby = false; }
 	}
 	public async Task GetLobbyManually()
 	{
-		if (lobby == null) return;
+		if (lobby == null || LobbyTrafficBlocked) return;
 		string lobbyId = lobby.Id;
 		int session = playerUpdateSession;
 		var refreshed = await LobbyService.Instance.GetLobbyAsync(lobbyId);
+		if (LobbyTrafficBlocked) return;
 		// A slow fetch must not overwrite a newer event or another lobby session.
 		if (session == playerUpdateSession && lobby != null && lobby.Id == lobbyId &&
 			refreshed.Version >= lobby.Version)
 		{
 			lobby = refreshed;
+			if (!lobby.Players.Exists(player => player.Id == AuthenticationService.Instance.PlayerId))
+			{
+				DisconnectFromLobby();
+				return;
+			}
 			_ = PlayerMe; // Reapply local changes still awaiting acknowledgement.
 		}
 	}
@@ -455,7 +482,7 @@ public class ServerC : MonoBehaviour
 	}
 	public async void UpdatePlayerData()
 	{
-		if (updatingPlayer || lobby == null || pendingPlayerData.Count == 0) return;
+		if (LobbyTrafficBlocked || updatingPlayer || lobby == null || pendingPlayerData.Count == 0) return;
 		updatingPlayer = true;
 		int session = playerUpdateSession;
 		string lobbyId = lobby.Id;
@@ -463,10 +490,10 @@ public class ServerC : MonoBehaviour
 		int retryDelay = 1000;
 		try
 		{
-			while (this && session == playerUpdateSession && lobby != null && lobby.Id == lobbyId && pendingPlayerData.Count > 0)
+			while (this && !LobbyTrafficBlocked && session == playerUpdateSession && lobby != null && lobby.Id == lobbyId && pendingPlayerData.Count > 0)
 			{
 				await Task.Delay(100);
-				if (!this || session != playerUpdateSession || lobby == null || lobby.Id != lobbyId) break;
+				if (!this || LobbyTrafficBlocked || session != playerUpdateSession || lobby == null || lobby.Id != lobbyId) break;
 				var snapshot = new Dictionary<string, string>(pendingPlayerData);
 				var data = snapshot.ToDictionary(entry => entry.Key,
 					entry => new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, entry.Value));

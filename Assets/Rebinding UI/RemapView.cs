@@ -24,6 +24,7 @@ public class RemapView : MonoBehaviour
 	readonly List<RebindActionUI> buttons = new();
 	readonly bool[] setUsesKeyboard = new bool[SplitScreenRace.MaxPlayers];
 	bool refreshSetPending;
+	bool publishBindingsPending;
 	bool connected;
 	public Button resetBindingsButton;
 	static string SetKey(int index) => "SplitScreen.InputSet." + index;
@@ -201,7 +202,16 @@ public class RemapView : MonoBehaviour
 	}
 	void LateUpdate()
 	{
-		if (!refreshSetPending || RebindActionUI.IsRebinding) return;
+		if (RebindActionUI.IsRebinding) return;
+		if (publishBindingsPending)
+		{
+			publishBindingsPending = false;
+			// Publish after the capture callback has cleaned up, so rebinding the
+			// menu Back action does not change the live menu asset during capture.
+			if (actions && inputSets[0])
+				actions.LoadBindingOverridesFromJson(inputSets[0].SaveBindingOverridesAsJson());
+		}
+		if (!refreshSetPending) return;
 		refreshSetPending = false;
 		ShowSet();
 	}
@@ -265,7 +275,11 @@ public class RemapView : MonoBehaviour
 		string json = asset.SaveBindingOverridesAsJson();
 		PlayerPrefs.SetString(SetKey(currentSet), json);
 		// Set 1 also remains the regular single-player/menu setup.
-		if (currentSet == 0) PlayerPrefs.SetString("rebinds", json);
+		if (currentSet == 0)
+		{
+			PlayerPrefs.SetString("rebinds", json);
+			publishBindingsPending = true;
+		}
 		var keyboard = SplitScreenKeyboardProfile.Load(currentSet);
 		keyboard.ReadBindings(asset); keyboard.Save(currentSet);
 	}
@@ -285,9 +299,9 @@ public class RemapView : MonoBehaviour
 				button.resolveCaptureBinding -= ResolveCaptureBinding;
 				button.ClearInputSet();
 			}
-		// Publish set 1 to regular gameplay after editing, keeping the menu asset out of capture.
+		// Flush any pending publication when closing before LateUpdate has run.
 		if (actions && inputSets[0]) actions.LoadBindingOverridesFromJson(inputSets[0].SaveBindingOverridesAsJson());
-		buttons.Clear(); connected = false; refreshSetPending = false;
+		buttons.Clear(); connected = false; refreshSetPending = publishBindingsPending = false;
 		for (int i = 0; i < inputSets.Length; i++)
 			if (inputSets[i]) { inputSets[i].Disable(); Destroy(inputSets[i]); inputSets[i] = null; }
 		inputSets[0] = null;
