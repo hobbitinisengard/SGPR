@@ -433,6 +433,9 @@ public class RaceBox : Sfxable
 		}
 		else
 		{
+			if(F.I.s_raceType == RaceType.Stunt)
+				return;
+				
 			if (vp.followAI.overRoad && Mathf.Abs(smoothedDriftAngle) > 5 && vp.velMag > 30 && !vp.colliding)
 			{
 				driftingTime = Time.time;

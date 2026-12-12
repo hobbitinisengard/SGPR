@@ -5,10 +5,11 @@ using UnityEngine.Localization.Settings;
 
 public class GraphicsSettingsView : MonoBehaviour
 {
+	private static readonly int[] FPSLimits = { 60, 75, 120, 144, 165, 175, 200, 240 };
 	public TMP_Text vSyncText;
 	public TMP_Text trailText;
 	public TMP_Text langText;
-	public TMP_InputField limiterInput;
+	public TMP_Text limiterText;
 	public TMP_Text musicText;
 	public TMP_Text sfxText;
 	public TMP_Text clappingText;
@@ -20,7 +21,7 @@ public class GraphicsSettingsView : MonoBehaviour
 		SwitchMusicVol(true);
 		SwitchSFXVol(true);
 		SwitchClapping(true);
-		limiterInput.text = F.I.playerData.fpsLimit.ToString();
+		SwitchFPSLimiter(true);
 	}
 	private void OnDisable()
 	{
@@ -28,9 +29,31 @@ public class GraphicsSettingsView : MonoBehaviour
 	}
 	public void UpdateFPSLimiter(string newLimit)
 	{
-		Application.targetFrameRate = Mathf.Clamp(int.Parse(newLimit), 60, 500);
-		F.I.playerData.fpsLimit = Application.targetFrameRate;
-		limiterInput.text = F.I.playerData.fpsLimit.ToString();
+		if (int.TryParse(newLimit, out int limit))
+			F.I.playerData.fpsLimit = FPSLimits[FindFPSLimitIndex(limit)];
+		SwitchFPSLimiter(true);
+	}
+	public void SwitchFPSLimiter(bool init)
+	{
+		int index = FindFPSLimitIndex(F.I.playerData.fpsLimit);
+		if (!init)
+		{
+			int dir = F.I.shiftRef.action.ReadValue<float>() > 0.5f ? -1 : 1;
+			index = F.Wraparound(index + dir, 0, FPSLimits.Length - 1);
+		}
+		F.I.playerData.fpsLimit = FPSLimits[index];
+		Application.targetFrameRate = F.I.playerData.fpsLimit;
+		limiterText.text = F.I.LocStr("FPS limiter") + ": " + F.I.playerData.fpsLimit.ToString();
+	}
+	private static int FindFPSLimitIndex(int limit)
+	{
+		int closest = 0;
+		for (int i = 1; i < FPSLimits.Length; i++)
+		{
+			if (System.Math.Abs((long)FPSLimits[i] - limit) < System.Math.Abs((long)FPSLimits[closest] - limit))
+				closest = i;
+		}
+		return closest;
 	}
 	public void SwitchTrail(bool init)
 	{
