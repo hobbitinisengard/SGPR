@@ -1,14 +1,14 @@
 fileFormatVersion: 2
 guid: 0bc735360ef513947ae6579a05420a79
 ModelImporter:
-  serializedVersion: 22200
+  serializedVersion: 24600
   internalIDToNameTable: []
   externalObjects:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: cars_car11_b11grid3
-    second: {fileID: 2100000, guid: 6a0e3f470ccd5554183792c06f57e2bb, type: 2}
+    second: {fileID: 2100000, guid: 434c5b9f040c96d4794be58bdec7f917, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -18,17 +18,53 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: cars_misc_reflect
-    second: {fileID: 2100000, guid: b61e3a629d430264e84f8770158ff470, type: 2}
+    second: {fileID: 2100000, guid: 78c2a63e15b54142a57de280e9463b5f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: cars_misc_tyre2
-    second: {fileID: 2100000, guid: 51db31c5d8c032b48b299b6fa74a0a04, type: 2}
+    second: {fileID: 2100000, guid: 50d1b5a5b6311154fa9d8f7dceb4c9a3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chrome
+    second: {fileID: 2100000, guid: c41db1b66941e96478da00aa73886255, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Car11_Graphite
+    second: {fileID: 2100000, guid: a76e4fd7e266455ba9cb859ff14be107, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Car11_Ruby
+    second: {fileID: 2100000, guid: d3038ae0c52243bba7c3575a9910ba59, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Car11_Amber
+    second: {fileID: 2100000, guid: c25ccd19e69843ac80566a6fe6ea91eb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Car11_Headlight
+    second: {fileID: 2100000, guid: b5452d0ceed14d29a06cc93d4edb2a36, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Car11_Exhaust
+    second: {fileID: 2100000, guid: 317df3ec1e4f425d885d07f173f579cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Car11_DayLens
+    second: {fileID: 2100000, guid: 971c20c83896485989f192811d408305, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
     materialSearch: 1
     materialLocation: 1
+    searchTexturesGlobally: 1
   animations:
     legacyGenerateAnimations: 4
     bakeSimulation: 0
@@ -36,8 +72,6 @@ ModelImporter:
     optimizeGameObjects: 0
     removeConstantScaleCurves: 1
     motionNodeName: 
-    rigImportErrors: 
-    rigImportWarnings: 
     animationImportErrors: 
     animationImportWarnings: 
     animationRetargetingWarnings: 
@@ -60,6 +94,8 @@ ModelImporter:
     addColliders: 0
     useSRGBMaterialColor: 1
     sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
     importPhysicalCameras: 1
     importVisibility: 1
     importBlendShapes: 1
@@ -78,6 +114,11 @@ ModelImporter:
     maxBonesPerVertex: 4
     minBoneWeight: 0.001
     optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
     meshOptimizationFlags: -1
     indexFormat: 0
     secondaryUVAngleDistortion: 8
@@ -97,6 +138,7 @@ ModelImporter:
     legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
     blendShapeNormalImportMode: 1
     normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 1
   referencedClips: []
   importAnimation: 1
   humanDescription:
