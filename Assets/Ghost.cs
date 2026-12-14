@@ -1,5 +1,6 @@
 using RVP;
 using System.Collections;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -12,12 +13,12 @@ public class Ghost : NetworkBehaviour
 	public Renderer[] ghostableParts;
 	VehicleParent vp;
 	Coroutine ghostCo;
-	static Shader opaqueShader;
+	readonly Dictionary<Renderer, Material[]> originalMaterials = new Dictionary<Renderer, Material[]>();
+	readonly List<Material> temporaryMaterials = new List<Material>();
+
 	private void Awake()
 	{
 		vp = GetComponent<VehicleParent>();
-		if (opaqueShader == null)
-			opaqueShader = Shader.Find("HDRP/Lit");
 	}
 	public void SetHittable(bool isHittable, bool updateColliders = true)
 	{
@@ -33,39 +34,61 @@ public class Ghost : NetworkBehaviour
 			foreach(var rl in vp.rearLights)
 				rl.GetComponent<MeshRenderer>().enabled = isHittable;
 
+		if (isHittable)
+		{
+			RestoreMaterials();
+			return;
+		}
+
 		foreach (var r in ghostableParts)
 		{
-			var materials = r.materials;
+			// A second reset can interrupt the first while the car is transparent.
+			if (!r || originalMaterials.ContainsKey(r))
+				continue;
+
+			var materials = r.sharedMaterials;
+			originalMaterials.Add(r, (Material[])materials.Clone());
 			for (int i = 0; i < materials.Length; ++i)
 			{
-				if (r.materials[i].name.Contains("reflect"))
+				var source = materials[i];
+				if (!source || source.name.Contains("reflect") ||
+					source.shader.name == "SGPR/Polished Chrome" || !source.mainTexture)
 					continue;
-				
-				// copy mainTexture of material
-				var tex = materials[i].mainTexture;
-				if (isHittable)
-				{
-					//r.materials[i].SetColor("_BaseColor", Color.white);
 
-					// Set Surface Type to Opaque
-					materials[i] = new Material(F.I.opaqueMaterial);
-
-					// Enable Opaque-related keywords
-					materials[i].EnableKeyword("_SURFACE_TYPE_OPAQUE");
-					materials[i].DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
-				}
-				else
-				{
-					materials[i] = new Material(F.I.transpMaterial);
-					materials[i].SetColor("_BaseColor", new Color(1,1,1,.4f));
-					
-				}
-				materials[i].mainTexture = tex;
+				var ghost = new Material(F.I.transpMaterial);
+				temporaryMaterials.Add(ghost);
+				ghost.mainTexture = source.mainTexture;
+				ghost.mainTextureScale = source.mainTextureScale;
+				ghost.mainTextureOffset = source.mainTextureOffset;
+				var tint = source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor") :
+					source.HasProperty("_Color") ? source.GetColor("_Color") : Color.white;
+				tint.a = .4f;
+				if (ghost.HasProperty("_BaseColor"))
+					ghost.SetColor("_BaseColor", tint);
+				else if (ghost.HasProperty("_Color"))
+					ghost.SetColor("_Color", tint);
+				materials[i] = ghost;
 			}
-			
-			r.materials = materials;
+			r.sharedMaterials = materials;
 		}
-		
+	}
+
+	void RestoreMaterials()
+	{
+		foreach (var pair in originalMaterials)
+			if (pair.Key)
+				pair.Key.sharedMaterials = pair.Value;
+		originalMaterials.Clear();
+
+		foreach (var material in temporaryMaterials)
+			Destroy(material);
+		temporaryMaterials.Clear();
+	}
+
+	public override void OnDestroy()
+	{
+		RestoreMaterials();
+		base.OnDestroy();
 	}
 
 	public void SetGhostPermanently()
