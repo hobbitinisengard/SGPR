@@ -1,0 +1,23 @@
+{
+  "gameVersion": "0.7",
+  "author": "luckygoose",
+  "localizedDescriptions": [
+    "Let this track take you on a ride downtown",
+    "Pozwól się zabrać w podróż w głąb miasta"
+  ],
+  "localizedNames": [
+    "FOG CITY",
+    "ZAMGLONE MIASTO"
+  ],
+  "valid": true,
+  "envir": "USA",
+  "preferredCarClass": "Speed",
+  "difficulty": 7,
+  "unlocked": true,
+  "icons": [
+    0,
+    2,
+    3
+  ],
+  "isSkatePark": false
+}

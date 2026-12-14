@@ -2,8 +2,8 @@
   "gameVersion": "0.7",
   "author": "Unklok",
   "localizedDescriptions": [
-    "",
-    ""
+    "A long track designed for the fastest cars!",
+    "Długa trasa zaprojektowana dla najszybszych wozów!"
   ],
   "localizedNames": [
     "TANGLED",
@@ -11,8 +11,8 @@
   ],
   "valid": true,
   "envir": "JAP",
-  "preferredCarClass": "Aero",
-  "difficulty": 12,
+  "preferredCarClass": "Speed",
+  "difficulty": 15,
   "unlocked": true,
   "icons": [
     0,

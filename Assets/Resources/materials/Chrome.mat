@@ -135,7 +135,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Studio:
-        m_Texture: {fileID: 2800000, guid: a7d8380b99804863ba0ba848a9b29b60, type: 3}
+        m_Texture: {fileID: 2800000, guid: b4a1dcf8ed954cad88c6b0957c61e267, type: 3}
         m_Scale: {x: 39.51, y: 1.69}
         m_Offset: {x: 0, y: 0}
     - _SubsurfaceMaskMap:
