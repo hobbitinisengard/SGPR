@@ -1,0 +1,24 @@
+{
+  "gameVersion": "0.7",
+  "author": "viatrufka",
+  "localizedDescriptions": [
+    "Why go out of a safe parking lot, when you can just stay in? Well, sometimes you have to.",
+    "Po co wyjeżdżać z bezpiecznego parkingu, kiedy można zostać w środku? No, czasem trzeba."
+  ],
+  "localizedNames": [
+    "INSULAR STREETS",
+    "WYCOFANE ULICZKI"
+  ],
+  "valid": true,
+  "envir": "USA",
+  "preferredCarClass": "Aero",
+  "difficulty": 7,
+  "unlocked": true,
+  "icons": [
+    0,
+    2,
+    3,
+    5
+  ],
+  "isSkatePark": false
+}
