@@ -263,7 +263,6 @@ namespace RVP
 		Vector3 sourceContactVelocityAfterThisTick;
 		bool hasGroundSurfaceContactThisTick;
 		Vector3 groundSurfaceContactNormalSumThisTick;
-		bool sourceRotationDiagnosticLogged;
 		int sourceStabilityDiagnosticSamples;
 		int formulaAccelerationDiagnosticSamples;
 		float nextFormulaAccelerationDiagnosticTime;
@@ -888,7 +887,6 @@ namespace RVP
 			sourceAngularVelocity = Vector3.zero;
 			System.Array.Clear(sourceProbeContactIterations, 0, sourceProbeContactIterations.Length);
 			System.Array.Clear(sourceProbeHitsThisTick, 0, sourceProbeHitsThisTick.Length);
-			sourceRotationDiagnosticLogged = false;
 			sourceStabilityDiagnosticSamples = 0;
 			nextSourceStabilityDiagnosticTime = Time.fixedTime + 0.5f;
 			for (int i = 0; i < sourceProbeCount; i++)
@@ -2078,7 +2076,6 @@ namespace RVP
 			stepStartRotation = stepRotation = lastSourceControlledRotation;
 			stepRotationChanged = false;
 			hasSourceControlledRotation = true;
-			sourceRotationDiagnosticLogged = false;
 			sourceSuspensionDiagnosticLogged = false;
 			sourceSuspensionObservationLogged = false;
 			sourceSuspensionStableContactTicks = 0;
@@ -2499,8 +2496,6 @@ namespace RVP
 			// the body orientation. Contact responses then update that matrix for the
 			// following source tick; dynamics rebuilds the body basis separately.
 			stepStartRotation = sourceIncrementalRotation * startRotation;
-			float appliedContactIncrementDegrees = Quaternion.Angle(startRotation, stepStartRotation);
-			Vector3 appliedContactRotationVector = RotationVector(sourceIncrementalRotation);
 			stepRotation = stepStartRotation;
 			stepRotationChanged = false;
 			sourceContactAngularStep = RotationVector(sourceIncrementalRotation);
@@ -2523,10 +2518,6 @@ namespace RVP
 			{
 				Physics.autoSyncTransforms = restoreAutoSyncTransforms;
 			}
-			float pendingContactRotationDegrees = hasPendingContactRotation
-				? Quaternion.Angle(Quaternion.identity, pendingContactRotation) : 0;
-			Vector3 pendingContactRotationVector = hasPendingContactRotation
-				? RotationVector(pendingContactRotation) : Vector3.zero;
 			if (sourceProbeIterationOverflow)
 			{
 				// contact_solver::step returns before unpack_pose on its probe-attempt
@@ -2541,11 +2532,6 @@ namespace RVP
 				LimitSourceContactOvercorrection();
 				sourceIncrementalRotation = (pendingContactRotation * sourceIncrementalRotation).normalized;
 			}
-			// Diagnostics should report the correction actually applied by the solve.
-			pendingContactRotationVector = hasPendingContactRotation
-				? RotationVector(pendingContactRotation) : Vector3.zero;
-			pendingContactRotationDegrees = hasPendingContactRotation
-				? Quaternion.Angle(Quaternion.identity, pendingContactRotation) : 0;
 			pendingContactRotation = Quaternion.identity;
 			hasPendingContactRotation = false;
 			if (!sourceProbeIterationOverflow)
@@ -2598,17 +2584,11 @@ namespace RVP
 				UpdateEngine(currentSourceSpeed, grounded, sourceContactClass, tickScale);
 			}
 			int dynamicsContactClass = ClassifySourceContacts();
-			Quaternion incrementalAfterContact = sourceIncrementalRotation;
-			Vector3 velocityBeforeTyres = vehicle.rb.linearVelocity;
 			using (SourceTyreMarker.Auto())
 				ApplyTyres(tickScale, dynamicsContactClass);
-			Vector3 tyreDynamicsIncrementVector = RotationVector(
-				sourceIncrementalRotation * Quaternion.Inverse(incrementalAfterContact));
 			using (SourceTyreMarker.Auto())
 				UpdateSourceTireParticleAccumulator();
-			Vector3 velocityAfterTyres = vehicle.rb.linearVelocity;
 			ApplyAerodynamics(tickScale, dynamicsContactClass);
-			LogFormulaAcceleration(contactStartVelocity, velocityBeforeTyres, velocityAfterTyres);
 			using (SourceSuspensionMarker.Auto())
 			{
 				ApplySourceSuspensionTick(tickScale);
@@ -2616,66 +2596,9 @@ namespace RVP
 				UpdateSuspensionJumpLowering();
 				UpdateOriginalSuspensionPose(currentSourceSpeed, tickScale);
 			}
-			LogSourceSuspensionStateAfterStableContact();
-			Quaternion incrementalBeforeAirMotion = sourceIncrementalRotation;
 			using (SourceAirMotionMarker.Auto())
 				UpdateAirMotion(tickScale);
 			ApplySuspensionJump();
-			Vector3 airIncrementVector = RotationVector(
-				sourceIncrementalRotation * Quaternion.Inverse(incrementalBeforeAirMotion));
-			LogFormulaStability(appliedContactRotationVector, pendingContactRotationVector,
-				tyreDynamicsIncrementVector, airIncrementVector);
-			float dynamicsRotationDegrees = Quaternion.Angle(stepStartRotation, stepRotation);
-			Vector3 dynamicsRotationVector = RotationVector(stepRotation * Quaternion.Inverse(stepStartRotation));
-			//LogSourceRampContact(appliedContactRotationVector, pendingContactRotationVector,
-			//		tyreDynamicsIncrementVector, airIncrementVector, dynamicsRotationVector, dynamicsContactClass);
-			bool hasSourceProbeContactThisTick = false;
-			for (int i = 0; i < sourceProbeCount; i++)
-				if (sourceProbeHitsThisTick[i] > 0)
-				{
-					hasSourceProbeContactThisTick = true;
-					break;
-				}
-			if (!sourceRotationDiagnosticLogged && hasSourceProbeContactThisTick)
-			{
-				string probeDetails = string.Empty;
-				string probeEnds = string.Empty;
-				for (int i = 0; i < sourceProbeCount; i++)
-				{
-					probeEnds += (probeEnds.Length == 0 ? string.Empty : "; ") +
-						$"p{i}={previousSourceProbeWorld[i].ToString("F2")}";
-					if (sourceProbeHitsThisTick[i] > 0)
-						probeDetails += (probeDetails.Length == 0 ? string.Empty : "; ") +
-							$"p{i}: hits={sourceProbeHitsThisTick[i]}, streak={sourceProbeContactIterations[i]}, " +
-							$"firstNormal={sourceProbeFirstContactNormal[i].ToString("F2")}, " +
-							$"firstVn={sourceProbeFirstContactSpeed[i]:F2}, " +
-							$"surface={sourceProbeFirstContactPoint[i].ToString("F2")}, " +
-							$"center={sourceProbeFirstContactCenter[i].ToString("F2")}";
-				}
-				string wheelRotationDetails =
-					$"w0={sourceWheelRotationDeltaThisTick[0].ToString("F3")}, " +
-					$"w1={sourceWheelRotationDeltaThisTick[1].ToString("F3")}, " +
-					$"w2={sourceWheelRotationDeltaThisTick[2].ToString("F3")}, " +
-					$"w3={sourceWheelRotationDeltaThisTick[3].ToString("F3")}";
-				string wheelGeometry = string.Empty;
-				for (int i = 0; i < 4; i++)
-				{
-					Wheel wheel = vehicle.wheels[UnityWheelIndex[i]];
-					if (!wheel || !wheel.susParent || !wheel.rim)
-						continue;
-					Vector3 anchorLocal = vehicle.tr.InverseTransformPoint(wheel.susParent.tr.position);
-					Vector3 rimLocal = vehicle.tr.InverseTransformPoint(wheel.rim.position);
-					wheelGeometry += (wheelGeometry.Length == 0 ? string.Empty : "; ") +
-						$"p{i}->u{UnityWheelIndex[i]}:{wheel.name}, front={wheel.isFront}, " +
-						$"probeR={sourceProbeRadius[i] * SourceLengthToMetres:F3}, " +
-						$"tireR={wheel.actualRadius:F3}/{wheel.tireRadius:F3}, " +
-						$"cfgR={parameters.tyres[i].radius * SourceLengthToMetres:F3}, " +
-						$"probeLocal={sourceProbeLocal[i].ToString("F3")}, " +
-						$"anchor={anchorLocal.ToString("F3")}, rim={rimLocal.ToString("F3")}";
-				}
-				//Debug.LogWarning($"[OriginalVehiclePhysics] Rotation stages: car={vehicle.carConfig?.name}, source={parameters.sourceConfig}, appliedIncremental={appliedContactIncrementDegrees:F2} deg rotVecRad={appliedContactRotationVector.ToString("F2")}, newContact={pendingContactRotationDegrees:F2} deg rotVecRad={pendingContactRotationVector.ToString("F2")}, contactVelocity={sourceContactVelocityBeforeThisTick.ToString("F2")} -> {sourceContactVelocityAfterThisTick.ToString("F2")} m/s, delta={sourceContactVelocityDeltaThisTick.ToString("F2")} m/s, tyreDynamicsIncrement={tyreDynamicsIncrementVector.ToString("F2")} rad ({wheelRotationDetails}, accelTilt={sourceAccelerationTiltDeltaThisTick.ToString("F3")} rad), airIncrement={airIncrementVector.ToString("F2")} rad, axlePose={dynamicsRotationDegrees:F2} deg rotVecRad={dynamicsRotationVector.ToString("F2")}, tickHits={sourceProbeHitsThisTick[0]},{sourceProbeHitsThisTick[1]},{sourceProbeHitsThisTick[2]},{sourceProbeHitsThisTick[3]},{(sourceProbeCount > 4 ? sourceProbeHitsThisTick[4] : 0)}, streak={sourceProbeContactIterations[0]},{sourceProbeContactIterations[1]},{sourceProbeContactIterations[2]},{sourceProbeContactIterations[3]},{(sourceProbeCount > 4 ? sourceProbeContactIterations[4] : 0)}, contacts={sourceContactCounter}, bodyPos={vehicle.rb.position.ToString("F2")}, bodyEuler={stepStartRotation.eulerAngles.ToString("F1")}, resultEuler={stepRotation.eulerAngles.ToString("F1")}; probeEnds=[{probeEnds}]; {probeDetails}; wheelGeometry=[{wheelGeometry}]", vehicle);
-				sourceRotationDiagnosticLogged = true;
-			}
 			UpdateSourcePositionHistoryAndWake(tickScale);
 			UpdateSourceIdleSuspension(dynamicsContactClass);
 			if (stepRotationChanged)

@@ -109,24 +109,40 @@ public class Connector : MonoBehaviour
 
 		}
 	}
-	public void Paths(out Vector3[] Lpath, out Vector3[] Rpath)
+	Transform PathRoot(out bool reverse)
 	{
-		int idxWithPaths;
-		bool reverse = (transform.GetSiblingIndex()-1) % 2 == 1;
-		if (reverse)
-			idxWithPaths = transform.GetSiblingIndex() - 1;
-		else
-			idxWithPaths = transform.GetSiblingIndex();
-
-		if(tile.mirrored ^ reverse)
+		int index = transform.GetSiblingIndex();
+		reverse = (index - 1) % 2 == 1;
+		return transform.parent.GetChild(reverse ? index - 1 : index);
+	}
+	public bool HasAlternativePath => TryGetAlternativePath(PathRoot(out _), out _, out _);
+	static bool TryGetAlternativePath(Transform root, out Transform left, out Transform right)
+	{
+		left = root.Find("Center3");
+		right = root.Find("Center4");
+		// Check names, not child indices: loops and energy tunnels already use
+		// a third child for their own special path.
+		return left && right && left.childCount >= 2 && left.childCount == right.childCount;
+	}
+	public void Paths(out Vector3[] Lpath, out Vector3[] Rpath, bool alternative = false)
+	{
+		Transform root = PathRoot(out bool reverse);
+		Transform left = root.Find("Center1") ?? root.GetChild(0);
+		Transform right = root.Find("Center2") ?? root.GetChild(1);
+		if (alternative && TryGetAlternativePath(root, out var alternateLeft, out var alternateRight))
 		{
-			Rpath = ListPositions(transform.parent.GetChild(idxWithPaths).GetChild(0), reverse);
-			Lpath = ListPositions(transform.parent.GetChild(idxWithPaths).GetChild(1), reverse);
+			left = alternateLeft;
+			right = alternateRight;
+		}
+		if (tile.mirrored ^ reverse)
+		{
+			Rpath = ListPositions(left, reverse);
+			Lpath = ListPositions(right, reverse);
 		}
 		else
 		{
-			Lpath = ListPositions(transform.parent.GetChild(idxWithPaths).GetChild(0), reverse);
-			Rpath = ListPositions(transform.parent.GetChild(idxWithPaths).GetChild(1), reverse);
+			Lpath = ListPositions(left, reverse);
+			Rpath = ListPositions(right, reverse);
 		}
 	}
 	public Vector3[] PathsExtra()

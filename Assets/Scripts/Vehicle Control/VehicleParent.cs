@@ -138,7 +138,7 @@ namespace RVP
 			originalVehiclePhysics?.RefreshParameters();
 		}
 		/// <summary>
-		/// from 0 ti 19
+		/// starting from 0
 		/// </summary>
 		public int carNumber;
 		[NonSerialized]

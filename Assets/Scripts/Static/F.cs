@@ -65,7 +65,7 @@ public static class F
 		foreach (string newPath in Directory.GetFiles(sourcePath, "*.*", SearchOption.AllDirectories))
 		{
 			string ext = Path.GetExtension(newPath);
-			if (ext == ".meta" || ext == ".rec")
+			if (ext == ".meta" || ext == ".rec" || ext == ".ini")
 				continue;
 
 			string copyToPath = newPath.Replace(sourcePath, targetPath);

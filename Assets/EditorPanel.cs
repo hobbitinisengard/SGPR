@@ -952,6 +952,8 @@ public partial class EditorPanel : MonoBehaviour
 		List<Vector3> Lpath = new List<Vector3>(100);
 		List<Vector3> Rpath = new List<Vector3>(100);
 		List<LoopReplacement> replacements = new();
+		List<Connector> pathEntries = new();
+		bool hasAlternativePaths = false;
 
 		Transform startline = FindTileByName("startline");
 		if (startline == null)
@@ -1007,6 +1009,8 @@ public partial class EditorPanel : MonoBehaviour
 						});
 					}
 
+					pathEntries.Add(cur);
+					hasAlternativePaths |= cur.HasAlternativePath;
 					cur.Paths(out var lpath, out var rpath);
 					Lpath.AddRange(lpath);
 					Rpath.AddRange(rpath);
@@ -1082,31 +1086,56 @@ public partial class EditorPanel : MonoBehaviour
 		{
 			raceManager.racingPaths[i].gameObject.layer = F.I.racingLineLayers[i];
 
+			var pathLeft = Lpath;
+			var pathRight = Rpath;
+			var pathMiddle = middlesOfRoad;
+			var pathReplacements = replacements;
+			// Keep both routes available. FollowAI already randomly chooses one
+			// of these lines per car/lap. The shared progress/camera lines (0/1)
+			// stay on the primary route, consistently on every network client.
+			bool alternate = i >= (raceManager.racingPaths.Length + 1) / 2;
+			if (hasAlternativePaths && alternate)
+			{
+				pathLeft = new List<Vector3>(Lpath.Count);
+				pathRight = new List<Vector3>(Rpath.Count);
+				pathReplacements = new List<LoopReplacement>();
+				foreach (var entry in pathEntries)
+				{
+					if (entry.transform.parent.name.Contains("loop"))
+						pathReplacements.Add(new LoopReplacement { offset = pathLeft.Count, points = entry.PathsExtra() });
+					entry.Paths(out var left, out var right, alternative: true);
+					pathLeft.AddRange(left);
+					pathRight.AddRange(right);
+				}
+				pathMiddle = new List<Vector3>(pathLeft.Count);
+				for (int j = 0; j < pathLeft.Count; j++)
+					pathMiddle.Add((pathLeft[j] + pathRight[j]) * .5f);
+			}
 			List<Vector3> leftPathReference, rightPathReference;
 			K1999 k1999;
 			if (i == 0)
 			{// path is universalPath
 				k1999 = new K1999(0);
-				leftPathReference = Lpath;
-				rightPathReference = Rpath;
+				leftPathReference = pathLeft;
+				rightPathReference = pathRight;
 			}
 			else
 			{
 				k1999 = new();
 				if (i == 1)
 				{
-					leftPathReference = Lpath;
-					rightPathReference = middlesOfRoad;
+					leftPathReference = pathLeft;
+					rightPathReference = pathMiddle;
 				}
 				else if (i == 2)
 				{
-					leftPathReference = middlesOfRoad;
-					rightPathReference = Rpath;
+					leftPathReference = pathMiddle;
+					rightPathReference = pathRight;
 				}
 				else
 				{
-					leftPathReference = Lpath;
-					rightPathReference = Rpath;
+					leftPathReference = pathLeft;
+					rightPathReference = pathRight;
 				}
 			}
 
@@ -1114,9 +1143,9 @@ public partial class EditorPanel : MonoBehaviour
 			k1999.CalcRaceLine();
 			racingLine = k1999.GetRacingLine(leftPathReference, rightPathReference);
 
-			if (replacements != null)
+			if (pathReplacements != null)
 			{
-				foreach (var r in replacements)
+				foreach (var r in pathReplacements)
 				{
 					for (int j = 0; j < r.points.Length; ++j)
 					{

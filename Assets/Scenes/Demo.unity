@@ -1425,7 +1425,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: LOOK RIGHT - HatSwitch Right
+  m_Text: LOOK RIGHT - RS/Right
 --- !u!222 &11262900
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -33187,7 +33187,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 509757369793656655, guid: c45b5db04fef3904d8289011e629a352, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 517.41
+      value: 258.4697
       objectReference: {fileID: 0}
     - target: {fileID: 509757369793656655, guid: c45b5db04fef3904d8289011e629a352, type: 3}
       propertyPath: m_SizeDelta.y
@@ -33223,7 +33223,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 509757369793656655, guid: c45b5db04fef3904d8289011e629a352, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 258.7
+      value: 129.22993
       objectReference: {fileID: 0}
     - target: {fileID: 509757369793656655, guid: c45b5db04fef3904d8289011e629a352, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -36012,7 +36012,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: UI2 RIGHT - Z
+  m_Text: UI2 RIGHT - LS/Right
 --- !u!222 &257732314
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -41985,7 +41985,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: LOOK LEFT - HatSwitch Left
+  m_Text: LOOK LEFT - RS/Left
 --- !u!222 &307180689
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -43690,7 +43690,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ROLL LEFT - HatSwitch Left
+  m_Text: ROLL LEFT - D-Pad/Left
 --- !u!222 &320573464
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -59876,7 +59876,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: HORN - Trigger
+  m_Text: HORN - Right Stick Press
 --- !u!222 &459198417
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -72687,7 +72687,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: RESET - Button 3
+  m_Text: RESET - Select
 --- !u!222 &590742193
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -78832,7 +78832,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: LOOK BACK - Button 4
+  m_Text: LOOK BACK - Y
 --- !u!222 &635727147
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -91543,7 +91543,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: UI SHIFT - Button 5
+  m_Text: UI SHIFT - RB
 --- !u!222 &741704555
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -105680,7 +105680,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: BOOST - Button 8
+  m_Text: BOOST - X
 --- !u!222 &874050054
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -107878,7 +107878,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: BRAKE - Rz
+  m_Text: BRAKE - LT
 --- !u!222 &895128698
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -112205,7 +112205,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: UI RIGHT - HatSwitch Right
+  m_Text: UI RIGHT - D-Pad/Right
 --- !u!222 &934045741
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -119113,7 +119113,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: UI LEFT - HatSwitch Left
+  m_Text: UI LEFT - D-Pad/Left
 --- !u!222 &994992542
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -120133,7 +120133,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ROLL RIGHT - HatSwitch Right
+  m_Text: ROLL RIGHT - D-Pad/Right
 --- !u!222 &1008822184
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -155238,7 +155238,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: CAMERA - Button 2
+  m_Text: CAMERA - D-Pad/Up
 --- !u!222 &1316716965
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -157401,7 +157401,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ACCELERATE - Rz
+  m_Text: ACCELERATE - RT
 --- !u!114 &1327574894 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1098250263535158570, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
@@ -158801,7 +158801,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: UI UP - HatSwitch Up
+  m_Text: UI UP - D-Pad/Up
 --- !u!222 &1332153132
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -166834,7 +166834,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: UI BACK - Button 3
+  m_Text: UI BACK - X
 --- !u!222 &1406414737
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -168888,7 +168888,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: UI ENTER - Button 2
+  m_Text: UI ENTER - A
 --- !u!222 &1417641285
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -178492,7 +178492,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: STEER RIGHT - Stick X
+  m_Text: STEER RIGHT - LS/Right
 --- !u!222 &1502843093
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -188164,7 +188164,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: UI2 DOWN - Rz
+  m_Text: UI2 DOWN - LS/Down
 --- !u!222 &1573050668
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -191553,7 +191553,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: STEER LEFT - Stick X
+  m_Text: STEER LEFT - LS/Left
 --- !u!222 &1603818324
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -214610,7 +214610,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: EVO - Button 7
+  m_Text: EVO - B
 --- !u!222 &1789973187
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -227928,7 +227928,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: UI DOWN - HatSwitch Down
+  m_Text: UI DOWN - D-Pad/Down
 --- !u!222 &1888412742
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -258509,7 +258509,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: UI CTRL - Button 10
+  m_Text: UI CTRL - LB
 --- !u!114 &3000000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -258606,7 +258606,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: UI ALT - Button 9
+  m_Text: UI ALT - LT
 --- !u!114 &3000000009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -258800,7 +258800,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: PAUSE - Button 10
+  m_Text: PAUSE - Start
 --- !u!114 &3000000019
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259091,7 +259091,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: STUNT STICK - Stick
+  m_Text: STUNT STICK - LS
 --- !u!114 &3000000034
 MonoBehaviour:
   m_ObjectHideFlags: 0

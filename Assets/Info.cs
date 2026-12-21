@@ -122,7 +122,7 @@ public class Info : MonoBehaviour
 	public Material emissiveRearDarker;
 	public Mesh sphereMesh;
 	public AudioMixer mainAudioMixer;
-	public const string VERSION = "0.7.31";
+	public const string VERSION = "0.7.32";
 	public bool minimized { get; private set; }
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
 	[DllImport("user32.dll")]
@@ -900,7 +900,7 @@ public class Info : MonoBehaviour
 				new ("car17",750000,4,9,7,CarGroup.Team, Livery.Team, "WORM MOBILE","Super Speedy Buggy!"),
 				new ("car18",1200000,3,10,10,CarGroup.Team, Livery.Itex, "FORMULA 17","Incredibly fast racing car."),
 				new ("car19",1200000,5,7,7,CarGroup.Team, Livery.Team, "TEAM MACHINE","The ultimate, hugely versatile stock car."),
-				new ("car20",700000,10,5,10,CarGroup.Aero, Livery.Team, "STUNTMAN","This modified hawk takes you to the sky!")
+				new ("car20",700000,10,5,10,CarGroup.Speed, Livery.Caltex, "RAY","Did you know that rays generate electricity?")
 			};
 		}
 		for (int i = 0; i < cars.Length; i++)

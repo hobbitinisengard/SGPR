@@ -207,7 +207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 30297254789120
-    m_Localized: "Gaz / hamulec."
+    m_Localized: Gaz / hamulec.
     m_Metadata:
       m_Items: []
   - m_Id: 31217090822144
@@ -223,7 +223,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31932731359232
-    m_Localized: "Dopalacz."
+    m_Localized: Dopalacz.
     m_Metadata:
       m_Items: []
   - m_Id: 32046300528640
@@ -263,7 +263,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33552093413376
-    m_Localized: "Beczki."
+    m_Localized: Beczki.
     m_Metadata:
       m_Items: []
   - m_Id: 33879534338048
@@ -271,7 +271,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33981845995520
-    m_Localized: "Zmiana kamery."
+    m_Localized: Zmiana kamery.
     m_Metadata:
       m_Items: []
   - m_Id: 34127711305728
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34243113385984
-    m_Localized: "Klakson."
+    m_Localized: Klakson.
     m_Metadata:
       m_Items: []
   - m_Id: 34424500256768
@@ -287,7 +287,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34593245495296
-    m_Localized: "Nawigacja po menu."
+    m_Localized: Nawigacja po menu.
     m_Metadata:
       m_Items: []
   - m_Id: 34667568562176
@@ -331,19 +331,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 45386905157632
-    m_Localized: "Wyb\u00f3r trasy."
+    m_Localized: "Wyb\xF3r trasy."
     m_Metadata:
       m_Items: []
   - m_Id: 45587250282496
-    m_Localized: "Menu: wstecz. Okr\u0105\u017cenia/rundy -3."
+    m_Localized: "Menu: wstecz. Okr\u0105\u017Cenia/rundy -3."
     m_Metadata:
       m_Items: []
   - m_Id: 46129997414400
-    m_Localized: "Menu: okr\u0105\u017cenia/rundy -1."
+    m_Localized: "Menu: okr\u0105\u017Cenia/rundy -1."
     m_Metadata:
       m_Items: []
   - m_Id: 46500530618368
-    m_Localized: "Menu: okr\u0105\u017cenia/rundy +1."
+    m_Localized: "Menu: okr\u0105\u017Cenia/rundy +1."
     m_Metadata:
       m_Items: []
   - m_Id: 46743628283904
@@ -2191,11 +2191,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 189544484919894016
-    m_Localized: KASKADER
+    m_Localized: "P\u0141ASZCZKA"
     m_Metadata:
       m_Items: []
   - m_Id: 189544510102495232
-    m_Localized: "Ten zmodyfikowany jastrz\u0105b zabierze ci\u0119 w przestworza!"
+    m_Localized: "Wiedzia\u0142e\u015B, \u017Ce p\u0142aszczki potrafi\u0105 generowa\u0107 pr\u0105d elektryczny?"
     m_Metadata:
       m_Items: []
   - m_Id: 190294953174818816
@@ -2339,11 +2339,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000100
-    m_Localized: "Akrobacje na padzie"
+    m_Localized: Akrobacje na padzie
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000101
-    m_Localized: "Dr\u0105\u017cek: salta/beczki. Bumpery: obroty."
+    m_Localized: "Dr\u0105\u017Cek: salta/beczki. Bumpery: obroty."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000102
@@ -2351,87 +2351,87 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000103
-    m_Localized: "Modyfikatory menu: przytrzymaj podczas zatwierdzania lub nawigacji"
+    m_Localized: 'Modyfikatory menu: przytrzymaj podczas zatwierdzania lub nawigacji'
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000104
-    m_Localized: "<b>Shift</b> ({0}): poprzednia warto\u015b\u0107; listy po 5 pozycji; okr\u0105\u017cenia i rundy -3"
+    m_Localized: "<b>Shift</b> ({0}): poprzednia warto\u015B\u0107; listy po 5 pozycji; okr\u0105\u017Cenia i rundy -3"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000105
-    m_Localized: "<b>Ctrl</b> ({0}): okr\u0105\u017cenia i rundy -1"
+    m_Localized: "<b>Ctrl</b> ({0}): okr\u0105\u017Cenia i rundy -1"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000106
-    m_Localized: "<b>Alt</b> ({0}): okr\u0105\u017cenia i rundy +1"
+    m_Localized: "<b>Alt</b> ({0}): okr\u0105\u017Cenia i rundy +1"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000107
-    m_Localized: "STEROWANIE W LOCIE"
+    m_Localized: STEROWANIE W LOCIE
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000108
-    m_Localized: "KLASYCZNE"
+    m_Localized: KLASYCZNE
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000109
-    m_Localized: "OSOBNE"
+    m_Localized: OSOBNE
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000110
-    m_Localized: "Pu\u015b\u0107, aby skoczy\u0107."
+    m_Localized: "Pu\u015B\u0107, aby skoczy\u0107."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000111
-    m_Localized: "Pauza wy\u015bcigu."
+    m_Localized: "Pauza wy\u015Bcigu."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000112
-    m_Localized: "W\u0142\u0105cz/wy\u0142\u0105cz \u015bwiat\u0142a."
+    m_Localized: "W\u0142\u0105cz/wy\u0142\u0105cz \u015Bwiat\u0142a."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000113
-    m_Localized: "Otw\u00f3rz czat."
+    m_Localized: "Otw\xF3rz czat."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000114
-    m_Localized: "Przywr\u00f3\u0107 na tras\u0119."
+    m_Localized: "Przywr\xF3\u0107 na tras\u0119."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000115
-    m_Localized: "G\u00f3ra/d\u00f3\u0142: salta. Boki: beczki."
+    m_Localized: "G\xF3ra/d\xF3\u0142: salta. Boki: beczki."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000116
-    m_Localized: "Obr\u00f3t w lewo/prawo."
+    m_Localized: "Obr\xF3t w lewo/prawo."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000117
-    m_Localized: "Wy\u015blij szybk\u0105 wiadomo\u015b\u0107."
+    m_Localized: "Wy\u015Blij szybk\u0105 wiadomo\u015B\u0107."
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000118
-    m_Localized: "SKOK"
+    m_Localized: SKOK
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000119
-    m_Localized: "PAUZA"
+    m_Localized: PAUZA
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000120
-    m_Localized: "\u015aWIAT\u0141A"
+    m_Localized: "\u015AWIAT\u0141A"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000121
-    m_Localized: "DR\u0104\u017bEK AKROBACJI"
+    m_Localized: "DR\u0104\u017BEK AKROBACJI"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000122
-    m_Localized: "OBR\u00d3T W LEWO"
+    m_Localized: "OBR\xD3T W LEWO"
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000123
-    m_Localized: "OBR\u00d3T W PRAWO"
+    m_Localized: "OBR\xD3T W PRAWO"
     m_Metadata:
       m_Items: []
   references:

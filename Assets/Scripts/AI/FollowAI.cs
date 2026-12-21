@@ -223,6 +223,21 @@ namespace RVP
 			if (advance > 0 && advance < maxAdvance)
 				univProgress = next;
 		}
+		void UpdateUniversalProgressAfterReset(float previousProgress)
+		{
+			var referencePath = RaceManager.I.racingPaths[1].path;
+			var drivingPath = trackPathCreator.path;
+			// A reset may skip 300 m ahead (or fall back 200 m). The ordinary
+			// update's 200 m window and per-tick limit cannot follow that teleport.
+			// Move the projection window with the selected reset point instead.
+			float distanceScale = referencePath.length / Mathf.Max(0.001f, drivingPath.length);
+			float expected = Mathf.Clamp(univProgress + (progress - previousProgress) * distanceScale,
+				0, referencePath.length);
+			// Keep the projection local to this part of the lap, including at
+			// crossings and the start/pit exit; do not wrap through the finish.
+			univProgress = referencePath.GetClosestPointOnPath(tr.position,
+				Mathf.Max(0, expected - 100f), Mathf.Min(referencePath.length, expected + 100f));
+		}
 		void OutOfPits(bool resetProgress = true)
 		{
 			if (pitsPathCreator)
@@ -660,9 +675,9 @@ namespace RVP
 				yield break;
 			resetRoutineActive = true;
 			vp.ActiveRailbar?.Release(vp);
-			Debug.LogWarning($"[FollowAI] Reset on track: cause={resetCause}, overRoad={overRoad}, " +
-				$"outOfTrackTime={outOfTrackTime:F2}, rolledOverTime={rolledOverTime:F2}, " +
-				$"lowSpeedTime={lowSpeedTime:F2}, position={tr.position:F2}", vp);
+			// Debug.LogWarning($"[FollowAI] Reset on track: cause={resetCause}, overRoad={overRoad}, " +
+			// 	$"outOfTrackTime={outOfTrackTime:F2}, rolledOverTime={rolledOverTime:F2}, " +
+			// 	$"lowSpeedTime={lowSpeedTime:F2}, position={tr.position:F2}", vp);
 
 			vp.customCam = null;
 
@@ -701,6 +716,7 @@ namespace RVP
 
 			bool skate = F.I.gameMode == GameMode.Skate;
 			resetInPlace &= skate;
+			float previousProgress = progress;
 			float maxResetDistance = skate ? trackPathCreator.path.length : ResetDistanceBeforeFinish();
 			progress = skate ? GetDist(trackPathCreator)
 				: Mathf.Clamp(progress + 5, 0, maxResetDistance);
@@ -772,7 +788,7 @@ namespace RVP
 			if (skate)
 				univProgress = GetDist(RaceManager.I.racingPaths[1]);
 			else
-				UpdateUniversalProgress();
+				UpdateUniversalProgressAfterReset(previousProgress);
 
 			vp.antenna?.Reset();
 			//rb.angularVelocity = Vector3.zero;
