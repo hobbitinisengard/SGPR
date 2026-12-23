@@ -627,7 +627,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70863850045440
-    m_Localized: STUNT GP REMASTERED\n\nProgramming  - @viatrufka\nmusic here & tracks - DJ Mistone (@luckygoose)\ntracks - @Arkhnen\n\nSPECIAL THANKS\n\n martin (forum.xen-tax.com) - for format .PMD v.1.82 and tools \n\n@Halamix2, @TushkaN - for format .PMD v.1.62\n\n@Dreiji - for original vehicle physics
+    m_Localized: STUNT GP REMASTERED\n\nProgramming  - @viatrufka\nMusic and tracks - DJ Mistone (@luckygoose)\nTracks - @Arkhnen\nTracks and car models - @Unklok, @25kubalok\n\nSPECIAL THANKS\n\n martin (forum.xen-tax.com) - for format .PMD v.1.82 and tools \n\n@Halamix2, @TushkaN - for format .PMD v.1.62\n\n@Dreiji - for original vehicle physics
     m_Metadata:
       m_Items: []
   - m_Id: 71441426677760
@@ -2199,11 +2199,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 189544484919894016
-    m_Localized: STINGRAY
+    m_Localized: RAY
     m_Metadata:
       m_Items: []
   - m_Id: 189544510102495232
-    m_Localized: Did you know that rays generate electricity?
+    m_Localized: Did you know that rays can generate electricity?
     m_Metadata:
       m_Items: []
   - m_Id: 190294953174818816
