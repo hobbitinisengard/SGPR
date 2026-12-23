@@ -742,6 +742,18 @@ namespace RVP
 					sourceWheelLocal[i].x -= wheelProbeOffset.x;
 					sourceWheelLocal[i].z -= wheelProbeOffset.z;
 					sourceWheelLocal[i].y = commonWheelProbeY;
+				}
+				// The retail collision rig has the same lateral extent at both axles.
+				// Keeping the authored visual track here gave cars with narrow front
+				// wheels a tapered footprint: the wide rear caught a wall or track edge
+				// while the front slipped inside, wedging the car. Match the collision
+				// probes to the wider axle while leaving the rendered wheel mounts alone.
+				float sharedHalfTrack = 0;
+				for (int i = 0; i < 4; i++)
+					sharedHalfTrack = Mathf.Max(sharedHalfTrack, Mathf.Abs(sourceWheelLocal[i].x));
+				for (int i = 0; i < 4; i++)
+				{
+					sourceWheelLocal[i].x = (sourceWheelLocal[i].x < 0 ? -1 : 1) * sharedHalfTrack;
 					sourceProbeLocal[i] = sourceWheelLocal[i];
 				}
 				// Preserve the prefab's vertical origin offset for body probes, while
