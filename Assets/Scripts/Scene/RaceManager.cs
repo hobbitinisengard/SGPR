@@ -669,6 +669,8 @@ namespace RVP
 			}
 
 			RaceStartPrepared = true;
+			if (F.I.gameMode == GameMode.Multiplayer && Online.I && Online.I.IsServer)
+				Online.I.PublishRaceStart(F.I.raceStartDate);
 			DemoSGPLogo.SetActive(F.I.s_spectator);
 			if (skate || splitScreen)
 				F.I.raceStartDate = DateTime.UtcNow.AddSeconds(CountDownSeq.startRaceCountdownSecs);

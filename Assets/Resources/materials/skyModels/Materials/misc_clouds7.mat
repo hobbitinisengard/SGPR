@@ -352,9 +352,9 @@ Material:
     - _ZTestTransparent: 4
     - _ZWrite: 1
     m_Colors:
-    - _Zenith: {r: 0.34118, g: 0.21569, b: 0.54902, a: 1}
-    - _Horizon: {r: 1.00000, g: 0.65098, b: 0.54510, a: 1}
-    - _CloudLight: {r: 1.00000, g: 0.82353, b: 0.72941, a: 1}
+    - _Zenith: {r: 0.22, g: 0.48, b: 0.81, a: 1}
+    - _Horizon: {r: 0.74, g: 0.88, b: 1, a: 1}
+    - _CloudLight: {r: 1, g: 0.995, b: 0.985, a: 1}
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _BaseColorMap_MipInfo: {r: 0, g: 0, b: 0, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}

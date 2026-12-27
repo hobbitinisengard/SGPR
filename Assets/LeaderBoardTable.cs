@@ -22,6 +22,15 @@ public class LeaderBoardTable : MonoBehaviour
 	readonly List<LocalRow> localRows = new();
 	readonly Dictionary<string, Transform> multiplayerRows = new();
 	GameObject localRowPrefab;
+	static string CarLabel(string carName, string tuningClass)
+	{
+		if (F.I.randomCars) return F.I.LocStr("Random");
+		string label = F.I.LocStr(carName);
+		if (tuningClass?.Length == 1 && "SABCDEF".Contains(tuningClass))
+			label += " (" + tuningClass + ")";
+		return label;
+	}
+
 	public void RefreshSplitScreen(GameObject prefab, int activePlayer)
 	{
 		if (!prefab) return;
@@ -53,7 +62,9 @@ public class LeaderBoardTable : MonoBehaviour
 			int index = order[i]; var player = players[index]; row.playerIndex = index;
 			row.root.name = player.name; row.root.SetSiblingIndex(i + 1);
 			row.driver.text = (index + 1) + "P  " + player.name;
-			row.car.text = F.I.randomCars ? F.I.LocStr("Random") : player.car >= 0 && player.car < F.I.cars.Length ? F.I.LocStr(F.I.cars[player.car].name) : "-";
+			row.car.text = player.car >= 0 && player.car < F.I.cars.Length
+				? CarLabel(F.I.cars[player.car].name, F.I.GetTuningClass(player.car, player))
+				: F.I.randomCars ? F.I.LocStr("Random") : "-";
 			if (F.I.teams) row.car.text += " / " + F.I.LocStr(player.sponsor.ToString());
 			float score = F.I.teams ? teamScores[player.sponsor] : championship ? player.Funds : player.score;
 			row.score.text = (championship ? "$ " : "") + score.ToString("N0");
@@ -156,10 +167,7 @@ public class LeaderBoardTable : MonoBehaviour
 		string carName = localPlayer ? F.I.cars[F.I.s_playerCarIdx].name : F.I.Car(player.carNameGet()).name;
 		string tuningClass = localPlayer ? ServerC.I.LocalTuningClass :
 			player.Data != null && player.Data.TryGetValue(ServerC.k_tuningClass, out var grade) ? grade.Value : string.Empty;
-		string carLabel = F.I.LocStr(carName);
-		if (!string.IsNullOrEmpty(tuningClass) && tuningClass.Length == 1 && "SABCDEF".Contains(tuningClass))
-			carLabel += " (" + tuningClass + ")";
-		newRow.GetChild(1).GetComponent<TextMeshProUGUI>().text = F.I.randomCars ? F.I.LocStr("Random") : carLabel;
+		newRow.GetChild(1).GetComponent<TextMeshProUGUI>().text = CarLabel(carName, tuningClass);
 
 		newRow.GetChild(2).GetComponent<TextMeshProUGUI>().text = (F.I.scoringType == ScoringType.Championship ? "$ " : "") + player.ScoreGet().ToString();
 		return newRow;

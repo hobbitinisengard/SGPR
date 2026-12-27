@@ -12,6 +12,7 @@ public class Online : NetworkBehaviour
 	readonly NetworkVariable<double> endraceDeadline = new();
 	public bool RaceStartDateReceived { get; private set; }
 	bool awaitingRaceStartDate;
+	double raceStartServerTime;
 	int raceStartRequestVersion;
 	float nextRaceStartRequest;
 	float nextLobbyParticipantCheck;
@@ -173,6 +174,40 @@ public class Online : NetworkBehaviour
 		RaceManager.I.StopRaceAfterTimeout();
 	}
 
+	public void PublishRaceStart(DateTime raceStartDate)
+	{
+		if (!IsServer || !IsSpawned || raceStartDate == DateTime.MinValue) return;
+		// ServerTime is monotonic and synchronized between peers, unlike wall
+		// clocks. Sending an absolute local DateTime made clock skew shift the
+		// countdown and could make clients begin after the host had already started.
+		double remaining = Math.Max(0, (raceStartDate - DateTime.UtcNow).TotalSeconds);
+		raceStartServerTime = NetworkManager.ServerTime.Time + remaining;
+		// Send at the same moment the host activates its countdown. Clients waiting
+		// for the host no longer depend on a request/response round trip.
+		BroadcastRacestartdateRpc(raceStartServerTime);
+	}
+	[Rpc(SendTo.NotServer)]
+	private void BroadcastRacestartdateRpc(double startServerTime, RpcParams ps = default)
+	{
+		if (ps.Receive.SenderClientId != Unity.Netcode.NetworkManager.ServerClientId ||
+			F.I.gameMode != GameMode.Multiplayer || F.I.actionHappening != ActionHappening.InRace ||
+			!RaceManager.I || !RaceManager.I.gameObject.activeInHierarchy) return;
+		ApplyRaceStartTime(startServerTime);
+	}
+	void ApplyRaceStartTime(double startServerTime)
+	{
+		if (IsServer) return;
+		awaitingRaceStartDate = false;
+		RaceStartDateReceived = true;
+		double remaining = Math.Max(0, startServerTime - NetworkManager.ServerTime.Time);
+		F.I.raceStartDate = DateTime.UtcNow.AddSeconds(remaining);
+		CountDownSeq.Countdown = (float)remaining;
+		// A delayed correction must never leave a positive, frozen countdown
+		// after its coroutine has already deactivated itself.
+		if (remaining > 0 && RaceManager.I.playerCar &&
+			RaceManager.I.hud.gameObject.activeInHierarchy && !RaceManager.I.RestartInProgress)
+			RaceManager.I.countDownSeq.gameObject.SetActive(true);
+	}
 	public void AskHostForRacestartdate()
 	{
 		awaitingRaceStartDate = true;
@@ -185,25 +220,17 @@ public class Online : NetworkBehaviour
 	{
 		if (!IsServer || !RaceManager.I || !RaceManager.I.gameObject.activeInHierarchy ||
 			RaceManager.I.RestartInProgress || F.I.actionHappening != ActionHappening.InRace ||
-			F.I.raceStartDate == DateTime.MinValue || !RaceManager.I.RaceStartPrepared) return;
-		TellRacestartdateRpc(F.I.raceStartDate, requestVersion,
+			raceStartServerTime <= 0 || !RaceManager.I.RaceStartPrepared) return;
+		TellRacestartdateRpc(requestVersion, raceStartServerTime,
 			RpcTarget.Single(ps.Receive.SenderClientId, RpcTargetUse.Temp));
 	}
 	[Rpc(SendTo.SpecifiedInParams)]
-	private void TellRacestartdateRpc(DateTime raceStartDate, int requestVersion, RpcParams ps)
+	private void TellRacestartdateRpc(int requestVersion, double startServerTime, RpcParams ps)
 	{
 		if (ps.Receive.SenderClientId != Unity.Netcode.NetworkManager.ServerClientId ||
-			requestVersion != raceStartRequestVersion || raceStartDate == DateTime.MinValue ||
+			requestVersion != raceStartRequestVersion || startServerTime <= 0 ||
 			F.I.gameMode != GameMode.Multiplayer || F.I.actionHappening != ActionHappening.InRace ||
 			!RaceManager.I || !RaceManager.I.gameObject.activeInHierarchy) return;
-		awaitingRaceStartDate = false;
-		RaceStartDateReceived = true;
-		F.I.raceStartDate = raceStartDate;
-		CountDownSeq.Countdown = (float)(raceStartDate - DateTime.UtcNow).TotalSeconds;
-		// A delayed correction must never leave a positive, frozen countdown
-		// after its coroutine has already deactivated itself.
-		if (CountDownSeq.Countdown > 0 && RaceManager.I.playerCar &&
-			RaceManager.I.hud.gameObject.activeInHierarchy && !RaceManager.I.RestartInProgress)
-			RaceManager.I.countDownSeq.gameObject.SetActive(true);
+		ApplyRaceStartTime(startServerTime);
 	}
 }

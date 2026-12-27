@@ -21,6 +21,21 @@ public class SplitScreenPlayerInfo
 	public Livery sponsor = Livery.TGR;
 	public int deviceId = -1;
 	public int keyboardProfile;
+
+	// Keep selections with the driver, independent of leaderboard order and shared car models.
+	readonly Dictionary<int, OriginalVehicleCarSetup> tuningByCar = new();
+	public IEnumerable<OriginalVehicleCarSetup> Tunings => tuningByCar.Values;
+
+	public OriginalVehicleCarSetup GetTuning(int carIndex)
+	{
+		tuningByCar.TryGetValue(carIndex, out var setup);
+		return setup;
+	}
+
+	public void SaveTuning(int carIndex, OriginalVehicleCarSetup setup)
+	{
+		tuningByCar[carIndex] = setup.Clone();
+	}
 }
 
 [Serializable]
@@ -76,6 +91,10 @@ public class SplitScreenSelector : TrackSelector
 	public Button playersButton, raceButton, lapsButton, raceTypeButton, rivalsButton, timeOfDayButton;
 	public Button sponsorBtn;
 	public Button teamsBtn;
+	public Button tuningBtn;
+	public TuningSelector tuningView;
+	public SplitScreenPlayerInfo TuningPlayer { get; private set; }
+	public InputAction TuningMove { get; private set; }
 	public TMP_Text teamsText;
 	public Button randomCarsButton, randomTracksButton, scoringButton, cpuLevelButton, catchupButton, roadTypeButton;
 	public TMP_Text roadTypeText;
@@ -120,6 +139,8 @@ public class SplitScreenSelector : TrackSelector
 				used.Add(player.deviceId + ":" + player.keyboardProfile);
 			}
 		GaragePlayerIndex = -1;
+		TuningPlayer = null;
+		TuningMove = null;
 		StartMenuInput();
 		ShowActivePlayerIcon();
 		BindUI();
@@ -130,7 +151,7 @@ public class SplitScreenSelector : TrackSelector
 	protected override void OnDisable()
 	{
 		base.OnDisable();
-		if (GaragePlayerIndex < 0)
+		if (GaragePlayerIndex < 0 && TuningPlayer == null)
 		{
 			StopMenuInput();
 			if (Icon1P2P) Icon1P2P.gameObject.SetActive(false);
@@ -294,6 +315,7 @@ public class SplitScreenSelector : TrackSelector
 	void ShowActivePlayerIcon()
 	{
 		RefreshSponsor();
+		if (tuningBtn) tuningBtn.interactable = tuningView && ValidPlayer(ActiveMenuPlayerIndex);
 		if (leaderboard) leaderboard.HighlightSplitScreenPlayer(ActiveMenuPlayerIndex);
 		if (!Icon1P2P || !ValidPlayer(ActiveMenuPlayerIndex)) return;
 		Icon1P2P.gameObject.SetActive(true);
@@ -406,7 +428,21 @@ public class SplitScreenSelector : TrackSelector
 		if (!IsMenuPlayerAllowed(index)) return;
 		ActiveMenuPlayerIndex = index; lastMenuSubmitFrame = Time.frameCount; ShowActivePlayerIcon();
 		if (GaragePlayerIndex >= 0) { if (carSelector) carSelector.BuySelectedVehicle(); return; }
-		if (garageBtn && EventSystem.current && EventSystem.current.currentSelectedGameObject == garageBtn.gameObject) OpenGarage();
+		if (!EventSystem.current) return;
+		var selected = EventSystem.current.currentSelectedGameObject;
+		if (garageBtn && selected == garageBtn.gameObject) OpenGarage();
+		else if (tuningBtn && selected == tuningBtn.gameObject && tuningBtn.IsInteractable()) OpenTuning();
+	}
+	void OpenTuning()
+	{
+		if (!tuningView || TuningPlayer != null || !ValidPlayer(ActiveMenuPlayerIndex)) return;
+		TuningPlayer = F.I.splitScreenPlayers[ActiveMenuPlayerIndex];
+		if (menuInputByPlayer.TryGetValue(ActiveMenuPlayerIndex, out var input))
+			TuningMove = InputSystem.GetDeviceById(TuningPlayer.deviceId) is Keyboard
+				? input.FindAction("Global/Move")
+				: input.FindAction(F.I.move2Ref.action.id.ToString()) ?? input.FindAction("Global/Move");
+		tuningView.prevView = thisView;
+		thisView.GoToView(tuningView);
 	}
 	public void OpenGarage()
 	{
@@ -474,6 +510,7 @@ public class SplitScreenSelector : TrackSelector
 		Bind(sponsorBtn, () => SwitchSponsor());
 		Bind(teamsBtn, () => SwitchTeams());
 		Bind(garageBtn, OpenGarage);
+		Bind(tuningBtn, OpenTuning);
 		for (int i = 0; i < playerRows.Length; i++)
 		{
 			int index = i; var row = playerRows[i]; if (row == null) continue;
@@ -552,6 +589,7 @@ public class SplitScreenSelector : TrackSelector
 		SetText(teamLabel, L("Teams") + ": " + L(F.I.teams ? "Yes" : "No"));
 		if (splitScreenEntryBtn) splitScreenEntryBtn.interactable = !MobileControls.Enabled && F.I.splitScreenPlayers.Count >= 2;
 		if (F.I.s_raceType == RaceType.Knockout) F.I.s_laps = F.I.s_cpuRivals + F.I.splitScreenPlayers.Count - 1;
+		if (tuningBtn) tuningBtn.interactable = tuningView && ValidPlayer(ActiveMenuPlayerIndex);
 		if (lapsButton) lapsButton.interactable = F.I.s_raceType != RaceType.Knockout;
 		SetText(splitScreenPlayersNumberText, L("SPLIT SCREEN PLAYERS") + ": " + F.I.splitScreenPlayers.Count);
 		SetText(raceTypeButtonText, L(F.I.s_raceType.ToString()));

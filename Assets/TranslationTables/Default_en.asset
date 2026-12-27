@@ -2202,8 +2202,16 @@ MonoBehaviour:
     m_Localized: RAY
     m_Metadata:
       m_Items: []
+  - m_Id: 206415391803998208
+    m_Localized: SPERMWHALE
+    m_Metadata:
+      m_Items: []
   - m_Id: 189544510102495232
     m_Localized: Did you know that rays can generate electricity?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 206415391803998209
+    m_Localized: Launch off the ramp and roll through the air in this low-slung stunt car.
     m_Metadata:
       m_Items: []
   - m_Id: 190294953174818816
@@ -2440,6 +2448,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 193400000000000123
     m_Localized: STUNT SPIN RIGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000124
+    m_Localized: "Graphics quality"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000125
+    m_Localized: "Low"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000126
+    m_Localized: "Medium"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000127
+    m_Localized: "High"
     m_Metadata:
       m_Items: []
   references:

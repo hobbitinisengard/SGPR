@@ -806,8 +806,11 @@ namespace RVP
 
 			yield return new WaitForSeconds(.5f); // wait for all the components to load
 
-			carConfig = Championships.Active && isCpuCar ? Championships.OpponentConfig(carNumber) :
-				new CarConfig(F.I.cars[carNumber].config);
+			if (F.I.gameMode == GameMode.Splitscreen && localPlayerIndex >= 0 && localPlayerIndex < F.I.splitScreenPlayers.Count)
+				carConfig = F.I.CreateSplitScreenCarConfig(carNumber, F.I.splitScreenPlayers[localPlayerIndex]);
+			else
+				carConfig = Championships.Active && isCpuCar ? Championships.OpponentConfig(carNumber) :
+					new CarConfig(F.I.cars[carNumber].config);
 			carConfig.Apply(this);
 			rb.isKinematic = wasKinematicBeforePhysicsSetup;
 
@@ -1258,6 +1261,22 @@ namespace RVP
 
 		// Loop through all wheel groups to check for wheel contacts
 
+		internal bool CanRequestResetOnTrack()
+		{
+			return Owner && followAI && !followAI.selfDriving &&
+				(raceBox == null || raceBox.enabled) &&
+				(ghost == null || ghost.hittable) &&
+				CountDownSeq.Countdown <= 0 && Time.timeScale > 0 && !F.I.gamePaused &&
+				!(F.I.gameMode == GameMode.Multiplayer && F.I.chat.texting) &&
+				Time.time - resetOnTrackTime > 5;
+		}
+		// Player-requested resets use the same eligibility rules in every mode.
+		// Automatic recovery callers keep using ResetOnTrack directly.
+		internal void RequestResetOnTrack()
+		{
+			if (CanRequestResetOnTrack())
+				ResetOnTrack();
+		}
 		internal void ResetOnTrack()
 		{
 			if (CountDownSeq.Countdown > 0)

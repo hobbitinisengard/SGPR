@@ -42,6 +42,11 @@ public class PlayerSettingsData
 	[JsonConverter(typeof(DecimalFormatJsonConverter), 1)]
 	public float sfxVol = 1;
 	public int fpsLimit = 60;
+#if UNITY_ANDROID && !UNITY_EDITOR
+	public RaceQuality graphicsQuality = RaceQuality.Low;
+#else
+	public RaceQuality graphicsQuality = RaceQuality.High;
+#endif
 	public bool vSync = true;
 	public string playerName = "";
 	public float deadzone = 0;
@@ -122,7 +127,7 @@ public class Info : MonoBehaviour
 	public Material emissiveRearDarker;
 	public Mesh sphereMesh;
 	public AudioMixer mainAudioMixer;
-	public const string VERSION = "0.7.33";
+	public const string VERSION = "0.7.34";
 	public bool minimized { get; private set; }
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
 	[DllImport("user32.dll")]
@@ -195,9 +200,11 @@ public class Info : MonoBehaviour
 #endif
 		}
 
+		ReadSettingsDataFromJson();
 		Application.targetFrameRate = playerData.fpsLimit;
 		QualitySettings.vSyncCount = playerData.vSync ? 1 : 0;
-		ReadSettingsDataFromJson();
+		playerData.graphicsQuality = RaceGraphics.Validate(playerData.graphicsQuality);
+		RaceGraphics.Apply(playerData.graphicsQuality);
 		PopulateSFXData();
 		LoadOriginalVehiclePartCatalog();
 		ReloadCarsData();
@@ -725,9 +732,26 @@ public class Info : MonoBehaviour
 		return originalVehiclePartCatalog?.GetPart(type, index);
 	}
 
+	public CarConfig CreateSplitScreenCarConfig(int carIndex, SplitScreenPlayerInfo player)
+	{
+		var config = new CarConfig(cars[carIndex].config);
+		config.originalParts = player.GetTuning(carIndex)?.Clone() ?? GetDefaultOriginalVehicleSetup(carIndex);
+		return config;
+	}
+
+	public string GetTuningClass(int carIndex, SplitScreenPlayerInfo player = null)
+	{
+		if (originalVehiclePartCatalog == null || cars == null || carIndex < 0 || carIndex >= cars.Length)
+			return string.Empty;
+		var setup = player != null ? player.GetTuning(carIndex) : cars[carIndex].config?.originalParts;
+		return originalVehiclePartCatalog.GetTuningClass(setup,
+			GetDefaultOriginalVehicleSetup(carIndex));
+	}
+
 	public OriginalVehicleCarSetup GetDefaultOriginalVehicleSetup(int carIndex)
 	{
-		return originalVehiclePartCatalog?.GetDefaultSetup(carIndex);
+		// SPERMWHALE shares SKY HAWK’s original parts setup (Car04).
+		return originalVehiclePartCatalog?.GetDefaultSetup(carIndex == 21 ? 3 : carIndex);
 	}
 
 	public void ReloadUserParts()
@@ -741,6 +765,8 @@ public class Info : MonoBehaviour
 					slot.selectedUserPartId = null;
 		}
 		foreach (Car car in cars ?? Array.Empty<Car>()) Reconcile(car.config?.originalParts);
+		foreach (var player in splitScreenPlayers)
+			foreach (var setup in player.Tunings) Reconcile(setup);
 		foreach (var vehicle in s_cars)
 			if (vehicle) { Reconcile(vehicle.carConfig?.originalParts); Reconcile(vehicle.originalPartsSetup); }
 	}
@@ -900,7 +926,8 @@ public class Info : MonoBehaviour
 				new ("car17",750000,4,9,7,CarGroup.Team, Livery.Team, "WORM MOBILE","Super Speedy Buggy!"),
 				new ("car18",1200000,3,10,10,CarGroup.Team, Livery.Itex, "FORMULA 17","Incredibly fast racing car."),
 				new ("car19",1200000,5,7,7,CarGroup.Team, Livery.Team, "TEAM MACHINE","The ultimate, hugely versatile stock car."),
-				new ("car20",700000,5,5,5,CarGroup.Speed, Livery.Caltex, "RAY","Did you know that rays generate electricity?")
+				new ("car20",700000,5,5,5,CarGroup.Speed, Livery.Caltex, "RAY","Did you know that rays generate electricity?"),
+				new ("car21",400000,8,5,6,CarGroup.Aero, Livery.TGR, "SPERMWHALE","Launch off the ramp and roll through the air in this low-slung stunt car.")
 			};
 		}
 		for (int i = 0; i < cars.Length; i++)

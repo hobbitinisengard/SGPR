@@ -11,7 +11,6 @@ namespace RVP
 	// Class for setting the input with the input manager
 	public class BasicInput : MonoBehaviour
 	{
-		static int pauseFrame = -1;
 		bool resetRequiresRelease;
 		VehicleParent vp;
 		[NonSerialized]
@@ -78,15 +77,6 @@ namespace RVP
 				resetRequiresRelease = true;
 			else if (Action(F.I.resetOnTrackInput)?.IsPressed() != true)
 				resetRequiresRelease = false;
-			if (vp.localPlayerIndex >= 0)
-			{
-				// Pause has its own action; Cancel (menu Back) only closes an open pause menu.
-				var pause = Action("Pause");
-				if (pause?.WasPressedThisFrame() == true && pauseFrame != Time.frameCount)
-				{ pauseFrame = Time.frameCount; RaceManager.I.hud.TogglePause(pause.activeControl?.device); }
-				else if (Action(F.I.escRef)?.WasPressedThisFrame() == true && pauseFrame != Time.frameCount)
-					RaceManager.I.hud.ClosePauseFromCancel(Action(F.I.escRef)?.activeControl?.device);
-			}
 			// Pause navigation remains available; vehicle actions do not.
 			if (Time.timeScale == 0)
 			{
@@ -201,10 +191,12 @@ namespace RVP
 					}
 					else
 						vp.SetStuntInputs(false, 0, 0, 0);
-					if (!resetRequiresRelease && (Action(F.I.resetOnTrackInput)?.ReadValue<float>() ?? 0) == 1
-						&& Time.time - vp.resetOnTrackTime > 5)
+					// Split-screen routes reset through SplitScreenRace so it always targets
+					// the car belonging to the player whose input fired.
+					if (F.I.gameMode != GameMode.Splitscreen && !resetRequiresRelease &&
+						(Action(F.I.resetOnTrackInput)?.ReadValue<float>() ?? 0) == 1)
 					{
-						vp.ResetOnTrack();
+						vp.RequestResetOnTrack();
 					}
 					vp.SetRoll(Action(F.I.rollInput)?.ReadValue<float>() ?? 0);
 

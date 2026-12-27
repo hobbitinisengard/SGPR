@@ -1,9 +1,39 @@
 fileFormatVersion: 2
 guid: b27cf2b228598a64eab01577589c80f2
 ModelImporter:
-  serializedVersion: 22200
+  serializedVersion: 24600
   internalIDToNameTable: []
   externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C18 Barrel
+    second: {fileID: 2100000, guid: be914d844ffe23c4b97a6ea4449619c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C18 Disc
+    second: {fileID: 2100000, guid: fa3c09cdd1844bb448066257777be738, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C18 Grooves
+    second: {fileID: 2100000, guid: 0c38e03fa85a146469c5ebc827cf24ea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C18 Lip
+    second: {fileID: 2100000, guid: 56345e9ca59fb7f4bb1e83ebd484bd14, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C18 Recess
+    second: {fileID: 2100000, guid: 12bc68abb82bb1a40a5d14c2c08ba427, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C18 Rubber
+    second: {fileID: 2100000, guid: 6204cbbf36510d2429b1b95c6fc5a5e2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -27,19 +57,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: cars_misc_tyre2
-    second: {fileID: 2100000, guid: 51db31c5d8c032b48b299b6fa74a0a04, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: helmetColorA
     second: {fileID: 2100000, guid: 5c270a73328a99e439fec44a0cf3a17d, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: helmetColorB
-    second: {fileID: -1936601654626518120, guid: 145fe57700747ec448449eef490f1647,
-      type: 3}
+    second: {fileID: 2100000, guid: 8017f0ddf9f09ce499d7fa808d6402b7, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -60,6 +84,7 @@ ModelImporter:
     materialName: 0
     materialSearch: 1
     materialLocation: 1
+    searchTexturesGlobally: 1
   animations:
     legacyGenerateAnimations: 4
     bakeSimulation: 0
@@ -89,6 +114,8 @@ ModelImporter:
     addColliders: 0
     useSRGBMaterialColor: 1
     sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
     importPhysicalCameras: 1
     importVisibility: 0
     importBlendShapes: 1
@@ -107,6 +134,11 @@ ModelImporter:
     maxBonesPerVertex: 4
     minBoneWeight: 0.001
     optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
     meshOptimizationFlags: -1
     indexFormat: 0
     secondaryUVAngleDistortion: 8
@@ -126,6 +158,7 @@ ModelImporter:
     legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
     blendShapeNormalImportMode: 1
     normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 1
   referencedClips: []
   importAnimation: 1
   humanDescription:

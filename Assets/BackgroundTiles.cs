@@ -95,11 +95,11 @@ public class BackgroundTiles : MonoBehaviour
 	{
 		Vector2 pos = rt.anchoredPosition;
 
-		if (Mathf.Abs(pos.x) >= tileDimensions.x)
-			pos = Vector2.zero;
-
+		// Preserve the fractional displacement when the tiled background wraps.
 		pos += movementDir * speed * baseSpeed * Time.deltaTime;
-		transform.localPosition = pos;
+		pos.x %= tileDimensions.x;
+		pos.y %= tileDimensions.y;
+		rt.anchoredPosition = pos;
 	}
 	public void RandomizeMovement()
 	{

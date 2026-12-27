@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RVP;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -32,6 +33,9 @@ public sealed class SplitScreenRace : MonoBehaviour
 	Rect cameraRect;
 	int cameraMask;
 	bool ending;
+	int pauseHandledFrame = -1;
+	readonly MoveDirection[] pauseNavigationDirection = new MoveDirection[MaxPlayers];
+	readonly float[] pauseNavigationRepeatTime = new float[MaxPlayers];
 	public static InputDevice[] AvailableDevices() => InputSystem.devices
 		.Where(device => device is Keyboard || device is Gamepad || device is Joystick).ToArray();
 	public static bool ValidatePlayers(out string error)
@@ -154,15 +158,124 @@ public sealed class SplitScreenRace : MonoBehaviour
 	}
 	static Rect Viewport(int index, int count)
 	{
-		if (count == 2) return new Rect(0, index == 0 ? 0.5f : 0, 1, 0.5f);
-		if (count == 3 && index == 0) return new Rect(0, 0.5f, 1, 0.5f);
-		if (count == 3) return new Rect((index - 1) * 0.5f, 0, 0.5f, 0.5f);
+		// Prefer a vertical screen division first. On 16:9 displays this keeps
+		// side-by-side views wide enough to see the cars and racing line.
+		if (count == 2) return new Rect(index == 0 ? 0 : 0.5f, 0, 0.5f, 1);
+		if (count == 3 && index == 0) return new Rect(0, 0, 0.5f, 1);
+		if (count == 3) return new Rect(0.5f, index == 1 ? 0.5f : 0, 0.5f, 0.5f);
 		// Balance rows and use the whole screen, including an incomplete final row.
 		int rows = count <= 6 ? 2 : 3;
 		int columns = Mathf.CeilToInt(count / (float)rows);
 		int row = index / columns;
 		int inRow = Mathf.Min(columns, count - row * columns);
 		return new Rect((index % columns) / (float)inRow, 1 - (row + 1f) / rows, 1f / inRow, 1f / rows);
+	}
+	void HandlePlayerControlActions()
+	{
+		if (F.I.playerInputs == null || race == null || !race.hud) return;
+		var pauseMenu = race.hud.pauseMenu;
+		bool endraceActive = race.hud.endraceTimer &&
+			race.hud.endraceTimer.gameObject.activeInHierarchy;
+		if (!pauseMenu || !pauseMenu.gameObject.activeSelf)
+		{
+			Array.Clear(pauseNavigationDirection, 0, pauseNavigationDirection.Length);
+			Array.Clear(pauseNavigationRepeatTime, 0, pauseNavigationRepeatTime.Length);
+		}
+		for (int i = 0; i < F.I.playerInputs.Length; i++)
+		{
+			// RaceBox disables itself when that player finishes. A finished player
+			// may still watch the remaining cars, but cannot pause or reset their own.
+			if (i < Cars.Length && Cars[i] && Cars[i].raceBox && !Cars[i].raceBox.enabled) continue;
+			var input = F.I.playerInputs[i];
+			if (!input || !input.actions) continue;
+			var pause = input.actions.FindAction("Pause");
+			var cancel = input.actions.FindAction(F.I.escRef.action.id.ToString());
+			bool pausePressed = pause != null && pause.WasPressedThisFrame();
+			bool cancelPressed = cancel != null && cancel.WasPressedThisFrame();
+			bool pauseChanged = false;
+			if ((pausePressed || cancelPressed) && pauseMenu && pauseHandledFrame != Time.frameCount)
+			{
+				bool open = pauseMenu.gameObject.activeSelf;
+				// While the first finisher's post-race countdown is running, nobody may
+				// open the shared pause menu. An already-open menu can still be closed.
+				if ((pausePressed && (!endraceActive || open)) || (cancelPressed && open))
+				{
+					var device = (pausePressed ? pause : cancel).activeControl?.device;
+					// The pause menu and Time.timeScale are shared by all local players.
+					// Consume both actions together so a key bound to both Pause and Cancel
+					// cannot open and immediately close the menu in the same frame.
+					pauseHandledFrame = Time.frameCount;
+					race.hud.TogglePause(device);
+					pauseChanged = true;
+				}
+			}
+
+			if (!pauseChanged && pauseHandledFrame != Time.frameCount && pauseMenu && pauseMenu.gameObject.activeSelf && i > 0)
+				HandlePauseNavigation(i, input);
+
+			if (i >= Cars.Length || !Cars[i] || Time.timeScale <= 0 || F.I.gamePaused ||
+				CountDownSeq.Countdown > 0 || (F.I.gameMode == GameMode.Multiplayer && F.I.chat.texting)) continue;
+			var reset = input.actions.FindAction(F.I.resetOnTrackInput.action.id.ToString());
+			if (reset != null && reset.WasPressedThisFrame())
+				Cars[i].RequestResetOnTrack();
+		}
+	}
+	void HandlePauseNavigation(int playerIndex, PlayerInput input)
+	{
+		// The main UI module is paired with player one. Other local devices use
+		// their own remapped gameplay/UI actions and forward navigation to the
+		// shared EventSystem, just like SplitScreenSelector does in its menus.
+		MoveDirection direction = MoveDirection.None;
+		var player = F.I.splitScreenPlayers[playerIndex];
+		var device = InputSystem.GetDeviceById(player.deviceId);
+		var globalMove = F.I.enterRef.action.actionMap.FindAction("Move");
+		// After a race the shared menu PlayerInput can become paired with the
+		// second player's device. In that case the UI module already handles
+		// its movement; forwarding it again would advance two menu entries.
+		bool mainUiHandlesMove = globalMove != null && globalMove.enabled &&
+			globalMove.activeControl != null && globalMove.activeControl.device == device &&
+			globalMove.controls.Contains(globalMove.activeControl);
+		Vector2 move = mainUiHandlesMove ? Vector2.zero : device is Keyboard
+			? input.actions.FindAction(F.I.driveRef.action.id.ToString())?.ReadValue<Vector2>() ?? Vector2.zero
+			: input.actions.FindAction("Move")?.ReadValue<Vector2>() ?? Vector2.zero;
+		if (move.sqrMagnitude >= .25f)
+		{
+			if (Mathf.Abs(move.x) > Mathf.Abs(move.y))
+				direction = move.x > 0 ? MoveDirection.Right : MoveDirection.Left;
+			else
+				direction = move.y > 0 ? MoveDirection.Up : MoveDirection.Down;
+		}
+		var eventSystem = EventSystem.current;
+		var selected = eventSystem ? eventSystem.currentSelectedGameObject : null;
+		float now = Time.unscaledTime;
+		if (direction == MoveDirection.None)
+		{
+			pauseNavigationDirection[playerIndex] = MoveDirection.None;
+			pauseNavigationRepeatTime[playerIndex] = 0;
+		}
+		else
+		{
+			bool sameDirection = pauseNavigationDirection[playerIndex] == direction;
+			if (!sameDirection || now >= pauseNavigationRepeatTime[playerIndex])
+			{
+				pauseNavigationDirection[playerIndex] = direction;
+				pauseNavigationRepeatTime[playerIndex] = now + (sameDirection ? .12f : .45f);
+				if (selected)
+				{
+					var data = new AxisEventData(eventSystem) { moveDir = direction, moveVector = move.normalized };
+					ExecuteEvents.Execute(selected, data, ExecuteEvents.moveHandler);
+				}
+			}
+		}
+		var submit = input.actions.FindAction(F.I.enterRef.action.id.ToString());
+		var globalSubmit = F.I.enterRef.action;
+		bool mainUiHandlesSubmit = globalSubmit.enabled && globalSubmit.activeControl != null &&
+			globalSubmit.activeControl.device == device;
+		if (!mainUiHandlesSubmit && submit != null && submit.WasPressedThisFrame())
+		{
+			selected = eventSystem ? eventSystem.currentSelectedGameObject : null;
+			if (selected) ExecuteEvents.Execute(selected, new BaseEventData(eventSystem), ExecuteEvents.submitHandler);
+		}
 	}
 	public void Bind(VehicleParent car)
 	{
@@ -195,6 +308,7 @@ public sealed class SplitScreenRace : MonoBehaviour
 	public void RemoveProgress(VehicleParent car) { if (huds != null) foreach (var hud in huds) if (hud) hud.RemoveFromProgressBar(car); }
 	void Update()
 	{
+		HandlePlayerControlActions();
 		if (huds != null && (Screen.width != screenWidth || Screen.height != screenHeight ||
 			(viewports[0].rect.size - viewportSize).sqrMagnitude > .01f)) ResizeHuds();
 		if (ending || Cars.Length == 0 || Cars.Any(car => !car)) return;
@@ -264,6 +378,9 @@ public sealed class SplitScreenRace : MonoBehaviour
 		F.I.playerInputs = new PlayerInput[MaxPlayers];
 		ownedObjects.Clear(); sharedHudElements.Clear(); Cars = Array.Empty<VehicleParent>(); huds = null; cameras = null; hudVisibility = null;
 		spectatorInfoVisibility = null; originalInfoIgnoreParent = null; previousSpectatorDirection = null;
+		Array.Clear(pauseNavigationDirection, 0, pauseNavigationDirection.Length);
+		Array.Clear(pauseNavigationRepeatTime, 0, pauseNavigationRepeatTime.Length);
+		pauseHandledFrame = -1;
 		if (I == this) I = null;
 	}
 }

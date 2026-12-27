@@ -2194,8 +2194,16 @@ MonoBehaviour:
     m_Localized: "P\u0141ASZCZKA"
     m_Metadata:
       m_Items: []
+  - m_Id: 206415391803998208
+    m_Localized: SPERMWHALE
+    m_Metadata:
+      m_Items: []
   - m_Id: 189544510102495232
     m_Localized: "Wiedzia\u0142e\u015B, \u017Ce p\u0142aszczki potrafi\u0105 generowa\u0107 pr\u0105d elektryczny?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 206415391803998209
+    m_Localized: "Wybij si\u0119 z rampy i wykonaj beczk\u0119 za kierownic\u0105 tego niskiego auta kaskaderskiego."
     m_Metadata:
       m_Items: []
   - m_Id: 190294953174818816
@@ -2432,6 +2440,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 193400000000000123
     m_Localized: "OBR\xD3T W PRAWO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000124
+    m_Localized: "Jakość grafiki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000125
+    m_Localized: "Niska"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000126
+    m_Localized: "Średnia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193400000000000127
+    m_Localized: "Wysoka"
     m_Metadata:
       m_Items: []
   references:

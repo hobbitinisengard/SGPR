@@ -12,6 +12,7 @@ using Unity.Netcode.Transports.UTP;
 using Unity.Networking.Transport.Relay;
 using System.Linq;
 using System;
+using System.Globalization;
 using Random = UnityEngine.Random;
 using System.Collections.Concurrent;
 using RVP;
@@ -48,6 +49,8 @@ public class ServerC : MonoBehaviour
 	public const string k_actionHappening = "ah";
 	public const string k_lobbyCode = "lc";
 	public const string k_gameVer = "gv";
+	public const string k_openedUtc = "openedUtc";
+	public const int serverListVisibilityDelayMs = 5000;
 	public NetworkManager networkManager;
 	public LobbyEventCallbacks callbacks = new();
 	string callbacksLobbyId = "";
@@ -591,6 +594,7 @@ public class ServerC : MonoBehaviour
 		try
 		{
 			string relayJoinCode = await StartRelay();
+			long openedUtcMilliseconds = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
 			CreateLobbyOptions options = new()
 			{
@@ -605,6 +609,11 @@ public class ServerC : MonoBehaviour
 					{  k_relayCode, new DataObject(
 						visibility:DataObject.VisibilityOptions.Public,
 						value:relayJoinCode)
+					},
+					{
+						k_openedUtc, new DataObject(
+							visibility: DataObject.VisibilityOptions.Public,
+							value: openedUtcMilliseconds.ToString(CultureInfo.InvariantCulture))
 					},
 					{
 						k_actionHappening, new DataObject(
@@ -699,17 +708,7 @@ public class ServerC : MonoBehaviour
 	{
 		QueuePlayerValue(k_Name, name);
 	}
-	public string LocalTuningClass
-	{
-		get
-		{
-			int index = F.I.s_playerCarIdx;
-			if (F.I.originalVehiclePartCatalog == null || F.I.cars == null || index < 0 || index >= F.I.cars.Length)
-				return string.Empty;
-			return F.I.originalVehiclePartCatalog.GetTuningClass(F.I.cars[index].config?.originalParts,
-				F.I.GetDefaultOriginalVehicleSetup(index));
-		}
-	}
+	public string LocalTuningClass => F.I.GetTuningClass(F.I.s_playerCarIdx);
 	public void CarNameSet()
 	{
 		QueuePlayerValue(k_tuningClass, LocalTuningClass);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading.Tasks;
 using TMPro;
 using Unity.Services.Lobbies;
@@ -82,8 +83,16 @@ public class ServerList : MonoBehaviour
 			QueryResponse lobbies = await Lobbies.Instance.QueryLobbiesAsync(options);
 
 
+			long nowUtcMilliseconds = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 			foreach (var lobby in lobbies.Results)
 			{
+				// Keep a newly opened host off the public list briefly so players see a
+				// stable entry. Older lobbies without the published timestamp remain visible.
+				if (lobby.Data != null && lobby.Data.TryGetValue(ServerC.k_openedUtc, out var openedData) &&
+					long.TryParse(openedData?.Value, NumberStyles.Integer, CultureInfo.InvariantCulture,
+						out long openedUtcMilliseconds) &&
+					nowUtcMilliseconds - openedUtcMilliseconds < ServerC.serverListVisibilityDelayMs)
+					continue;
 				var newRow = Instantiate(rowPrefab, content).transform;
 				newRow.name = lobby.Id;
 				newRow.GetChild(0).GetChild(0).GetComponent<Image>().sprite = lobby.HasPassword ? padlock : knob;

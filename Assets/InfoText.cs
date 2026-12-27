@@ -48,7 +48,7 @@ public class InfoText : MonoBehaviour
     private void Awake()
     {
         EnsureInitialized();
-        SetBottomTextPos(msgHiddenPos);
+        SetVisibility(0f);
         gameObject.SetActive(true);
     }
 	private void OnEnable()
@@ -64,8 +64,17 @@ public class InfoText : MonoBehaviour
         showingCo = null;
 		liveMessages.Clear();
 		curMsgInQueue = null;
-		newPosY = msgHiddenPos;
-		SetBottomTextPos(newPosY);
+		SetVisibility(0f);
+	}
+	bool FadeOnly => F.I && F.I.gameMode == GameMode.Splitscreen;
+	void SetVisibility(float visibility)
+	{
+		bool fade = FadeOnly;
+		newPosY = fade ? msgVisiblePos : Mathf.Lerp(msgHiddenPos, msgVisiblePos, visibility);
+		if (infoText_rt.anchoredPosition.y != newPosY)
+			SetBottomTextPos(newPosY);
+		// Renderer alpha also fades the outline, independently of the message color.
+		infoText.canvasRenderer.SetAlpha(fade ? visibility : 1f);
 	}
 	IEnumerator BottomTextShowing()
 	{
@@ -78,8 +87,7 @@ public class InfoText : MonoBehaviour
 			while(timer <= bottomTextAnim.Duration())
 			{
 				infoText.text = curMsgInQueue.text;
-				newPosY = Mathf.Lerp(msgHiddenPos, msgVisiblePos, bottomTextAnim.Evaluate(timer));
-				SetBottomTextPos(newPosY);
+				SetVisibility(bottomTextAnim.Evaluate(timer));
 				infoText.color = timer % 1f > 0.5f ? F.I.yellow : F.I.red;
 
 				timer += Time.deltaTime;
@@ -87,7 +95,7 @@ public class InfoText : MonoBehaviour
 			}
 			curMsgInQueue = null;
 		}
-		SetBottomTextPos(msgHiddenPos);
+		SetVisibility(0f);
 		showing = false;
 	}
 	

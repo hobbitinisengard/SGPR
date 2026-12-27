@@ -31,9 +31,19 @@ public class ViewSwitcher : MonoBehaviour
 	private void Awake()
 	{
 		F.I.viewSwitcher = this;
+		SetWorldRendering(world && world.activeInHierarchy);
 		menuMusic = GetComponent<AudioSource>();
 		duration = dimCurve.keys[dimCurve.length - 1].time;
 	}
+	// MainCamera stays active behind the overlay menu in Demo.
+	void SetWorldRendering(bool active)
+	{
+		var camera = Camera.main;
+		if (camera)
+			RaceGraphics.ConfigureCamera(camera, active);
+		if (!active) RenderSettings.fog = false;
+	}
+
 	public void SwitchBackgroundTo(in Sprite sprite) => background.SwitchBackgroundTo(sprite);
 	IEnumerator Transition(bool cleanUp)
 	{
@@ -50,6 +60,8 @@ public class ViewSwitcher : MonoBehaviour
 					CleanUp();
 				}
 				viewA.SetActive(false);
+				if (viewA == world || viewB == world)
+					SetWorldRendering(viewB == world);
 				viewB.SetActive(true);
 				SetBlacknessColor(1);
 			}

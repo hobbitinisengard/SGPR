@@ -59,7 +59,12 @@ public class TuningSelector : MainMenuView
 	Coroutine barsAndRadialCo;
 	bool loading;
 	bool OnlineMultiplayer => F.I && F.I.gameMode == GameMode.Multiplayer;
-	bool MultiplayerFundsRequired => OnlineMultiplayer && F.I.scoringType == ScoringType.Championship;
+	SplitScreenPlayerInfo LocalPlayer => F.I.gameMode == GameMode.Splitscreen && SplitScreenSelector.I
+		? SplitScreenSelector.I.TuningPlayer : null;
+	int SelectedCarIndex => LocalPlayer?.car ?? F.I.s_playerCarIdx;
+	bool MultiplayerTuning => OnlineMultiplayer || LocalPlayer != null;
+	bool MultiplayerFundsRequired => MultiplayerTuning && F.I.scoringType == ScoringType.Championship;
+	int MultiplayerFunds => LocalPlayer?.Funds ?? ServerC.I.PlayerMe?.ScoreGet() ?? 0;
 
 	public OriginalVehiclePartDefinition SelectedPart => rows.Count == 0 ? null :
 		rows[selectedRow].parts[rows[selectedRow].selectedIndex];
@@ -102,7 +107,7 @@ public class TuningSelector : MainMenuView
 
 	void Update()
 	{
-		if (!loading && F.I && (loadedCarIndex != F.I.s_playerCarIdx || (catalog != null && loadedPartsVersion != catalog.UserPartsVersion)))
+		if (!loading && F.I && (loadedCarIndex != SelectedCarIndex || (catalog != null && loadedPartsVersion != catalog.UserPartsVersion)))
 			Reload();
 	}
 
@@ -122,12 +127,13 @@ public class TuningSelector : MainMenuView
 	{
 		while (!F.I || F.I.originalVehiclePartCatalog == null || F.I.cars == null || F.I.cars.Length == 0)
 			yield return null;
-		loadedCarIndex = Mathf.Clamp(F.I.s_playerCarIdx, 0, F.I.cars.Length - 1);
+		loadedCarIndex = Mathf.Clamp(SelectedCarIndex, 0, F.I.cars.Length - 1);
 		while (F.I.cars[loadedCarIndex].config == null)
 			yield return null;
 		if (navigationAction == null && F.I.move2Ref != null)
 		{
-			navigationAction = F.I.move2Ref.action;
+			navigationAction = LocalPlayer != null && SplitScreenSelector.I.TuningMove != null
+				? SplitScreenSelector.I.TuningMove : F.I.move2Ref.action;
 			navigationAction.performed += CalculateTargetToSelect;
 		}
 		ResolveViewBindings();
@@ -140,7 +146,8 @@ public class TuningSelector : MainMenuView
 		F.I.ReloadUserParts();
 		catalog = F.I.originalVehiclePartCatalog;
 		loadedPartsVersion = catalog.UserPartsVersion;
-		carConfig = F.I.cars[loadedCarIndex].config;
+		carConfig = LocalPlayer != null ? F.I.CreateSplitScreenCarConfig(loadedCarIndex, LocalPlayer)
+			: F.I.cars[loadedCarIndex].config;
 		OriginalVehicleCarSetup allowedSetup = F.I.GetDefaultOriginalVehicleSetup(loadedCarIndex);
 		carConfig.EnsureOriginalParts(allowedSetup);
 		BuildRows(allowedSetup);
@@ -218,7 +225,7 @@ public class TuningSelector : MainMenuView
 			if (!Championships.Active)
 			{
 				var equipped = catalog.GetSelectedPart(carConfig.originalParts, slot.type);
-				if (!OnlineMultiplayer)
+				if (!MultiplayerTuning)
 					parts.RemoveAll(part => part.id != equipped?.id && !F.I.IsOriginalVehiclePartUnlocked(part));
 				// A custom car setup can equip a stock part outside its usual catalog range.
 				if (equipped != null && !parts.Exists(part => part.id == equipped.id))
@@ -356,7 +363,7 @@ public class TuningSelector : MainMenuView
 
 	void RemoveUnequippedLockedParts(PartRow row)
 	{
-		if (OnlineMultiplayer) return;
+		if (MultiplayerTuning) return;
 		string equippedId = carConfig.originalParts.GetSlot(row.type)?.SelectedPartId;
 		for (int i = row.parts.Count - 1; i >= 0; i--)
 		{
@@ -390,10 +397,10 @@ public class TuningSelector : MainMenuView
 		if (MultiplayerFundsRequired)
 		{
 			SetMoneyValue(PartPricesUI.transform.GetChild(0).gameObject, Championships.PartPrice(part));
-			SetMoneyValue(PartPricesUI.transform.GetChild(1).gameObject, ServerC.I.PlayerMe?.ScoreGet() ?? 0);
-			// Online credits unlock equipment by threshold; nothing is bought or sold.
+			SetMoneyValue(PartPricesUI.transform.GetChild(1).gameObject, MultiplayerFunds);
+			// Multiplayer funds unlock equipment by threshold; nothing is bought or sold.
 			bool installedPart = carConfig.originalParts?.GetSlot(part.type)?.SelectedPartId == part.id;
-			bool affordable = installedPart || (ServerC.I.PlayerMe?.ScoreGet() ?? 0) >= Championships.PartPrice(part);
+			bool affordable = installedPart || MultiplayerFunds >= Championships.PartPrice(part);
 			SetMoneyValue(PartPricesUI.transform.GetChild(2).gameObject, 0, affordable ? F.I.green : F.I.red);
 			return;
 		}
@@ -423,7 +430,7 @@ public class TuningSelector : MainMenuView
 		if (carConfig.originalParts == null) return;
 		if (MultiplayerFundsRequired &&
 			carConfig.originalParts.GetSlot(part.type)?.SelectedPartId != part.id &&
-			(ServerC.I.PlayerMe?.ScoreGet() ?? 0) < Championships.PartPrice(part))
+			MultiplayerFunds < Championships.PartPrice(part))
 		{
 			PlaySFX("fe-warning");
 			return;
@@ -432,7 +439,11 @@ public class TuningSelector : MainMenuView
 		if (slot == null || slot.SelectedPartId == part.id ||
 			!carConfig.originalParts.TrySelectPart(part)) return;
 		carConfig.MarkModified();
-		//PlaySFX("fe-dialogconfirm");
+		if (LocalPlayer != null)
+		{
+			LocalPlayer.SaveTuning(loadedCarIndex, carConfig.originalParts);
+			return;
+		}
 		VehicleParent player = RaceManager.I ? RaceManager.I.playerCar : null;
 		if (player && player.Owner && player.carNumber == loadedCarIndex)
 		{

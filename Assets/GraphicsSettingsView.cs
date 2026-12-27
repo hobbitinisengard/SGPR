@@ -13,6 +13,7 @@ public class GraphicsSettingsView : MonoBehaviour
 	public TMP_Text musicText;
 	public TMP_Text sfxText;
 	public TMP_Text clappingText;
+	public TMP_Text levelOfDetailText;
 	private void OnEnable()
 	{
 		SwitchLang(true);
@@ -22,7 +23,23 @@ public class GraphicsSettingsView : MonoBehaviour
 		SwitchSFXVol(true);
 		SwitchClapping(true);
 		SwitchFPSLimiter(true);
+		SwitchLevelOfDetail(true);
 	}
+
+	public void SwitchLevelOfDetail(bool init)
+	{
+		var settings = F.I.playerData;
+		if (!init)
+		{
+			int direction = F.I.shiftRef.action.ReadValue<float>() > 0.5f ? -1 : 1;
+			settings.graphicsQuality = (RaceQuality)F.Wraparound((int)settings.graphicsQuality + direction, 0, 2);
+			RaceGraphics.Apply(settings.graphicsQuality);
+		}
+		if (levelOfDetailText)
+			levelOfDetailText.text = F.I.LocStr("Graphics quality") + ": " +
+				F.I.LocStr("Quality " + settings.graphicsQuality);
+	}
+
 	private void OnDisable()
 	{
 		F.I.SaveSettingsDataToJson();
