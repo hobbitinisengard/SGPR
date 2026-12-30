@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9dd8271d86f6423b87bf339308f6268e, type: 3}
   m_Name: GER_Night
   m_EditorClassIdentifier: Assembly-CSharp::EnvironmentNightLightingData
+  carProbes: {fileID: 25800002, guid: 635b185bf15469740b2da1627cfbd93d, type: 2}
   lightmaps:
   - {fileID: 2800000, guid: a551bcf3c3d079a46a92f1420cbe0d3f, type: 3}
   surfaces:

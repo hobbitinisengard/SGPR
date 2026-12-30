@@ -12,26 +12,56 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9dd8271d86f6423b87bf339308f6268e, type: 3}
   m_Name: ITA_Night
   m_EditorClassIdentifier: Assembly-CSharp::EnvironmentNightLightingData
+  carProbes: {fileID: 0}
   lightmaps:
   - {fileID: 2800000, guid: 835a26d7f24838d4a9b9a0e8b239ba6a, type: 3}
   - {fileID: 2800000, guid: 2a4a1342871dcad45bcff57a81cd2555, type: 3}
+  - {fileID: 2800000, guid: 67cff97d2a8fdc4438eed8ac586d2492, type: 3}
   surfaces:
   - path: 0
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.10645128, y: 0.10599917, z: 0.10103726, w: 0.14400616}
+    scaleOffset: {x: 0.10419925, y: 0.103314266, z: 0.065880775, w: 0.14986546}
   - path: 1
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.6311443, y: 0.631145, z: 0.00029893796, w: 0.00029893775}
+    scaleOffset: {x: 0.063572295, y: 0.0641326, z: 0.050244328, w: 0.2982908}
+  - path: 1/0
+    terrain: 0
+    lightmap: 1
+    scaleOffset: {x: 0.010832792, y: 0.01150984, z: 0.2582551, w: 0.18501006}
+  - path: 2
+    terrain: 0
+    lightmap: 1
+    scaleOffset: {x: 0.06844951, y: 0.06912982, z: 0.17915343, w: 0.1732936}
+  - path: 2/0
+    terrain: 0
+    lightmap: 1
+    scaleOffset: {x: 0.010832792, y: 0.011509839, z: 0.27290353, w: 0.20454131}
+  - path: 3
+    terrain: 0
+    lightmap: 1
+    scaleOffset: {x: 0.06355478, y: 0.0642288, z: 0.25338125, w: 0.37642774}
+  - path: 3/0
+    terrain: 0
+    lightmap: 1
+    scaleOffset: {x: 0.011813463, y: 0.012530825, z: 0.23286241, w: 0.23481265}
+  - path: 4
+    terrain: 0
+    lightmap: 1
+    scaleOffset: {x: 0.62431455, y: 0.62432116, z: 0.0003009869, w: 0.00030098492}
   - path: 8
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.045293566, y: 0.045133792, z: 0.02681838, w: 0.20552945}
+    scaleOffset: {x: 0.045293566, y: 0.045133792, z: 0.09420119, w: 0.5473263}
   - path: 9
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.008049044, y: 0.007970851, z: 0.58638644, w: 0.59419936}
+    scaleOffset: {x: 0.008049044, y: 0.007970851, z: 0.58345675, w: 0.5912697}
+  - path: 10
+    terrain: 0
+    lightmap: 2
+    scaleOffset: {x: 0.6871086, y: 0.6882228, z: 0.00028214869, w: 0.00028181443}
   - path: 11
     terrain: 0
     lightmap: 0
@@ -39,52 +69,52 @@ MonoBehaviour:
   - path: 12
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.019758614, y: 0.018975057, z: 0.26118976, w: 0.39400387}
+    scaleOffset: {x: 0.019758614, y: 0.018975057, z: 0.20064288, w: 0.32076168}
   - path: 13
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.004885505, y: 0.005918317, z: 0.28271338, w: 0.36865056}
+    scaleOffset: {x: 0.004885505, y: 0.005918317, z: 0.13818213, w: 0.59228337}
   - path: 14
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.019758614, y: 0.018975057, z: 0.2055257, w: 0.30025387}
+    scaleOffset: {x: 0.019758614, y: 0.018975057, z: 0.16548663, w: 0.5619726}
   - path: 15
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.004885505, y: 0.005918317, z: 0.13036963, w: 0.55615056}
+    scaleOffset: {x: 0.004885505, y: 0.005918317, z: 0.10986181, w: 0.47997868}
   - path: 17/0
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.06785912, w: 0.4789917}
+    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.48094505, w: 0.24071045}
   - path: 17/1
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.175281, w: 0.3618042}
+    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.13231225, w: 0.29735106}
   - path: 17/2
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.6049685, w: 0.59227294}
+    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.09422631, w: 0.49754637}
   - path: 17/3
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.0043825605, w: 0.4789917}
+    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.09813256, w: 0.4575073}
   - path: 17/4
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.0043825605, w: 0.14793701}
+    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.19578882, w: 0.4262573}
   - path: 17/5
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.5473513, w: 0.115710445}
+    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.34324974, w: 0.015124509}
   - path: 17/6
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.2631716, w: 0.37254637}
+    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.040515374, w: 0.1586792}
   - path: 17/7
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.09032006, w: 0.4164917}
+    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.16453882, w: 0.55028075}
   - path: 17/8
     terrain: 0
     lightmap: 1
-    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.378406, w: 0.42821044}
+    scaleOffset: {x: 0.002951522, y: 0.0030104576, z: 0.18407007, w: 0.2289917}

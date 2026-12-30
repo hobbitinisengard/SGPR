@@ -22,6 +22,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: C3 Sapphire
+    second: {fileID: 2100000, guid: 48e138aa12dd869489a51c787f1d1c3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: C3 Spoke
     second: {fileID: 2100000, guid: de20404cfda8e3f4abfe21f042c1d534, type: 2}
   - first:
@@ -39,6 +44,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: cars_car3_b3grid2
     second: {fileID: 2100000, guid: 11554d25088b86d43acb2e4c3d697f63, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: cars_car3_b3grid7
+    second: {fileID: 2100000, guid: a4dd32f23d4a3d44aa11f7b02eaf11e8, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

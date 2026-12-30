@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 using System;
 using Unity.Netcode;
 using Unity.Collections;
@@ -378,6 +379,7 @@ namespace RVP
 
 		Material rearLightsLighter;
 		Material rearLightsDarker;
+		readonly List<Material> lampMaterialInstances = new();
 		public GasMotor engine;
 		public Transform batteryLoadingParticleSystemParent;
 
@@ -576,14 +578,11 @@ namespace RVP
 			newMat.name = matName;
 			newMat.mainTexture = ImgPathToTexture2D(F.I.documentsSGPRpath + "textures/" + matName + ".jpg");
 
+			// Both lamp states keep the painted lens texture in the lit pass. The
+			// brake tint is brighter, but neither state replaces probe lighting
+			// with a constant emissive glow.
 			rearLightsLighter.mainTexture = newMat.mainTexture;
-			rearLightsLighter.SetTexture("_EmissionMap", newMat.mainTexture);
-			rearLightsLighter.SetColor("_EmissionColor", Color.red);
-			//rearLightsBrakeMaterial.color = new(1, 18/255f, 0);
 			rearLightsDarker.mainTexture = newMat.mainTexture;
-			// set emission texture
-			//rearLightsDarker.SetTexture("_EmissionMap", newMat.mainTexture);
-			//rearLightsDarker.SetColor("_EmissionColor", Color.gray);;
 
 			// assign to body
 			mr.material = newMat;
@@ -751,10 +750,64 @@ namespace RVP
 			//	roadColParent.GetChild(i).GetComponent<CapsuleCollider>().hasModifiableContacts = true;
 
 			F.I.s_cars.Add(this);
+			EnvironmentBakedLighting.BindVehicle(tr);
 
-			rearLightsLighter = new Material(Resources.Load<Material>($"materials/rearlights/lighter/grid1l"));
-			rearLightsDarker = new Material(Resources.Load<Material>($"materials/rearlights/darker/grid1d"));
+			rearLightsLighter = CreateLitLampMaterial(Resources.Load<Material>($"materials/rearlights/lighter/grid1l"), Color.darkRed);
+			rearLightsDarker = CreateLitLampMaterial(Resources.Load<Material>($"materials/rearlights/darker/grid1d"), new Color(.3f,0,0,1));
+			PrepareFrontLampMaterials();
 		}
+
+		// Vehicle probes illuminate the painted lamp texture through the normal lit
+		// pass. Emissive Standard materials bypass them and stay equally bright in
+		// dark rooms and under lamps, so keep per-car lit copies instead of mutating
+		// the shared material assets.
+		Material CreateLitLampMaterial(Material source, Color tint)
+		{
+			Material material = new Material(source);
+			material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+			if (material.HasProperty("_EmissionColor")) material.SetColor("_EmissionColor", tint);
+			if (material.HasProperty("_Color")) material.SetColor("_Color", Color.white);
+			// Emission-only lenses often carry leftover metallic values from the
+			// old shader. Give them a diffuse response and soft highlights.
+			if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", .05f);
+			if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", .25f);
+			lampMaterialInstances.Add(material);
+			return material;
+		}
+
+		void PrepareFrontLampMaterials()
+		{
+			if (frontLights == null) return;
+			foreach (GameObject lamp in frontLights)
+			{
+				if (!lamp) continue;
+				foreach (MeshRenderer renderer in lamp.GetComponentsInChildren<MeshRenderer>(true))
+				{
+					Material[] materials = renderer.sharedMaterials;
+					bool changed = false;
+					for (int i = 0; i < materials.Length; i++)
+					{
+						Material source = materials[i];
+						if (!source || source.shader.name != "Standard" || !source.IsKeywordEnabled("_EMISSION")) continue;
+						Color tint = source.HasProperty("_Color") ? source.GetColor("_Color") : Color.white;
+						if (!source.mainTexture && source.HasProperty("_EmissionColor"))
+						{
+							Color emission = source.GetColor("_EmissionColor");
+							float peak = Mathf.Max(emission.r, Mathf.Max(emission.g, emission.b));
+							if (peak > Mathf.Epsilon)
+							{
+								Color chroma = new Color(emission.r / peak, emission.g / peak, emission.b / peak, tint.a);
+								tint = Color.Lerp(tint, chroma, .5f);
+							}
+						}
+						materials[i] = CreateLitLampMaterial(source, tint);
+						changed = true;
+					}
+					if (changed) renderer.sharedMaterials = materials;
+				}
+			}
+		}
+
 		public override void OnNetworkSpawn()
 		{
 			base.OnNetworkSpawn();
@@ -770,6 +823,7 @@ namespace RVP
 		void Initialize()
 		{
 
+			SetLights(F.I.EnvironmentLightsOn);
 			Color c = F.RandomColor();
 			foreach (var s in springRenderers)
 				s.material.color = c;
@@ -833,11 +887,6 @@ namespace RVP
 				ServerC.I.UpdatePlayerData();
 			}
 			ResultsView.Add(this);
-			lightsInput = F.I.s_timeOfDay == TimeOfDay.Night;
-			foreach (var l in frontLights)
-				l.SetActive(lightsInput);
-			foreach (var l in rearLights)
-				l.SetActive(lightsInput);
 		}
 
 
@@ -1070,9 +1119,11 @@ namespace RVP
 			SGPshiftbutton = b;
 			originalVehiclePhysics?.SetStuntButton(b);
 		}
-		public void Switchlights()
+		public void Switchlights() => SetLights(!lightsInput);
+
+		void SetLights(bool enabledLights)
 		{
-			lightsInput = !lightsInput;
+			lightsInput = enabledLights;
 			foreach (var l in frontLights)
 				l.SetActive(lightsInput);
 			foreach (var l in rearLights)
@@ -1243,6 +1294,9 @@ namespace RVP
 		}
 		public override void OnDestroy()
 		{
+			foreach (Material material in lampMaterialInstances)
+				if (material) Destroy(material);
+			lampMaterialInstances.Clear();
 			ActiveRailbar?.Release(this);
 			F.I.s_cars.Remove(this);
 			if (SplitScreenRace.I) SplitScreenRace.I.RemoveProgress(this);

@@ -38,7 +38,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Silver
-    second: {fileID: 2100000, guid: 5ecd18596078da147a89364573da8d97, type: 2}
+    second: {fileID: 2100000, guid: c41db1b66941e96478da00aa73886255, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

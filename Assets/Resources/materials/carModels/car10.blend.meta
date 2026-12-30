@@ -37,6 +37,46 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: C10 _ Brushed sills
+    second: {fileID: 2100000, guid: 68b8ec4e3c0b4764f8928c75680fa82d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C10 _ Graphite
+    second: {fileID: 2100000, guid: 1173fa93c9306ef438c86042904e80dd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C10 _ Optical glass
+    second: {fileID: 2100000, guid: 85ec22be2bcdef740b1c79ddf6b275f4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C10 _ Ruby
+    second: {fileID: 2100000, guid: be31bbaf589841c4087de186bd233cdb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C10 _ Smoked canopy
+    second: {fileID: 2100000, guid: 5c6324c5593ee40408ca26d3078a6678, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C10 _ Titanium
+    second: {fileID: 2100000, guid: c41db1b66941e96478da00aa73886255, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: cars_car10_b10grid4
+    second: {fileID: 2100000, guid: 0455793af4e927c4c893469514dc89a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: cars_car10_b10grid4 _ Clearcoat
+    second: {fileID: 2100000, guid: 40237901239ff084a8c3c91b084f1577, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: cars_car10_b10grid7
     second: {fileID: 2100000, guid: a43a2718305c65545a972f30b2d467c4, type: 2}
   - first:

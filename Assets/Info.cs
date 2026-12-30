@@ -127,7 +127,7 @@ public class Info : MonoBehaviour
 	public Material emissiveRearDarker;
 	public Mesh sphereMesh;
 	public AudioMixer mainAudioMixer;
-	public const string VERSION = "0.7.34";
+	public const string VERSION = "0.8";
 	public bool minimized { get; private set; }
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
 	[DllImport("user32.dll")]
@@ -849,6 +849,9 @@ public class Info : MonoBehaviour
 	public int s_laps = 3;
 	public bool s_inEditor = true;
 	public TimeOfDay s_timeOfDay = TimeOfDay.Day;
+	public bool EnvironmentLightsOn => s_timeOfDay == TimeOfDay.Night ||
+		(!string.IsNullOrEmpty(s_trackName) && tracks != null && tracks.TryGetValue(s_trackName, out var track) &&
+		 (track.envir == Envir.GER || track.envir == Envir.FRA));
 	public CpuLevel s_cpuLevel = CpuLevel.Medium;
 	public int s_cpuRivals = 0; // 0-9
 	[NonSerialized]

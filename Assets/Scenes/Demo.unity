@@ -1425,7 +1425,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'LOOK RIGHT - '
+  m_Text: LOOK RIGHT - HatSwitch Right
 --- !u!222 &11262900
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9364,6 +9364,7 @@ MonoBehaviour:
     musicVol: 1
     sfxVol: 1
     fpsLimit: 60
+    graphicsQuality: 2
     vSync: 1
     playerName: 
     deadzone: 0
@@ -36243,7 +36244,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI2 RIGHT - '
+  m_Text: UI2 RIGHT - Z
 --- !u!222 &257732314
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -42216,7 +42217,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'LOOK LEFT - '
+  m_Text: LOOK LEFT - HatSwitch Left
 --- !u!222 &307180689
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -43921,7 +43922,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'ROLL LEFT - '
+  m_Text: ROLL LEFT - HatSwitch Left
 --- !u!222 &320573464
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -51432,7 +51433,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI2 LEFT - '
+  m_Text: UI2 LEFT - LS/Left
 --- !u!222 &379799995
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -60107,7 +60108,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'HORN - '
+  m_Text: HORN - Trigger
 --- !u!222 &459198417
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -72919,7 +72920,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'RESET - '
+  m_Text: RESET - Button 3
 --- !u!222 &590742193
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -79064,7 +79065,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'LOOK BACK - '
+  m_Text: LOOK BACK - Button 4
 --- !u!222 &635727147
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -86791,7 +86792,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -67.82994
+      value: -135.65988
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -91775,7 +91776,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI SHIFT - '
+  m_Text: UI SHIFT - Button 5
 --- !u!222 &741704555
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -92694,7 +92695,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -271.31976
+      value: -339.1497
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -94457,7 +94458,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0
+      value: -67.82994
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -95369,8 +95370,8 @@ RectTransform:
   m_LocalScale: {x: 0.9964475, y: 0.9964475, z: 0.9964475}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 761487541}
   - {fileID: 110042333}
+  - {fileID: 761487541}
   - {fileID: 703064732}
   - {fileID: 1698456907}
   - {fileID: 1986504002}
@@ -105915,7 +105916,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'BOOST - '
+  m_Text: BOOST - Button 8
 --- !u!222 &874050054
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -108113,7 +108114,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'BRAKE - '
+  m_Text: BRAKE - Rz
 --- !u!222 &895128698
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -112440,7 +112441,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI RIGHT - '
+  m_Text: UI RIGHT - HatSwitch Right
 --- !u!222 &934045741
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -119348,7 +119349,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI LEFT - '
+  m_Text: UI LEFT - HatSwitch Left
 --- !u!222 &994992542
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -120368,7 +120369,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'ROLL RIGHT - '
+  m_Text: ROLL RIGHT - HatSwitch Right
 --- !u!222 &1008822184
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -141973,7 +141974,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -406.9796
+      value: -474.80954
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -155809,7 +155810,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'CAMERA - '
+  m_Text: CAMERA - Button 2
 --- !u!222 &1316716965
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -157972,7 +157973,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'ACCELERATE - '
+  m_Text: ACCELERATE - Rz
 --- !u!114 &1327574894 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1098250263535158570, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
@@ -159372,7 +159373,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI UP - '
+  m_Text: UI UP - HatSwitch Up
 --- !u!222 &1332153132
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -167405,7 +167406,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI BACK - '
+  m_Text: UI BACK - Button 3
 --- !u!222 &1406414737
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -169459,7 +169460,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI ENTER - '
+  m_Text: UI ENTER - Button 2
 --- !u!222 &1417641285
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -179063,7 +179064,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'STEER RIGHT - '
+  m_Text: STEER RIGHT - Stick X
 --- !u!222 &1502843093
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -187997,7 +187998,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI2 UP - '
+  m_Text: UI2 UP - LS/Up
 --- !u!222 &1567381328
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -188735,7 +188736,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI2 DOWN - '
+  m_Text: UI2 DOWN - Rz
 --- !u!222 &1573050668
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -192124,7 +192125,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'STEER LEFT - '
+  m_Text: STEER LEFT - Stick X
 --- !u!222 &1603818324
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -203411,7 +203412,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -135.65988
+      value: -203.48982
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -215182,7 +215183,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'EVO - '
+  m_Text: EVO - Button 7
 --- !u!222 &1789973187
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -227545,7 +227546,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -339.1497
+      value: -406.9796
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -228500,7 +228501,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI DOWN - '
+  m_Text: UI DOWN - HatSwitch Down
 --- !u!222 &1888412742
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -239220,7 +239221,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -203.48982
+      value: -271.31976
       objectReference: {fileID: 0}
     - target: {fileID: 8008391774863635962, guid: 5fbe097fbb9f8f14f90c43482d70db7f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -259081,7 +259082,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI CTRL - '
+  m_Text: UI CTRL - Button 10
 --- !u!114 &3000000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259178,7 +259179,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'UI ALT - '
+  m_Text: UI ALT - Button 9
 --- !u!114 &3000000009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259275,7 +259276,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'JUMP - '
+  m_Text: JUMP - A
 --- !u!114 &3000000014
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259372,7 +259373,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'PAUSE - '
+  m_Text: PAUSE - Button 10
 --- !u!114 &3000000019
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259469,7 +259470,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'LIGHTS - '
+  m_Text: LIGHTS - Left Stick Press
 --- !u!114 &3000000024
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259566,7 +259567,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'CHAT - '
+  m_Text: CHAT - T
 --- !u!114 &3000000029
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259663,7 +259664,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'STUNT STICK - '
+  m_Text: STUNT STICK - Stick
 --- !u!114 &3000000034
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259760,7 +259761,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'STUNT SPIN LEFT - '
+  m_Text: STUNT SPIN LEFT - LB
 --- !u!114 &3000000039
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259857,7 +259858,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'STUNT SPIN RIGHT - '
+  m_Text: STUNT SPIN RIGHT - RB
 --- !u!114 &3000000044
 MonoBehaviour:
   m_ObjectHideFlags: 0

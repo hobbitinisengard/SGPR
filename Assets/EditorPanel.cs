@@ -2004,29 +2004,16 @@ public partial class EditorPanel : MonoBehaviour
 			return;
 
 		var sun = raceManager.Sun;
+		RaceGraphics.ConfigureShadowRange(track.envir == Envir.USA);
 		RenderSettings.fog = false;
 		// Beyond the shadow distance the roof stops blocking directional light.
 		// Enclosed maps use their own fixtures and the ambient lighting below.
 		sun.enabled = track.envir != Envir.GER && track.envir != Envir.FRA;
-		if (F.I.s_timeOfDay == TimeOfDay.Night)
-		{
-			RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-			RenderSettings.ambientIntensity = 0.25f;
-			RenderSettings.ambientLight = new Color32(100, 98, 86, 255);
-			sun.intensity = 0.25f;
-			sun.color = Color.white;
-			sun.transform.rotation = Quaternion.Euler(77.142f, 0f, 0f);
-			return;
-		}
-
-		RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-		RenderSettings.ambientIntensity = 1f;
-		RenderSettings.ambientSkyColor = new Color32(170, 192, 221, 255);
-		RenderSettings.ambientEquatorColor = new Color32(148, 157, 170, 255);
-		RenderSettings.ambientGroundColor = new Color32(105, 105, 107, 255);
-		sun.color = new Color32(255, 254, 250, 255);
-		sun.intensity = 1.35f;
-		sun.transform.rotation = Quaternion.Euler(58f, -35f, 0f);
+		bool night = F.I.s_timeOfDay == TimeOfDay.Night;
+		EnvironmentBakedLighting.ApplyAmbient(night);
+		sun.intensity = night ? 0.25f : 1.24f;
+		sun.color = night ? Color.white : (Color)new Color32(255, 244, 224, 255);
+		sun.transform.rotation = night ? Quaternion.Euler(77.142f, 0f, 0f) : Quaternion.Euler(49f, -35f, 0f);
 	}
 	public void SetEnvirLights()
 	{
@@ -2036,8 +2023,7 @@ public partial class EditorPanel : MonoBehaviour
 			if (bakedLighting) bakedLighting.SetNight(F.I.s_timeOfDay == TimeOfDay.Night);
 			var lights = envir.transform.Find("Lights");
 			if (lights != null)
-				lights.gameObject.SetActive(F.I.s_timeOfDay == TimeOfDay.Night || (!F.I.s_inEditor
-				&& new[] {Envir.FRA,Envir.GER}.Any(e => e == F.I.tracks[F.I.s_trackName].envir)));
+				lights.gameObject.SetActive(F.I.EnvironmentLightsOn);
 		}
 	}
 	public void RemoveTrackLeftovers()
@@ -2049,6 +2035,7 @@ public partial class EditorPanel : MonoBehaviour
 		replayCamsContainer.Clear();
 		foreach (GameObject lineContainer in racingLineContainers)
 			lineContainer.transform.DestroyAllChildren();
+		DistantBackgroundBlur.SetEnvironment(null, null);
 		if (skybox != null)
 			Destroy(skybox);
 		if (envir != null)
@@ -2139,6 +2126,8 @@ public partial class EditorPanel : MonoBehaviour
 		skybox = Instantiate(Resources.Load<GameObject>("envirs/" + "sky" + skyboxNumber.ToString()));
 		envir = Instantiate(Resources.Load<GameObject>("envirs/" + envirName));
 		EnvironmentBakedLighting.Attach(envir, envirName);
+		if (RaceGraphics.Current == RaceQuality.High)
+			DistantBackgroundBlur.SetEnvironment(envir, skybox);
 		var terrainTr = envir.transform.Find("Terrain");
 		if (terrainTr)
 		{

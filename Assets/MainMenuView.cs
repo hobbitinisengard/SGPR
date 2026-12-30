@@ -179,7 +179,7 @@ public class MainMenuView : Sfxable
 		info.s_cpuLevel = (CpuLevel)UnityEngine.Random.Range(0, 3);
 		info.s_trackName = trackName;
 		info.s_timeOfDay = (TimeOfDay)UnityEngine.Random.Range(0, Info.TimeOfDays);
-		info.s_laps = UnityEngine.Random.Range(3, 11);
+		info.s_laps = 3;
 		ToRaceScene();
 	}
 	public void ToRaceScene()

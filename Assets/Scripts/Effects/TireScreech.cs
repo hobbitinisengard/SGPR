@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using System.Collections;
 
 namespace RVP
 {
@@ -13,11 +12,12 @@ namespace RVP
 		AudioSource snd;
 		VehicleParent vp;
 		Wheel[] wheels;
-		GroundSurface surfaceType;
+		const float MinimumSpeed = 0.5f;
 
 		void Start()
 		{
 			snd = GetComponent<AudioSource>();
+			StopScreech();
 			vp = transform.GetTopmostParentComponent<VehicleParent>();
 			wheels = new Wheel[vp.wheels.Length];
 
@@ -35,50 +35,31 @@ namespace RVP
 
 		void Update()
 		{
+			if (CountDownSeq.Countdown > 0 || (F.I && F.I.raceStartDate > System.DateTime.UtcNow) ||
+				vp.velMag < MinimumSpeed)
+			{
+				StopScreech();
+				return;
+			}
+
 			float screechAmount = 0;
-			float alwaysScrape = 0;
-
-			for (int i = 0; i < vp.wheels.Length; i++)
+			AudioClip clip = null;
+			for (int i = 0; i < wheels.Length; i++)
 			{
-				// Effects run in Update, before Wheel.LateUpdate restores owner data.
-				vp.ApplyRemoteWheelPresentation(wheels[i], i);
-				if (wheels[i].connected)
-				{
-					//if (Mathf.Abs(F.MaxAbs(wheels[i].sidewaysSlip, wheels[i].forwardSlip, alwaysScrape)) - wheels[i].slipThreshold > 0)
-					//{
-					//	if (wheels[i].popped)
-					//	{
-					//		nonePopped = false;
-					//	}
-					//	else
-					//	{
-					//		allPopped = false;
-					//	}
-					//}
+				var wheel = wheels[i];
+				vp.ApplyRemoteWheelPresentation(wheel, i);
+				if (!wheel.connected || !wheel.grounded) continue;
 
-					if (wheels[i].grounded)
-					{
-						surfaceType = GroundSurfaceMaster.surfaceTypesStatic[wheels[i].contactPoint.surfaceType];
-
-						if (surfaceType.alwaysScrape)
-						{
-							alwaysScrape = wheels[i].slipThres + Mathf.Min(0.5f, Mathf.Abs(wheels[i].rawRPM * 0.001f));
-						}
-					}
-
-					float audibleSlip = Mathf.Clamp01(Mathf.Abs(F.MaxAbs(
-						wheels[i].sidewaysSlip, wheels[i].forwardSlip, alwaysScrape)) - wheels[i].slipThres);
-					// Boost quiet slides without exceeding the audio source's full volume.
-					screechAmount = Mathf.Max(screechAmount,
-						Mathf.Clamp01(1.25f * Mathf.Pow(audibleSlip, 0.65f)));
-				}
+				var surface = GroundSurfaceMaster.surfaceTypesStatic[wheel.contactPoint.surfaceType];
+				float scrape = surface.alwaysScrape
+					? wheel.slipThres + Mathf.Min(0.5f, Mathf.Abs(wheel.rawRPM * 0.001f)) : 0f;
+				float slip = Mathf.Clamp01(Mathf.Abs(F.MaxAbs(wheel.sidewaysSlip, wheel.forwardSlip, scrape)) - wheel.slipThres);
+				float amount = Mathf.Clamp01(1.25f * Mathf.Pow(slip, 0.65f));
+				if (amount <= screechAmount || !surface.tireSnd) continue;
+				screechAmount = amount;
+				clip = surface.tireSnd;
 			}
-
-			// Set audio clip based on number of wheels popped
-			if (surfaceType != null)
-			{
-				snd.clip = surfaceType.tireSnd;
-			}
+			if (clip && snd.clip != clip) snd.clip = clip;
 
 			// Set sound volume and pitch
 			if (screechAmount > 0)
@@ -95,11 +76,13 @@ namespace RVP
 					//snd.pitch = Mathf.Lerp(snd.pitch, 0.5f + screechAmount * 0.9f, 2 * Time.deltaTime);
 				}
 			}
-			else if (snd.isPlaying)
-			{
-				snd.volume = 0;
-				snd.Stop();
-			}
+			else StopScreech();
+		}
+
+		void StopScreech()
+		{
+			snd.volume = 0;
+			if (snd.isPlaying) snd.Stop();
 		}
 	}
 }

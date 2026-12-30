@@ -2448,19 +2448,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000124
-    m_Key: "Graphics quality"
+    m_Key: Graphics quality
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000125
-    m_Key: "Quality Low"
+    m_Key: Quality Low
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000126
-    m_Key: "Quality Medium"
+    m_Key: Quality Medium
     m_Metadata:
       m_Items: []
   - m_Id: 193400000000000127
-    m_Key: "Quality High"
+    m_Key: Quality High
     m_Metadata:
       m_Items: []
   m_Metadata:

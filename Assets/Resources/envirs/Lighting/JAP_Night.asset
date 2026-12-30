@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9dd8271d86f6423b87bf339308f6268e, type: 3}
   m_Name: JAP_Night
   m_EditorClassIdentifier: Assembly-CSharp::EnvironmentNightLightingData
+  carProbes: {fileID: 0}
   lightmaps:
   - {fileID: 2800000, guid: 1c925e299c538e648acc8ef0c40f1e80, type: 3}
   - {fileID: 2800000, guid: 31249c81c8527b14997339027566fe10, type: 3}
@@ -29,11 +30,11 @@ MonoBehaviour:
   - path: 2
     terrain: 0
     lightmap: 0
-    scaleOffset: {x: 0.010843567, y: 0.0132209, z: 0.7448219, w: 0.29168567}
+    scaleOffset: {x: 0.010843567, y: 0.0132209, z: 0.74091566, w: 0.52020127}
   - path: 3
     terrain: 0
     lightmap: 0
-    scaleOffset: {x: 0.010843567, y: 0.0132209, z: 0.74091566, w: 0.52020127}
+    scaleOffset: {x: 0.010843567, y: 0.0132209, z: 0.7448219, w: 0.29168567}
   - path: 4
     terrain: 0
     lightmap: 0

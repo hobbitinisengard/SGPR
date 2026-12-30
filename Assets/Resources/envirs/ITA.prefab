@@ -10186,11 +10186,19 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -8963524349972320824, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: -8863494353939894368, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8863494353939894368, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8765422146627199573, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 1
       objectReference: {fileID: 0}
@@ -10238,6 +10246,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -8604717192953736366, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8403947830581514730, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: -7394640810142748025, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_ScaleInLightmap
       value: 0.25
@@ -10282,6 +10298,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -90
       objectReference: {fileID: 0}
+    - target: {fileID: -6621052834250353393, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 0.25
+      objectReference: {fileID: 0}
     - target: {fileID: -6588098981740777701, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_ScaleInLightmap
       value: 0.25
@@ -10298,6 +10318,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.25
       objectReference: {fileID: 0}
+    - target: {fileID: -3770070605611820290, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 0.25
+      objectReference: {fileID: 0}
     - target: {fileID: -2240218314194728410, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -10306,9 +10330,21 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -659014159388042416, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 0.25
+      objectReference: {fileID: 0}
     - target: {fileID: -374602372779064068, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -2246023481980953, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 219190660336832304, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 0.25
       objectReference: {fileID: 0}
     - target: {fileID: 872984215061534202, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_ScaleInLightmap
@@ -10338,7 +10374,15 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3726947719260744068, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5753910117637099563, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 5758889624856442803, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_ScaleInLightmap
       value: 0.25
       objectReference: {fileID: 0}
@@ -10348,6 +10392,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7699671815880835874, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
       propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8908190532189502548, guid: 4c56e387681059b479ac821fe8ac8e31, type: 3}
+      propertyPath: m_StaticEditorFlags
       value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents:

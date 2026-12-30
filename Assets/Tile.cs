@@ -35,6 +35,7 @@ public class Tile : MonoBehaviour
 
 	public void UpdateLights()
 	{
+		if (placed && type == Type.Road) EnvironmentBakedLighting.BindRoad(mc, false);
 		if (lightObj)
 		{
 			for (int i = 0; i < lightObj.transform.childCount; ++i)
@@ -146,7 +147,10 @@ public class Tile : MonoBehaviour
 	{
 		placed = true;
 		if (type == Type.Road)
+		{
 			mc.gameObject.layer = F.I.roadLayer;
+			EnvironmentBakedLighting.BindRoad(mc, true);
+		}
 		int surfaceType = GetGroundSurfaceType();
 		SetSourceSurface(mc, surfaceType);
 		if (Endings != null)

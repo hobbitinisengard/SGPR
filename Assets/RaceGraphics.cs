@@ -24,7 +24,7 @@ public static class RaceGraphics
             low ? ShadowQuality.Disable : ShadowQuality.HardOnly;
         QualitySettings.shadowResolution = high ? ShadowResolution.VeryHigh :
             low ? ShadowResolution.Low : ShadowResolution.Medium;
-        QualitySettings.shadowDistance = high ? 150f : low ? 0f : 90f;
+        ConfigureShadowRange(false);
         QualitySettings.shadowCascades = high ? 4 : low ? 0 : 2;
         QualitySettings.lodBias = high ? 1f : low ? 0.5f : 0.75f;
         QualitySettings.anisotropicFiltering = high ? AnisotropicFiltering.ForceEnable :
@@ -34,9 +34,28 @@ public static class RaceGraphics
         else Shader.DisableKeyword("SGPR_SIMPLE_ROAD");
     }
 
+    public static void ConfigureShadowRange(bool parking)
+    {
+        bool high = Current == RaceQuality.High;
+        bool low = Current == RaceQuality.Low;
+        // The USA garage spans several levels. Keep the final cascade beyond
+        // the roof while reserving the first cascades for nearby geometry.
+        const float garageRange = 2100f;
+        QualitySettings.shadowDistance = low ? 0f : parking ? garageRange : high ? 150f : 90f;
+        QualitySettings.shadowCascade2Split = parking ? 35f / garageRange : 1f / 3f;
+        QualitySettings.shadowCascade4Split = parking
+            ? new Vector3(15f, 65f, 320f) / garageRange
+            : new Vector3(10f, 30f, 70f) / 150f;
+    }
+
     // Configure the main camera before split-screen cameras are cloned.
     public static void ConfigureCamera(Camera camera, bool inWorld)
     {
+        bool soften = inWorld && Current == RaceQuality.High;
+        if (!camera.TryGetComponent<DistantBackgroundBlur>(out var blur) && soften)
+            blur = camera.gameObject.AddComponent<DistantBackgroundBlur>();
+        if (blur) blur.enabled = soften;
+
         bool post = inWorld && Current != RaceQuality.Low;
         if (camera.TryGetComponent<PostProcessLayer>(out var layer))
             layer.enabled = post;

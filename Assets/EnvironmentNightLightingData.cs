@@ -13,6 +13,7 @@ public sealed class EnvironmentNightLightingData : ScriptableObject
         public int lightmap;
         public Vector4 scaleOffset;
     }
+    public LightProbes carProbes;
     public Texture2D[] lightmaps = Array.Empty<Texture2D>();
     public Surface[] surfaces = Array.Empty<Surface>();
 }
