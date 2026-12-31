@@ -412,7 +412,41 @@ namespace RVP
 				new Vector3(worldToLocal.m20, worldToLocal.m21, worldToLocal.m22).magnitude) * worldRadius;
 		}
 
-		public static bool TrySweep(Collider[] colliders, int layerMask, Vector3 start, Vector3 movement, float radius,
+		// Static track meshes stay fixed between SyncTransforms and the end
+		// of one vehicle's contact pass. Keep exclusions specific to each probe.
+		internal sealed class ProbeBatch
+		{
+			readonly List<(MeshCollider mesh, Bounds bounds)> candidates = new();
+			Collider[] source;
+			int mask;
+
+			public void Reset()
+			{
+				source = null;
+				candidates.Clear();
+			}
+
+			public List<(MeshCollider mesh, Bounds bounds)> GetCandidates(Collider[] colliders, int layerMask)
+			{
+				if (source == colliders && mask == layerMask)
+					return candidates;
+
+				Reset();
+				foreach (Collider candidate in colliders)
+				{
+					if (candidate is not MeshCollider mesh || !mesh || mesh.isTrigger || !mesh.enabled ||
+						!mesh.gameObject.activeInHierarchy || mesh.attachedRigidbody ||
+						(layerMask & (1 << mesh.gameObject.layer)) == 0 || mesh.convex)
+						continue;
+					candidates.Add((mesh, mesh.bounds));
+				}
+				source = colliders;
+				mask = layerMask;
+				return candidates;
+			}
+		}
+
+		public static bool TrySweep(ProbeBatch batch, Collider[] colliders, int layerMask, Vector3 start, Vector3 movement, float radius,
 			out Collider collider, out Vector3 point, out Vector3 normal, out Vector3 center,
 			out float travelDistance, out int triangleIndex, ISet<EntityId> ignoredColliderIds = null)
 		{
@@ -440,25 +474,21 @@ namespace RVP
 			SweepColliders.Clear();
 			using (ColliderFilteringMarker.Auto())
 			{
-				foreach (Collider candidate in colliders)
+				foreach (var (meshCollider, bounds) in batch.GetCandidates(colliders, layerMask))
 				{
-					if (!candidate || candidate.isTrigger || !candidate.enabled ||
-						(ignoredColliderIds != null && ignoredColliderIds.Contains(candidate.GetEntityId())) ||
-						!candidate.gameObject.activeInHierarchy || candidate.attachedRigidbody ||
-						(layerMask & (1 << candidate.gameObject.layer)) == 0 ||
-						!sweptBounds.Intersects(candidate.bounds) || candidate is not MeshCollider meshCollider ||
-						meshCollider.convex)
+					if (!sweptBounds.Intersects(bounds) ||
+						(ignoredColliderIds != null && ignoredColliderIds.Contains(meshCollider.GetEntityId())))
 						continue;
 
 					MeshTree tree = GetTree(meshCollider.sharedMesh);
 					if (tree == null || tree.root == null)
 						continue;
 
-					Transform colliderTransform = candidate.transform;
+					Transform colliderTransform = meshCollider.transform;
 					if (MinAbsoluteScale(colliderTransform.lossyScale) <= 0.000001f)
 						continue;
 
-					ProcessedColliderIds.Add(candidate.GetEntityId());
+					ProcessedColliderIds.Add(meshCollider.GetEntityId());
 					Matrix4x4 worldToLocal = colliderTransform.worldToLocalMatrix;
 					Matrix4x4 localToWorld = colliderTransform.localToWorldMatrix;
 					SweepColliders.Add(new SweepCollider

@@ -197,6 +197,7 @@ namespace RVP
 		readonly Collider[] sourceWheelContactCollider = new Collider[4];
 		readonly int[] sourceWheelSurfaceType = new int[4];
 		readonly bool[] hasSourceWheelSurfaceContact = new bool[4];
+		readonly OriginalTrackSphereSweep.ProbeBatch probeBatch = new();
 		readonly RaycastHit[] sourceProbeCastHits = new RaycastHit[64];
 		readonly Collider[] sourceProbeOverlapHits = new Collider[64];
 		Collider[] appliedSourceTrackCollisionTargets = System.Array.Empty<Collider>();
@@ -1277,7 +1278,7 @@ namespace RVP
 			out Vector3 center, out float travelDistance, out int triangleIndex)
 		{
 			using (SourceTrackMeshSweepMarker.Auto())
-				return OriginalTrackSphereSweep.TrySweep(colliders, layerMask, start, movement, radius,
+				return OriginalTrackSphereSweep.TrySweep(probeBatch, colliders, layerMask, start, movement, radius,
 					out collider, out point, out normal, out center, out travelDistance, out triangleIndex,
 					railbarExitColliderIds);
 		}
@@ -2523,6 +2524,7 @@ namespace RVP
 				using (SourceWheelContactMarker.Auto())
 				{
 					Physics.SyncTransforms();
+					probeBatch.Reset();
 					FilterWheelContacts(tickScale, contactStartPosition, contactStartVelocity);
 				}
 			}

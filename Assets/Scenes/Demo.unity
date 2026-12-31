@@ -30,7 +30,7 @@ RenderSettings:
   m_HaloStrength: 0.804
   m_FlareStrength: 1
   m_FlareFadeSpeed: 1
-  m_HaloTexture: {fileID: 2800000, guid: 54f5b7ac74d5cbd47b0d6874434c0b37, type: 3}
+  m_HaloTexture: {fileID: 2800000, guid: 746f2c00e0edc33409f7f9b1c9dbc828, type: 3}
   m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
   m_DefaultReflectionMode: 0
   m_DefaultReflectionResolution: 128

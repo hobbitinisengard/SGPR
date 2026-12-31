@@ -583,7 +583,6 @@ namespace RVP
 			// with a constant emissive glow.
 			rearLightsLighter.mainTexture = newMat.mainTexture;
 			rearLightsDarker.mainTexture = newMat.mainTexture;
-
 			// assign to body
 			mr.material = newMat;
 			// assign to wheels
@@ -751,10 +750,9 @@ namespace RVP
 
 			F.I.s_cars.Add(this);
 			EnvironmentBakedLighting.BindVehicle(tr);
-
-			rearLightsLighter = CreateLitLampMaterial(Resources.Load<Material>($"materials/rearlights/lighter/grid1l"), Color.darkRed);
-			rearLightsDarker = CreateLitLampMaterial(Resources.Load<Material>($"materials/rearlights/darker/grid1d"), new Color(.3f,0,0,1));
-			PrepareFrontLampMaterials();
+			rearLightsLighter = new Material(Resources.Load<Material>($"materials/rearlights/lighter/grid1l"));
+			rearLightsDarker = new Material(Resources.Load<Material>($"materials/rearlights/darker/grid1d"));
+			
 		}
 
 		// Vehicle probes illuminate the painted lamp texture through the normal lit
@@ -766,6 +764,7 @@ namespace RVP
 			Material material = new Material(source);
 			material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
 			if (material.HasProperty("_EmissionColor")) material.SetColor("_EmissionColor", tint);
+			if (material.HasProperty("_EmissionMap")) material.SetTexture("_EmissionMap",material.mainTexture);
 			if (material.HasProperty("_Color")) material.SetColor("_Color", Color.white);
 			// Emission-only lenses often carry leftover metallic values from the
 			// old shader. Give them a diffuse response and soft highlights.
@@ -851,6 +850,11 @@ namespace RVP
 
 			OnNameChanged();
 			OnSponsorChanged();
+
+			rearLightsLighter.mainTexture = rearLightsDarker.mainTexture = bodyObj.GetComponent<MeshRenderer>().sharedMaterial.mainTexture;
+			rearLightsLighter = CreateLitLampMaterial(rearLightsLighter, new Color(.9f,0,0,1));
+			rearLightsDarker = CreateLitLampMaterial(rearLightsDarker, new Color(.7f,0,0,1));
+			PrepareFrontLampMaterials();
 
 			bool isLocalPlayer = localPlayerIndex >= 0 || (Owner && string.Equals(name,
 				F.I.playerData.playerName, StringComparison.Ordinal));
