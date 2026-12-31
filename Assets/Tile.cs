@@ -46,6 +46,7 @@ public class Tile : MonoBehaviour
 	}
 	private void Awake()
 	{
+		RVP.OriginalVehiclePhysics.InvalidateCollisionInventory();
 		// add mesh collider to 'main' mesh 
 		if (transform.childCount == 0) // tile isn't a road
 		{

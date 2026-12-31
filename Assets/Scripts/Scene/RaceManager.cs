@@ -530,9 +530,7 @@ namespace RVP
 				carPlacements = new[] { CarPlacement.LocalPlayer() };
 			else if (ServerC.I.AmHost)
 			{
-                if (MobileControls.Enabled && (F.I.gameMode == GameMode.Arcade || Championships.Active))
-                    F.I.s_cpuRivals = Mathf.Clamp(F.I.s_cpuRivals, 0, 3);
-                carPlacements = new CarPlacement[F.I.s_cpuRivals + 1];
+				carPlacements = new CarPlacement[F.I.s_cpuRivals + 1];
 
 				if (Championships.Active)
 					carPlacements = Championships.Placements();

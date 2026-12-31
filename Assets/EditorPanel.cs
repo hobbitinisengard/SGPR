@@ -2051,6 +2051,7 @@ public partial class EditorPanel : MonoBehaviour
 			Destroy(replayCamerasContainer.transform.GetChild(i).gameObject);
 		}
 		mergedTrackCollidersContainer.DestroyAllChildren();
+		RVP.OriginalVehiclePhysics.InvalidateCollisionInventory();
 	}
 	public void GenerateMergedTrackColliders()
 	{
@@ -2074,6 +2075,7 @@ public partial class EditorPanel : MonoBehaviour
 		}
 		foreach (Transform old in mergedTrackCollidersContainer) old.gameObject.SetActive(false);
 		mergedTrackCollidersContainer.DestroyAllChildren();
+		RVP.OriginalVehiclePhysics.InvalidateCollisionInventory();
 		const MeshColliderCookingOptions cooking = MeshColliderCookingOptions.CookForFasterSimulation |
 			MeshColliderCookingOptions.EnableMeshCleaning | MeshColliderCookingOptions.WeldColocatedVertices |
 			MeshColliderCookingOptions.UseFastMidphase;
@@ -2303,6 +2305,7 @@ public partial class EditorPanel : MonoBehaviour
 		{
 			unityRoadMesh = new GameObject("unityRoadMesh");
 			unityRoadMesh.AddComponent<MeshCollider>();
+			RVP.OriginalVehiclePhysics.InvalidateCollisionInventory();
 			unityRoadMesh.layer = F.I.roadLayer;
 		}
 

@@ -3,6 +3,16 @@ using UnityEngine;
 
 public class EnergyTunnelPath : MonoBehaviour
 {
+	static readonly System.Collections.Generic.List<EnergyTunnelPath> active = new();
+	internal static System.Collections.Generic.IReadOnlyList<EnergyTunnelPath> Active => active;
+
+	void OnEnable()
+	{
+		if (!active.Contains(this)) active.Add(this);
+	}
+
+	void OnDisable() => active.Remove(this);
+
 	GameObject castableContainer;
 	public PathCreator pitsPathCreator { get; private set; }
 	public void CalculatePitsPath()

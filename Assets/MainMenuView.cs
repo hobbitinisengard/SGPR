@@ -174,7 +174,7 @@ public class MainMenuView : Sfxable
 		info.teams = false;
 		info.s_spectator = false;
 		info.s_playerCarIdx = carIndex;
-		info.s_cpuRivals = MobileControls.Enabled ? 3 : 9;
+		info.s_cpuRivals = info.maxCarsInRace - 1;
 		info.s_inEditor = false;
 		info.s_cpuLevel = (CpuLevel)UnityEngine.Random.Range(0, 3);
 		info.s_trackName = trackName;

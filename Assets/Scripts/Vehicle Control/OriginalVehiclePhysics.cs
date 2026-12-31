@@ -1,4 +1,6 @@
 using PathCreation;
+using System.Collections.Generic;
+using UnityEngine.SceneManagement;
 using UnityEngine;
 using Unity.Profiling;
 namespace RVP
@@ -131,8 +133,70 @@ namespace RVP
 		static bool sourceTrackHasTerrain;
 		static Collider[] sourceVehicleCollisionTargets = System.Array.Empty<Collider>();
 		static Collider[] sourceInvisibleLevelCollisionTargets = System.Array.Empty<Collider>();
-		static EnergyTunnelPath[] sourceUnityRailPaths = System.Array.Empty<EnergyTunnelPath>();
-		static float nextSourceUnityRailPathScan;
+		static readonly List<Collider> sceneColliders = new();
+		static bool inventoryDirty = true;
+		static readonly HashSet<EntityId> trackIds = new(), invisibleLevelIds = new(), vehicleIds = new();
+		static readonly List<Collider> trackTargets = new(), invisibleLevelTargets = new(), vehicleTargets = new();
+		readonly List<Collider> ownColliders = new();
+		static double lastSyncTime = double.NaN;
+		static readonly List<(Collider collider, Transform transform, Matrix4x4 matrix)> syncedTrack = new();
+		static readonly ProfilerMarker syncMarker = new("RVP.OriginalPhysics.SyncTransforms");
+		static readonly ProfilerMarker discoveryMarker = new("RVP.OriginalPhysics.ColliderDiscovery");
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		static void ResetCollisionInventory()
+		{
+			SceneManager.sceneLoaded -= OnSceneLoaded;
+			SceneManager.sceneLoaded += OnSceneLoaded;
+			SceneManager.sceneUnloaded -= OnSceneUnloaded;
+			SceneManager.sceneUnloaded += OnSceneUnloaded;
+			sceneColliders.Clear();
+			syncedTrack.Clear();
+			InvalidateCollisionInventory();
+		}
+
+		static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => InvalidateCollisionInventory();
+		static void OnSceneUnloaded(Scene scene) => InvalidateCollisionInventory();
+
+		// Call after adding colliders or converting triggers to solids. Existing objects, including inactive ones,
+		// are reclassified on the original one-second schedule.
+		public static void InvalidateCollisionInventory()
+		{
+			inventoryDirty = true;
+			nextSourceTrackCollisionScan = 0;
+			lastSyncTime = double.NaN;
+		}
+
+		static bool TrackPoseUnchanged()
+		{
+			foreach (var (collider, pose, matrix) in syncedTrack)
+				if (!collider || !matrix.Equals(pose.localToWorldMatrix))
+					return false;
+			return true;
+		}
+
+		void SyncProbeTransforms()
+		{
+			// Share only fixed steps whose queries exclude the vehicle layer.
+			double now = Time.fixedTimeAsDouble;
+			bool share = Time.inFixedTimeStep && F.I && F.I.s_cars.Count > 1 && RaceManager.I &&
+				(sourceTrackCollisionMask & (1 << vehicle.gameObject.layer)) == 0;
+			if (share && lastSyncTime == now && TrackPoseUnchanged())
+				return;
+
+			using (syncMarker.Auto())
+				Physics.SyncTransforms();
+			lastSyncTime = share ? now : double.NaN;
+			syncedTrack.Clear();
+			if (!share) return;
+			foreach (Collider target in sourceTrackCollisionTargets)
+			{
+				if (!target) continue;
+				Transform pose = target.transform;
+				syncedTrack.Add((target, pose, pose.localToWorldMatrix));
+			}
+		}
+
 		static float nextSourceTrackCollisionScan;
 		static int sourceTrackCollisionGeneration;
 		static int sourceTrackCollisionMask = int.MinValue;
@@ -143,6 +207,9 @@ namespace RVP
 		readonly VehicleParent vehicle;
 		readonly OriginalVehiclePhysicsConfig parameters;
 		readonly Transform bodyTransform;
+		Renderer bodyRenderer;
+		GasMotor cachedEngine;
+		DriveForce engineDrive;
 		Vector3 initialBodyLocalPosition;
 		readonly Quaternion initialBodyLocalRotation;
 		readonly float[] wheelSpeed = new float[4];
@@ -505,7 +572,7 @@ namespace RVP
 			ResetSourceProbeHistory();
 			sourceCameraLaunchHeight = CameraPhysicsPosition.y;
 			ResetSourceWakeHistory();
-			nextSourceTrackCollisionScan = 0;
+			InvalidateCollisionInventory();
 			if (vehicle.engine && vehicle.engine.transmission)
 				vehicle.engine.transmission.SetOriginalGear(gear, parameters);
 		}
@@ -1073,16 +1140,28 @@ namespace RVP
 			if (!RaceManager.I)
 				return;
 			int layerMask = RaceManager.I.wheelCastMask.value;
-			if (Time.unscaledTime >= nextSourceTrackCollisionScan || sourceTrackCollisionMask != layerMask)
+			if (inventoryDirty || Time.unscaledTime >= nextSourceTrackCollisionScan || sourceTrackCollisionMask != layerMask)
 			{
-				Collider[] sceneColliders = Object.FindObjectsByType<Collider>(FindObjectsSortMode.None);
-				var trackIds = new System.Collections.Generic.HashSet<EntityId>();
-				var trackTargets = new System.Collections.Generic.List<Collider>();
+				if (inventoryDirty)
+				{
+					using (discoveryMarker.Auto())
+					{
+						sceneColliders.Clear();
+						// Racing and pit lines can contain thousands of permanent triggers.
+						// Keep disabled solid colliders so reactivation needs no discovery.
+						foreach (Collider candidate in Object.FindObjectsByType<Collider>(FindObjectsInactive.Include))
+							if (candidate && !candidate.isTrigger)
+								sceneColliders.Add(candidate);
+					}
+					inventoryDirty = false;
+				}
+				trackIds.Clear();
+				trackTargets.Clear();
+				invisibleLevelIds.Clear();
+				invisibleLevelTargets.Clear();
+				vehicleIds.Clear();
+				vehicleTargets.Clear();
 				bool hasTerrain = false;
-				var invisibleLevelIds = new System.Collections.Generic.HashSet<EntityId>();
-				var invisibleLevelTargets = new System.Collections.Generic.List<Collider>();
-				var vehicleIds = new System.Collections.Generic.HashSet<EntityId>();
-				var vehicleTargets = new System.Collections.Generic.List<Collider>();
 				foreach (Collider candidate in sceneColliders)
 				{
 					if (!candidate || candidate.isTrigger || !candidate.enabled ||
@@ -1109,7 +1188,7 @@ namespace RVP
 					// Contacts use the colliders generated from the active Unity map (including
 					// mergedTrackCollider), with the same layer mask as the wheel queries.
 					if ((layerMask & (1 << candidate.gameObject.layer)) == 0 ||
-						!IsSourceTrackCollider(candidate))
+						candidate.attachedRigidbody)
 						continue;
 					trackIds.Add(candidate.GetEntityId());
 					trackTargets.Add(candidate);
@@ -1134,20 +1213,24 @@ namespace RVP
 				// IgnoreCollision is not persistent across collider/rigidbody
 				// deactivation. Reapply the cached pairs after each periodic scan.
 				sourceTrackCollisionGeneration++;
+				lastSyncTime = double.NaN;
 				nextSourceTrackCollisionScan = Time.unscaledTime + 1;
 			}
 			if (appliedSourceTrackCollisionGeneration == sourceTrackCollisionGeneration)
 				return;
-			Collider[] ownColliders = vehicle.GetComponentsInChildren<Collider>();
+			vehicle.GetComponentsInChildren(false, ownColliders);
 			foreach (Collider own in ownColliders)
 			{
 				if (!own || !own.enabled || !own.gameObject.activeInHierarchy)
 					continue;
 				bool isVehicleBodyCollider = own.attachedRigidbody == vehicle.rb;
-				foreach (Collider oldInvisibleLevel in appliedSourceInvisibleLevelCollisionTargets)
-					if (oldInvisibleLevel && oldInvisibleLevel.enabled && oldInvisibleLevel.gameObject.activeInHierarchy &&
-						!SourceInvisibleLevelColliderIds.Contains(oldInvisibleLevel.GetEntityId()))
-						Physics.IgnoreCollision(own, oldInvisibleLevel, false);
+				if (appliedSourceInvisibleLevelCollisionTargets != sourceInvisibleLevelCollisionTargets)
+				{
+					foreach (Collider oldInvisibleLevel in appliedSourceInvisibleLevelCollisionTargets)
+						if (oldInvisibleLevel && oldInvisibleLevel.enabled && oldInvisibleLevel.gameObject.activeInHierarchy &&
+							!SourceInvisibleLevelColliderIds.Contains(oldInvisibleLevel.GetEntityId()))
+							Physics.IgnoreCollision(own, oldInvisibleLevel, false);
+				}
 				foreach (Collider invisibleLevel in sourceInvisibleLevelCollisionTargets)
 					if (invisibleLevel && invisibleLevel != own)
 						Physics.IgnoreCollision(own, invisibleLevel, true);
@@ -1155,20 +1238,26 @@ namespace RVP
 				// Their only ignored pairs are with InvisibleLevel above.
 				if (own.isTrigger || !isVehicleBodyCollider)
 					continue;
-				foreach (Collider oldTrack in appliedSourceTrackCollisionTargets)
-					if (isVehicleBodyCollider && oldTrack && oldTrack.enabled && oldTrack.gameObject.activeInHierarchy &&
-						!SourceTrackColliderIds.Contains(oldTrack.GetEntityId()))
-						Physics.IgnoreCollision(own, oldTrack, false);
-				foreach (Collider oldVehicle in appliedSourceVehicleCollisionTargets)
-					if (isVehicleBodyCollider && oldVehicle && oldVehicle.enabled && oldVehicle.gameObject.activeInHierarchy &&
-						!SourceVehicleColliderIds.Contains(oldVehicle.GetEntityId()))
-						Physics.IgnoreCollision(own, oldVehicle, false);
+				if (appliedSourceTrackCollisionTargets != sourceTrackCollisionTargets)
+				{
+					foreach (Collider oldTrack in appliedSourceTrackCollisionTargets)
+						if (oldTrack && oldTrack.enabled && oldTrack.gameObject.activeInHierarchy &&
+							!SourceTrackColliderIds.Contains(oldTrack.GetEntityId()))
+							Physics.IgnoreCollision(own, oldTrack, false);
+				}
+				if (appliedSourceVehicleCollisionTargets != sourceVehicleCollisionTargets)
+				{
+					foreach (Collider oldVehicle in appliedSourceVehicleCollisionTargets)
+						if (oldVehicle && oldVehicle.enabled && oldVehicle.gameObject.activeInHierarchy &&
+							!SourceVehicleColliderIds.Contains(oldVehicle.GetEntityId()))
+							Physics.IgnoreCollision(own, oldVehicle, false);
+				}
 				foreach (Collider track in sourceTrackCollisionTargets)
-					if (isVehicleBodyCollider && track && track != own)
+					if (track && track != own)
 						Physics.IgnoreCollision(own, track, true);
 				foreach (Collider otherCollider in sourceVehicleCollisionTargets)
-					if (isVehicleBodyCollider && otherCollider && otherCollider != own &&
-						otherCollider.GetComponentInParent<VehicleParent>() != vehicle)
+					if (otherCollider && otherCollider != own &&
+						otherCollider.attachedRigidbody != vehicle.rb)
 						Physics.IgnoreCollision(own, otherCollider, true);
 			}
 			appliedSourceTrackCollisionTargets = sourceTrackCollisionTargets;
@@ -1416,11 +1505,32 @@ namespace RVP
 			}
 			return collider;
 		}
+		Collider lastSurfaceCollider;
+		GroundSurfaceInstance lastGroundSurface;
+		TerrainSurface lastTerrainSurface;
+
+		void GetSurfaceComponents(Collider collider, out GroundSurfaceInstance surface, out TerrainSurface terrain)
+		{
+			if (!collider)
+			{
+				surface = null;
+				terrain = null;
+				return;
+			}
+			if (collider != lastSurfaceCollider)
+			{
+				lastSurfaceCollider = collider;
+				collider.TryGetComponent(out lastGroundSurface);
+				collider.TryGetComponent(out lastTerrainSurface);
+			}
+			surface = lastGroundSurface;
+			terrain = lastTerrainSurface;
+		}
+
 		void ApplySourceSurface(int sourceWheel, Wheel wheel, Collider collider, Vector3 point, int triangleIndex)
 		{
 			int surfaceType = 0;
-			GroundSurfaceInstance surface = collider ? collider.GetComponent<GroundSurfaceInstance>() : null;
-			TerrainSurface terrain = collider ? collider.GetComponent<TerrainSurface>() : null;
+			GetSurfaceComponents(collider, out var surface, out var terrain);
 			if (surface || terrain)
 			{
 				hasGroundSurfaceContactThisTick = true;
@@ -1499,8 +1609,7 @@ namespace RVP
 		int ConfiguredSourceSurfaceFlags(Collider collider, Vector3 point, int triangleIndex)
 		{
 			int surfaceType = 0;
-			GroundSurfaceInstance surface = collider ? collider.GetComponent<GroundSurfaceInstance>() : null;
-			TerrainSurface terrain = collider ? collider.GetComponent<TerrainSurface>() : null;
+			GetSurfaceComponents(collider, out var surface, out var terrain);
 			if (surface)
 				surfaceType = surface.surfaceType;
 			else if (terrain)
@@ -2523,8 +2632,9 @@ namespace RVP
 			{
 				using (SourceWheelContactMarker.Auto())
 				{
-					Physics.SyncTransforms();
+					SyncProbeTransforms();
 					probeBatch.Reset();
+					lastSurfaceCollider = null;
 					FilterWheelContacts(tickScale, contactStartPosition, contactStartVelocity);
 				}
 			}
@@ -3221,15 +3331,11 @@ namespace RVP
 				nearestDistanceSqr = float.PositiveInfinity;
 				return false;
 			}
-			if (Time.time >= nextSourceUnityRailPathScan)
-			{
-				sourceUnityRailPaths = Object.FindObjectsByType<EnergyTunnelPath>(FindObjectsSortMode.None);
-				nextSourceUnityRailPathScan = Time.time + 1;
-			}
+			var sourceUnityRailPaths = EnergyTunnelPath.Active;
 			nearestRail = null;
 			nearestPathDistance = 0;
 			nearestDistanceSqr = float.PositiveInfinity;
-			for (int i = 0; i < sourceUnityRailPaths.Length; i++)
+			for (int i = 0; i < sourceUnityRailPaths.Count; i++)
 			{
 				EnergyTunnelPath candidate = sourceUnityRailPaths[i];
 				if (!candidate || !candidate.isActiveAndEnabled ||
@@ -3729,7 +3835,11 @@ namespace RVP
 			}
 			torque = Mathf.Max(250, Curve(parameters.torqueCurves[torqueCurveIndex],
 				rpm * 128 / Mathf.Max(1, parameters.rpmLimit)) * parameters.maxTorque);
-			DriveForce engineDrive = vehicle.engine.GetComponent<DriveForce>();
+			if (!engineDrive || cachedEngine != vehicle.engine)
+			{
+				cachedEngine = vehicle.engine;
+				cachedEngine.TryGetComponent(out engineDrive);
+			}
 			if (engineDrive)
 			{
 				engineDrive.rpm = rpm;
@@ -4255,7 +4365,8 @@ namespace RVP
 			float averageSuspension = 0.25f * (sourceSuspension[0] + sourceSuspension[1] +
 				sourceSuspension[2] + sourceSuspension[3]);
 			float bodyClearance = float.NaN;
-			Renderer bodyRenderer = bodyTransform ? bodyTransform.GetComponent<Renderer>() : null;
+			if (!bodyRenderer && bodyTransform)
+				bodyTransform.TryGetComponent(out bodyRenderer);
 			if (bodyRenderer && supportingWheels > 0)
 			{
 				Vector3 planePoint = Vector3.zero;

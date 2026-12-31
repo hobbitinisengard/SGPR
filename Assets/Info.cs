@@ -127,7 +127,6 @@ public class Info : MonoBehaviour
 	public Material emissiveRearDarker;
 	public Mesh sphereMesh;
 	public AudioMixer mainAudioMixer;
-	public const string VERSION = "0.8.1";
 	public bool minimized { get; private set; }
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
 	[DllImport("user32.dll")]
@@ -183,7 +182,7 @@ public class Info : MonoBehaviour
 		UnityEngine.Random.InitState((int)DateTime.Now.Ticks);
 		MultiPlayerSelector.I = mpSelectorInitializer;
 		SplitScreenSelector.I = splitScreenSelector;
-		versionText.text = VERSION;
+		versionText.text = Application.version;
 		_documentsSGPRpath = ResolveDocumentsPath();
 
 		if (!Directory.Exists(documentsSGPRpath))

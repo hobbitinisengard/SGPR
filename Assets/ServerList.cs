@@ -32,7 +32,7 @@ public class ServerList : MonoBehaviour
 	}
 	private void Start()
 	{
-		yourVersionText.text = F.I.LocStr("Your version: ") + Info.VERSION;
+		yourVersionText.text = F.I.LocStr("Your version: ") + Application.version;
 	}
 	private void OnEnable()
 	{
@@ -104,7 +104,7 @@ public class ServerList : MonoBehaviour
 					newRow.GetChild(2).GetComponent<TextMeshProUGUI>().text = lobby.Data[ServerC.k_gameVer].Value;
 				newRow.GetChild(3).GetComponent<TextMeshProUGUI>().text = (lobby.MaxPlayers - lobby.AvailableSlots).ToString() + "/" + lobby.MaxPlayers.ToString();
 
-				bool joinable = lobby.Data.ContainsKey(ServerC.k_gameVer) && lobby.Data[ServerC.k_gameVer].Value == Info.VERSION;
+				bool joinable = lobby.Data.ContainsKey(ServerC.k_gameVer) && lobby.Data[ServerC.k_gameVer].Value == Application.version;
 				newRow.GetComponent<ServerListRowLobbyJoiner>().Set(this, lobby.Id, lobby.HasPassword, joinable);
 				
 				playersOnlineRN += lobby.MaxPlayers - lobby.AvailableSlots;

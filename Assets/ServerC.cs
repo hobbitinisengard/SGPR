@@ -604,7 +604,7 @@ public class ServerC : MonoBehaviour
 				{
 					{  k_gameVer, new DataObject(
 						visibility:DataObject.VisibilityOptions.Public,
-						value:Info.VERSION)
+						value:Application.version)
 					},
 					{  k_relayCode, new DataObject(
 						visibility:DataObject.VisibilityOptions.Public,
